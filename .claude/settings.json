@@ -10,7 +10,7 @@
     "dotfiles": {
       "source": {
         "source": "directory",
-        "path": "./nvim/.config/nvim/.claude/marketplace"
+        "path": "./.claude/marketplace"
       }
     }
   },
