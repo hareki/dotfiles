@@ -121,6 +121,7 @@
     }
   },
   "tui": "fullscreen",
+  "viewMode": "focus",
   "theme": "custom:catppuccin-mocha",
   "editorMode": "vim",
   "idleCompaction": false,
