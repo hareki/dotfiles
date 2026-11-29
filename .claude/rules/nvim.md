@@ -1,12 +1,15 @@
-# AGENTS.md
+---
+paths:
+  - "nvim/.config/nvim/**"
+---
+
+# Neovim config
 
 ## Overview
 
-Personal Neovim 0.12+ configuration using the lazy.nvim plugin manager. `GLOSSARY.md` defines the terms this file, the docs, the skills and the code use.
+Personal Neovim 0.12+ configuration using the lazy.nvim plugin manager, in `nvim/.config/nvim/` (stowed to `~/.config/nvim`). Paths below, and in its docs and skills, are relative to that directory. `GLOSSARY.md` defines the terms this file, the docs, the skills and the code use.
 
-`CLAUDE.md` is a symlink to this file and `.claude/skills` to `.agents/skills`: edit the real files. Keep every line under 1000 characters, since some views trim longer lines and a trimmed copy written back once deleted a rule.
-
-The rules for one kind of change live in `docs/`, one file per topic, written for people and agents alike: conventions in `docs/conventions/`, the testing guide beside them. A project skill in `.agents/skills/` points the agent at its doc and holds only the agent's own steps and checks, so a new convention goes in a doc.
+The rules for one kind of change live in `docs/`: conventions in `docs/conventions/`, the testing guide beside them.
 
 ## LuaLS Diagnostics
 
