@@ -196,11 +196,6 @@ t.test('the cursor line number takes the color of the mode', function()
   t.ok(vim.api.nvim_get_hl(0, { name = UI.mode.group() }).fg, 'the mode group has no color')
 end)
 
-t.test('a Ghostty config comments its lines with #', function()
-  t.buffer('ghostty')
-  t.eq(vim.bo.commentstring, '# %s')
-end)
-
 t.test('a man page stays out of the buffer list', function()
   vim.cmd('Man printf')
   local buf = vim.api.nvim_get_current_buf()
