@@ -5,6 +5,10 @@
       "command": "codegraph",
       "args": ["serve", "--mcp"],
       "alwaysLoad": true
+    },
+    "superlogical": {
+      "type": "http",
+      "url": "https://www.superlogical.com/rex/community-mcp"
     }
   }
 }
