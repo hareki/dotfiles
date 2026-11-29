@@ -34,7 +34,6 @@ return {
     local macro = require('chrome.lualine-nvim.components.macro')
     local mode = require('chrome.lualine-nvim.components.mode')
     local repo_name = require('chrome.lualine-nvim.components.repo-name')
-    local branch = require('chrome.lualine-nvim.components.branch')
 
     -- A feature's piece sits with the feature; the sections below only place it
     local harpoon = require('features.navigation.harpoon.statusline')
@@ -92,8 +91,7 @@ return {
           create_wrapper({
             comp = 'branch',
             type = 'secondary-left',
-            icon = branch.icon,
-            fmt = branch.format,
+            icon = Conf.icons.git.BRANCH,
           }),
 
           wrap(macro, 'secondary-left'),
