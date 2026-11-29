@@ -55,7 +55,7 @@ zt_home() {
   local home=$1 tree=$2
   # Every top-level dot file the zsh package holds, bar the ones stow leaves out
   local -a dotfiles=($tree/zsh/.*(.N))
-  dotfiles=(${dotfiles:#*/(.DS_Store|.stow-local-ignore)})
+  dotfiles=(${dotfiles:#*/.DS_Store})
   mkdir -p $home/{.config,.cache/zsh,.local/bin/shims,.tmux} || return 1
   (( $#dotfiles )) && ln -s $dotfiles $home/ &&
     ln -s $tree/zsh/.config/zsh $home/.config/zsh &&

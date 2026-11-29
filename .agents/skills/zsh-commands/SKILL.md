@@ -1,11 +1,13 @@
 ---
 name: zsh-commands
 description: The zsh commands this config defines (`build`, `sync-forks`, `tsave`, `trestore`, `yay`, ...), their completions and the aliases. Use when adding or changing a command, a completion or an alias, or when a completion doesn't show up.
+paths:
+  - "zsh/**"
 ---
 
 # zsh commands
 
-Read [`docs/conventions/commands.md`](../../../docs/conventions/commands.md) before the change.
+Read [`docs/conventions/commands.md`](../../../zsh/docs/conventions/commands.md) before the change.
 
 ## Check
 

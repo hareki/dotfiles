@@ -1,12 +1,14 @@
 ---
 name: zsh-startup
 description: What every zsh shell runs at startup, covering `.zshenv`, `.zshrc`, the config modules, Antidote plugins and omz libs, tool init and the overrides that keep startup fast. Use when adding or changing a setting, a plugin, an omz lib or a tool's init, editing an override, or measuring startup time.
+paths:
+  - "zsh/**"
 ---
 
 # zsh startup
 
-1. Read [`docs/conventions/startup.md`](../../../docs/conventions/startup.md).
-2. Before changing or removing a line in `plugins.zsh`, `evals.zsh`, `completion.zsh` or `.zshenv`, read its entry in [`docs/startup-overrides.md`](../../../docs/startup-overrides.md).
+1. Read [`docs/conventions/startup.md`](../../../zsh/docs/conventions/startup.md).
+2. Before changing or removing a line in `plugins.zsh`, `evals.zsh`, `completion.zsh` or `.zshenv`, read its entry in [`docs/startup-overrides.md`](../../../zsh/docs/startup-overrides.md).
 
 ## Check
 
