@@ -4,7 +4,7 @@
       "type": "stdio",
       "command": "codegraph",
       "args": ["serve", "--mcp"],
-      "alwaysLoad": false
+      "alwaysLoad": true
     }
   }
 }
