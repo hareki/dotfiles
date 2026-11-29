@@ -151,6 +151,7 @@ stow -R -d "$STOW_REPO" -t ~ nvim
 ### Repo plumbing
 
 - **stow**: the global ignore list that keeps package docs and tests out of `$HOME`
+- **.claude, .agents, .mcp.json**: the agent setup for working on this repo, not stowed: settings, the codegraph MCP server, and per-config rules and skills that load once that config's files are touched ([AGENTS.md](./AGENTS.md))
 - **bin**: wrappers in `~/.local/bin/shims` that pin a binary, add default flags or set the env for `claude`, `clear`, `codegraph`, `mmdc`, `nvim-claude` and the lazygit diff renderer
 
 ## 📂 File Structure
@@ -167,6 +168,7 @@ dotfiles
 ├── hammerspoon/.hammerspoon    => ~/.hammerspoon
 ├── bin/.local/bin/shims        => ~/.local/bin/shims
 ├── stow/.stow-global-ignore    => ~/.stow-global-ignore
+├── .claude, .agents            the agent setup for this repo, not stowed
 ├── ...                         the other packages, same pattern
 └── GLOSSARY-MAP.md             how the packages' glossaries relate
 </pre>
