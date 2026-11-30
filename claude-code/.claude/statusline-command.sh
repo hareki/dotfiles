@@ -18,9 +18,9 @@ reset='\033[0m'
 # whitespace so that an absent field stays empty instead of collapsing into its
 # neighbour and shifting all the later ones. The `exec` here and in the git call
 # below saves a fork: with a redirect attached, bash keeps the subshell around.
-IFS=$'\037' read -r cwd used context_tokens session_pct session_reset week_pct week_reset model_id display_name effort_level session_name session_id <<<"$(
+IFS=$'\037' read -r project_dir used context_tokens session_pct session_reset week_pct week_reset model_id display_name effort_level session_name session_id <<<"$(
   exec jq -r '[
-    .workspace.current_dir,
+    .workspace.project_dir,
     .context_window.used_percentage,
     .context_window.total_input_tokens,
     .rate_limits.five_hour.used_percentage,
@@ -38,6 +38,7 @@ IFS=$'\037' read -r cwd used context_tokens session_pct session_reset week_pct w
 # the upstream ahead/behind counts and every dirty or untracked entry. An entry only
 # sets the dirty flag, so renames aren't worth detecting, and edits inside a submodule
 # don't count, as in p10k (which also spares a git spawn in there).
+# Read in the project directory: current_dir follows the agent's `cd` into other repos.
 branch="" dirty="" sync=""
 while IFS= read -r line; do
   case $line in
@@ -52,7 +53,7 @@ while IFS= read -r line; do
     # Entries follow the headers, so the first one settles it.
     [!#]*)                      dirty="*"; break ;;
   esac
-done <<<"$(exec git --no-optional-locks -C "$cwd" status --porcelain=v2 --branch \
+done <<<"$(exec git --no-optional-locks -C "$project_dir" status --porcelain=v2 --branch \
   --no-renames --ignore-submodules=dirty 2>/dev/null)"
 
 state_dir=$HOME/.local/state/claude-code
@@ -217,7 +218,7 @@ printf "${subtext1} | ${reset}"
 usage_segment "$week_pct" ''
 printf "${subtext1}]${reset} "
 
-# printf " ${blue}%s${reset}" "${cwd/#$HOME/\~}"
+# printf " ${blue}%s${reset}" "${project_dir/#$HOME/\~}"
 [ -n "$branch" ] && printf " ${subtext1}%s${reset}" "$branch$dirty"
 [ -n "$sync" ] && printf "${teal}%s${reset}" "$sync"
 printf " ${overlay1}%s${reset}" "$session_name"
