@@ -229,11 +229,11 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
       "skillPath": "skills/engineering/to-tickets/SKILL.md",
-      "skillFolderHash": "f0d279fd436cfd2630f2b612cbb3068f3a745e20",
+      "skillFolderHash": "bf9012dd0781987ec693a52e3820f0dffc954824",
       "pluginName": "mattpocock-skills",
       "installedAt": "2026-10-14T03:21:05.577Z",
-      "updatedAt": "2026-11-28T02:01:26.855Z",
-      "commit": "bbadaa631c37af594e5a05c9cefacd9956136b18"
+      "updatedAt": "2026-11-30T01:51:49.189Z",
+      "commit": "255351f0a1d3a3a1b6fcf87200c1110f5e8c5777"
     },
     "triage": {
       "source": "mattpocock/skills",
@@ -299,10 +299,10 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/miqdadbadjuber/anti-slop.git",
       "skillPath": "skills/antislop/SKILL.md",
-      "skillFolderHash": "f766b420e9c48e2767114cdb02a83351e0958a00",
+      "skillFolderHash": "618856bee5e7e74d4549a53cbf4692cb8ca4410d",
       "installedAt": "2026-10-24T03:51:15.760Z",
-      "updatedAt": "2026-11-29T14:27:30.849Z",
-      "commit": "d01e1817cce8645ee252ebf89d1c68c4d7279d5f"
+      "updatedAt": "2026-11-30T01:51:49.211Z",
+      "commit": "6437589dbe16b664f2f4e09ec93d66ab3452b3b5"
     },
     "writing-guidelines": {
       "source": "vercel-labs/agent-skills",
