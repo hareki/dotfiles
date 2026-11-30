@@ -14,7 +14,7 @@ rex.bind('cmd+d>\\', 'pane.split', { direction = 'right' })
 rex.bind('cmd+d>z', 'pane.zoom')
 rex.bind('cmd+d>n', 'client.tab.new')
 rex.bind('cmd+d>shift+n', 'session.new')
-rex.bind('cmd+d>r', 'client.tab.rename')
+rex.bind('cmd+d>r', 'pane.rename')
 
 rex.bind('cmd+d>left', 'client.tab.move.backward')
 rex.bind('cmd+d>right', 'client.tab.move.forward')
