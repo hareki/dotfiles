@@ -6,6 +6,13 @@ local pane_title = require('features.ai.claudecode-nvim.pane-title')
 
 local BLOCK = 'block:01a22f7d-4a21-7bd3-b244-c3a2a81b81fb'
 
+--- The rex CLI's answer to `block inspect` for a pane labelled `label`
+--- @param label string
+--- @return vim.SystemCompleted
+local function answer(label)
+  return { code = 0, stdout = vim.json.encode({ block = { block_id = BLOCK, label = label } }) }
+end
+
 --- As inside a Rex pane labelled `label`, with a rex CLI that answers for it; when the test ends
 --- the module gives back what it took, before the spies go
 --- @param label string
@@ -21,7 +28,7 @@ local function in_rex(label)
   local calls = {}
   t.set(vim, 'system', function(cmd, _, on_exit)
     calls[#calls + 1] = cmd
-    on_exit({ code = 0, stdout = vim.json.encode({ block = { block_id = BLOCK, label = label } }) })
+    on_exit(answer(label))
   end)
   t.cleanup(pane_title.release)
   return sent, calls
@@ -29,14 +36,16 @@ end
 
 --- A stand-in panel until the test ends: a focused float claudecode.nvim takes for its terminal
 --- @return integer win
+--- @return integer code_win The window focused before the panel
 local function open_panel()
+  local code_win = vim.api.nvim_get_current_win()
   local win, buf = t.float(true)
   t.set(package.loaded, 'claudecode.terminal', {
     get_active_terminal_bufnr = function()
       return buf
     end,
   })
-  return win
+  return win, code_win
 end
 
 --- The way claudecode.nvim toggles its float off: hidden in place, focus back on the code
@@ -47,6 +56,15 @@ local function hide_panel(win, code_win)
   vim.api.nvim_set_current_win(code_win)
 end
 
+--- @param list any[]
+--- @param count integer
+--- @param what string
+local function wait_count(list, count, what)
+  t.wait_for(function()
+    return #list == count
+  end, what)
+end
+
 --- @param title string
 --- @return string
 local function osc(title)
@@ -55,59 +73,42 @@ end
 
 t.test('an unnamed pane takes the title while the panel shows, cleared once it hides', function()
   local sent = in_rex('shell')
-  local code_win = vim.api.nvim_get_current_win()
-  local win = open_panel()
-  t.wait_for(function()
-    return #sent == 1
-  end, 'the title')
+  local win, code_win = open_panel()
+  wait_count(sent, 1, 'the title')
   t.eq(sent[1], osc('Claude Code'))
 
   hide_panel(win, code_win)
-  t.wait_for(function()
-    return #sent == 2
-  end, 'the title cleared')
+  wait_count(sent, 2, 'the title cleared')
   t.eq(sent[2], osc(''))
 
   vim.api.nvim_win_set_config(win, { hide = false })
   vim.api.nvim_set_current_win(win)
-  t.wait_for(function()
-    return #sent == 3
-  end, 'the title again')
+  wait_count(sent, 3, 'the title again')
   t.eq(sent[3], osc('Claude Code'))
 end)
 
 t.test('the title clears when the panel closes while unfocused', function()
   local sent = in_rex('shell')
-  local code_win = vim.api.nvim_get_current_win()
-  local win = open_panel()
-  t.wait_for(function()
-    return #sent == 1
-  end, 'the title')
+  local win, code_win = open_panel()
+  wait_count(sent, 1, 'the title')
 
   vim.api.nvim_set_current_win(code_win)
   t.settle()
   vim.api.nvim_win_close(win, true)
-  t.wait_for(function()
-    return #sent == 2
-  end, 'the title cleared')
+  wait_count(sent, 2, 'the title cleared')
   t.eq(sent[2], osc(''))
 end)
 
 t.test('a pane whose name was cleared counts as unnamed', function()
   local sent = in_rex('Block ' .. BLOCK:sub(-8))
   open_panel()
-  t.wait_for(function()
-    return #sent == 1
-  end, 'the title')
+  wait_count(sent, 1, 'the title')
 end)
 
 t.test('a named pane keeps its title', function()
   local sent, calls = in_rex('My Pane')
-  local code_win = vim.api.nvim_get_current_win()
-  local win = open_panel()
-  t.wait_for(function()
-    return #calls == 1
-  end, 'the label read')
+  local win, code_win = open_panel()
+  wait_count(calls, 1, 'the label read')
   hide_panel(win, code_win)
   t.settle()
 
@@ -120,18 +121,12 @@ t.test('a panel hidden before the CLI answers leaves the title alone', function(
   t.set(vim, 'system', function(_, _, on_exit)
     pending[#pending + 1] = on_exit
   end)
-  local code_win = vim.api.nvim_get_current_win()
-  local win = open_panel()
-  t.wait_for(function()
-    return #pending == 1
-  end, 'the label read')
+  local win, code_win = open_panel()
+  wait_count(pending, 1, 'the label read')
 
   hide_panel(win, code_win)
   t.settle()
-  pending[1]({
-    code = 0,
-    stdout = vim.json.encode({ block = { block_id = BLOCK, label = 'shell' } }),
-  })
+  pending[1](answer('shell'))
   t.settle()
 
   t.eq(sent, {})

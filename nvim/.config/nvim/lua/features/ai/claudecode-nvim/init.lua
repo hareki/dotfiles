@@ -43,9 +43,7 @@ return {
       })
       vim.api.nvim_create_autocmd('VimLeavePre', {
         group = group,
-        callback = function()
-          pane_title.release()
-        end,
+        callback = pane_title.release,
       })
     end,
     keys = {
