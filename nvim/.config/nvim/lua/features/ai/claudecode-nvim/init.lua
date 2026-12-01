@@ -2,6 +2,8 @@ local PREFIX = 'Coding Agent: '
 
 --- @module 'features.ai.claudecode-nvim.session'
 local session = Defer.on_exported_call('features.ai.claudecode-nvim.session')
+--- @module 'features.ai.claudecode-nvim.pane-title'
+local pane_title = Defer.on_exported_call('features.ai.claudecode-nvim.pane-title')
 
 return {
   UI.which_key({
@@ -26,6 +28,26 @@ return {
   {
     'hareki/claudecode.nvim',
     cmd = 'ClaudeCode',
+    init = function()
+      local group = vim.api.nvim_create_augroup('features.ai.claudecode-nvim.pane-title', {})
+
+      -- Showing or hiding the panel moves focus, but a panel closing unfocused (its Claude exited)
+      -- does not
+      vim.api.nvim_create_autocmd({ 'WinEnter', 'WinClosed' }, {
+        group = group,
+        callback = function()
+          -- claudecode.nvim tracks a new panel's terminal only once its open returns, after
+          -- WinEnter
+          vim.schedule(pane_title.sync)
+        end,
+      })
+      vim.api.nvim_create_autocmd('VimLeavePre', {
+        group = group,
+        callback = function()
+          pane_title.release()
+        end,
+      })
+    end,
     keys = {
       {
         '<A-a>',
