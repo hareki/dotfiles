@@ -179,6 +179,7 @@ return {
                 title_pos = 'center',
                 border = 'rounded',
                 relative = 'editor',
+                zindex = Conf.zindex.TREE,
               })
             end,
           },
