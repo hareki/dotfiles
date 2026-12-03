@@ -61,10 +61,6 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash ~/.claude/hooks/bell-when-done.sh"
-          },
-          {
-            "type": "command",
             "command": "bash ~/.claude/hooks/nvim-when-done.sh"
           }
         ]
@@ -73,6 +69,11 @@
     "SessionStart": [
       {
         "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c 'rex __internal session-start --agent claude --feature-session-naming=false 2>/dev/null || true'",
+            "timeout": 5
+          },
           {
             "type": "command",
             "command": "bash ~/.claude/hooks/nvim-session-start.sh"

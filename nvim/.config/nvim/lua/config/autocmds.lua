@@ -190,3 +190,48 @@ aucmd('InsertEnter', {
     vim.schedule(UI.search.clear)
   end,
 })
+
+-- Pass a terminal program's status reports (OSC 7501) on to the Rex pane, since nvim's terminal
+-- drops them. Claude Code reports only once the terminal has answered its query
+local program_status_group = augroup('program-status')
+--- Per terminal buffer, the state its program reported last for the root record
+--- @type table<integer, string>
+local reported_states = {}
+
+aucmd('TermRequest', {
+  group = program_status_group,
+  callback = function(event)
+    local report = event.data.sequence:match('^\27%]7501;(.*)')
+    if not report or not vim.env.REX_BLOCK then
+      return
+    end
+
+    if report == '?' then
+      -- The answer of a terminal that takes the protocol's own states and kinds
+      vim.api.nvim_chan_send(vim.bo[event.buf].channel, '\27]7501;?\27\\')
+      return
+    end
+
+    -- A report with an `id` is for a child record (a sub-agent's): the root record stays as it
+    -- was, and the clear at its program's end takes the child records too
+    local fields = ':' .. report
+    if not fields:find(':id=', 1, true) then
+      reported_states[event.buf] = fields:match(':state=(%l+)')
+    end
+    -- Through the TUI's own output, so the sequence never lands inside one the TUI is writing
+    vim.api.nvim_ui_send(event.data.sequence .. '\27\\')
+  end,
+})
+
+-- The pane drops such a record only when nvim ends, so clear one its program left up on ending
+-- here (killed, its buffer wiped). `done` and `error` outlast their program
+aucmd('TermClose', {
+  group = program_status_group,
+  callback = function(event)
+    local state = reported_states[event.buf]
+    reported_states[event.buf] = nil
+    if state == 'working' or state == 'blocked' or state == 'idle' then
+      vim.api.nvim_ui_send('\27]7501;state=clear\27\\')
+    end
+  end,
+})

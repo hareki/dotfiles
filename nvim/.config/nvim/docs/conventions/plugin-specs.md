@@ -18,7 +18,7 @@ A plugin that takes **fragments** from other files (snacks.nvim, which-key.nvim 
 
 An option, autocmd, command or key that exists for one plugin or native feature sits in that spec, options in `init` so they apply before the first draw. `config/options.lua`, `config/autocmds.lua` and `config/keymaps.lua` keep only what no single spec owns.
 
-A buffer option one filetype needs is an `after/ftplugin/<filetype>.lua` (`ghostty.lua`, `man.lua`).
+A buffer option one filetype needs is an `after/ftplugin/<filetype>.lua` (`man.lua`).
 
 ## Native features
 

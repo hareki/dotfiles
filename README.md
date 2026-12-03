@@ -12,7 +12,7 @@
 
 <div align="center"><p>
     <a href="#-packages">
-      <img alt="26 packages" src="https://img.shields.io/badge/packages-26-89b4fa?style=for-the-badge&logo=gnubash&logoColor=D9E0EE&labelColor=302D41" />
+      <img alt="24 packages" src="https://img.shields.io/badge/packages-24-89b4fa?style=for-the-badge&logo=gnubash&logoColor=D9E0EE&labelColor=302D41" />
     </a>
     <a href="https://github.com/hareki/dotfiles/commits/main">
       <img alt="Last commit" src="https://img.shields.io/github/last-commit/hareki/dotfiles?style=for-the-badge&logo=starship&color=8bd5ca&logoColor=D9E0EE&labelColor=302D41" />
@@ -29,15 +29,15 @@ links to `~/.config/nvim` and `zsh/.zshrc` to `~/.zshrc`.
 ## ✨ Features
 
 - 🚀 Neovim starts in ~28ms and zsh reaches its first prompt in ~45ms
-- ⌨️ Ghostty turns <kbd>Cmd</kbd> keys into escape sequences that tmux, Neovim and zsh bind, so one modifier works across all three
+- ⌨️ Rex sends each <kbd>Cmd</kbd> key as the key Neovim, zsh or Claude Code binds, and Neovim hands pane navigation back to Rex at its edge
 - 🧩 lazygit's diff panel is drawn by codediff.nvim's diff engine, which a headless Neovim daemon runs
 - 🤖 Claude Code's settings, hooks, status line and theme, plus one skill set shared by every agent
 - 🍴 Plugin and tool forks under `hareki/*`, each rebased onto upstream by `sync-forks`
-- 🎨 Catppuccin Mocha across Neovim, Ghostty, tmux, lazygit, fzf, atuin, bat, eza and Claude Code
+- 🎨 Catppuccin Mocha across Neovim, Rex, lazygit, fzf, atuin, bat, eza and Claude Code
 
 ## 🤔 What is it?
 
-- A personal setup for one machine: macOS, Homebrew at `/opt/homebrew/`, Ghostty, mise. It is
+- A personal setup for one machine: macOS, Homebrew at `/opt/homebrew/`, Rex, mise. It is
   public so the ideas can be borrowed, not installed as is.
 
 - Every package is a plain Stow package. `stow/.stow-global-ignore` keeps each package's
@@ -52,7 +52,7 @@ links to `~/.config/nvim` and `zsh/.zshrc` to `~/.zshrc`.
 
 - **macOS** with **[Homebrew](https://brew.sh/)** at `/opt/homebrew/`
 - **[GNU Stow](https://www.gnu.org/software/stow/)**
-- **[Ghostty](https://ghostty.org/)** and a **[Nerd Font](https://www.nerdfonts.com/)** ([Maple Mono NF](https://github.com/subframe7536/maple-font))
+- **[Rex](https://www.superlogical.com/rex)** and a **[Nerd Font](https://www.nerdfonts.com/)** ([Maple Mono NF](https://github.com/subframe7536/maple-font))
 - **[mise](https://mise.jdx.dev/)** for the language toolchains and the npm-based tools
 
 Each package's own requirements are in its README: [nvim](./nvim/README.md#%EF%B8%8F-requirements), [zsh](./zsh/README.md#%EF%B8%8F-requirements).
@@ -97,7 +97,7 @@ in, so `all` unstows a removed package's directory that stays behind with only i
 sync-dots nvim
 
 # Several
-sync-dots zsh tmux ghostty lazygit mise atuin
+sync-dots zsh rex lazygit mise atuin
 
 # Every package directory in $STOW_REPO
 sync-dots all
@@ -113,9 +113,7 @@ stow -R -d "$STOW_REPO" -t ~ nvim
 ### Editor and terminal
 
 - **[nvim](./nvim/)**: a from-scratch Lua config on lazy.nvim, one spec file per plugin, one float layout for the picker, the file tree and their previews
-- **[ghostty](./ghostty/)**: the terminal, with <kbd>Cmd</kbd> keybindings that emit escape sequences for tmux, Neovim and zsh
-- **[tmux](./tmux/)**: TPM plugins, a Catppuccin status bar, prefix <kbd>Alt-d</kbd>, and `tsave`/`trestore` snapshots that relaunch Neovim and Claude Code sessions
-- **tmuxinator**: project layouts, a git submodule
+- **[rex](./rex/)**: the terminal and multiplexer, configured in Lua, prefix <kbd>Cmd-d</kbd>
 
 ### Shell
 
@@ -134,7 +132,7 @@ stow -R -d "$STOW_REPO" -t ~ nvim
 
 ### Toolchains and formatters
 
-- **mise**: Node, Ruby, Rust, Go, Python and Bun, plus the language servers, oxfmt, oxlint, prettier and mermaid-cli
+- **mise**: Node, Rust, Go, Python, uv and Bun, plus the language servers, oxfmt, oxlint, prettier and mermaid-cli
 - **prettier**, **typos**: global configs for the formatter and the spell checker
 - **mermaid-cli**: the render config and a Puppeteer config that uses the system Chrome
 
@@ -152,7 +150,7 @@ stow -R -d "$STOW_REPO" -t ~ nvim
 
 - **stow**: the global ignore list that keeps package docs and tests out of `$HOME`
 - **.claude, .agents, .mcp.json**: the agent setup for working on this repo, not stowed: settings, the codegraph MCP server, and per-config rules and skills that load once that config's files are touched ([AGENTS.md](./AGENTS.md))
-- **bin**: wrappers in `~/.local/bin/shims` that pin a binary, add default flags or set the env for `claude`, `clear`, `codegraph`, `mmdc`, `nvim-claude` and the lazygit diff renderer
+- **bin**: wrappers in `~/.local/bin/shims` that pin a binary, add default flags or set the env for `claude`, `codegraph`, `mmdc`, `nvim-claude` and the lazygit diff renderer
 
 ## 📂 File Structure
 
@@ -160,8 +158,7 @@ stow -R -d "$STOW_REPO" -t ~ nvim
 dotfiles
 ├── nvim/.config/nvim           => ~/.config/nvim
 ├── zsh/                        => ~/.zshenv, ~/.zshrc, ~/.config/zsh
-├── tmux/.config/tmux           => ~/.config/tmux
-├── ghostty/.config/ghostty     => ~/.config/ghostty
+├── rex/.config/rex             => ~/.config/rex
 ├── lazygit/.config/lazygit     => ~/.config/lazygit
 ├── claude-code/.claude         => ~/.claude
 ├── agents/.agents              => ~/.agents
@@ -177,7 +174,7 @@ dotfiles
 
 - **[nvim/README.md](./nvim/README.md)**: the Neovim config, its plugins and its conventions
 - **[zsh/README.md](./zsh/README.md)**: the zsh config, its commands and its startup measurements
-- **[tmux/README.md](./tmux/README.md)**: the tmux config and the snapshot store behind `tsave`/`trestore`
+- **[rex/README.md](./rex/README.md)**: the Rex config, its keybindings and its settings record
 - **[lazygit/GLOSSARY.md](./lazygit/GLOSSARY.md)**: lazygit's edit commands and the codediff renderer
 - **[hammerspoon/README.md](./hammerspoon/README.md)**: setup and the gesture tests
 - **[GLOSSARY-MAP.md](./GLOSSARY-MAP.md)**: the glossary of each config and where one config reaches into another

@@ -39,7 +39,7 @@ functions load on their first call.
 
 ## 🤔 What is it?
 
-- A personal config for one machine: macOS, Homebrew at `/opt/homebrew/`, Ghostty sending
+- A personal config for one machine: macOS, Homebrew at `/opt/homebrew/`, Rex sending
   <kbd>Cmd</kbd> as <kbd>Alt</kbd>.
 
 - It loads six oh-my-zsh libs instead of the framework, and runs every expensive `eval` once:
@@ -88,11 +88,9 @@ The config lives in my [dotfiles](https://github.com/hareki/dotfiles), which
 
 - **`sync-dots`**: stow one package, several, or `all`
 - **`sync-forks`**: rebase every `hareki/*` fork onto its upstream
-- **`build`**: build atuin, eza, television, worktrunk, lazygit, fzf and tmux from source
-- **`yay`**: update Homebrew, Antidote, mise, the agent skills and TPM in one go
-- **`tsave`** / **`trestore`**: snapshot every tmux session and quit it cleanly, then restore it
-- **`mux`**: run a tmuxinator layout at the terminal's real size
-- **`ctb`** / **`cts`**: toggle Claude Code's done bell, and whether git tracks its `settings.json`
+- **`build`**: build atuin, eza, television, worktrunk, lazygit and fzf from source
+- **`yay`**: update Homebrew, Antidote, mise and the agent skills in one go
+- **`cts`**: toggle whether git tracks Claude Code's `settings.json`
 
 ## 📂 File Structure
 

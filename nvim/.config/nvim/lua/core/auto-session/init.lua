@@ -8,20 +8,10 @@ return {
     lazy = false,
     priority = Conf.priority.CORE,
     init = function()
-      vim.opt.sessionoptions = 'buffers,curdir,folds'
+      local rex_resume = require('core.auto-session.rex-resume')
 
-      -- After the first frame: tsave reads it long after startup, and the tmux spawn costs ~0.4 ms
-      vim.api.nvim_create_autocmd('User', {
-        group = vim.api.nvim_create_augroup('core.auto-session.publish-tmux-server', {
-          clear = true,
-        }),
-        pattern = 'VeryLazy',
-        once = true,
-        callback = function()
-          local tsave = require('core.auto-session.tsave')
-          tsave.publish_tmux_server()
-        end,
-      })
+      vim.opt.sessionoptions = 'buffers,curdir,folds'
+      rex_resume.setup()
     end,
 
     keys = {
@@ -33,6 +23,7 @@ return {
     },
 
     opts = function()
+      local rex_resume = require('core.auto-session.rex-resume')
       -- Function-valued so the session picker follows terminal resizes
       local picker_config = UI.layout.picker_fn('sm')
 
@@ -71,6 +62,9 @@ return {
             })
           end,
         },
+        -- Not on SessionLoadPost, which fires while auto-session still counts a launch on files as
+        -- one it does not save
+        post_restore_cmds = { rex_resume.report },
 
         --- @type SessionLens
         session_lens = {
