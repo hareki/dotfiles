@@ -108,7 +108,22 @@ return {
 
           files = {
             hidden = true,
-            exclude = { '.DS_Store' },
+            ignored = true,
+            exclude = {
+              '.DS_Store',
+              '.git',
+              'node_modules',
+              '.claude/worktrees',
+              'target',
+              'dist',
+              'build',
+              '.next',
+              '.angular',
+              '.nx',
+              '.turbo',
+              '.cache',
+              '.codegraph',
+            },
             config = actions.remembered_preview,
           },
 
