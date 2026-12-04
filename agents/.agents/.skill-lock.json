@@ -15,10 +15,10 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
       "skillPath": "skills/engineering/setup-matt-pocock-skills/SKILL.md",
-      "skillFolderHash": "edea9f8e67fbcf585ec0f84af6bc9b9f2eadd83f",
+      "skillFolderHash": "8e84dff43af9700ba6a73989d1e23b56a69eedc2",
       "installedAt": "2026-06-01T12:44:10.770Z",
-      "updatedAt": "2026-12-01T00:21:52.917Z",
-      "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643"
+      "updatedAt": "2026-12-04T00:20:56.326Z",
+      "commit": "58af1d77d729302e277e034758973e42561a63f8"
     },
     "improve-codebase-architecture": {
       "source": "mattpocock/skills",
@@ -103,9 +103,10 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
       "skillPath": "skills/engineering/code-review/SKILL.md",
-      "skillFolderHash": "a8ef561571acbb611de8ff19ba6da75b197c63a8",
+      "skillFolderHash": "6d6cf9478ad19b95ad74071570d8298edc748fcc",
       "installedAt": "2026-10-14T03:21:05.568Z",
-      "updatedAt": "2026-10-31T04:53:42.260Z"
+      "updatedAt": "2026-12-04T00:20:56.359Z",
+      "commit": "58af1d77d729302e277e034758973e42561a63f8"
     },
     "grill-me": {
       "source": "mattpocock/skills",
@@ -143,9 +144,10 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
       "skillPath": "skills/engineering/implement-spec/SKILL.md",
-      "skillFolderHash": "407c196f5c88af53c71efc8f31ee37c02dbb12e7",
+      "skillFolderHash": "f2b6273852acc132a2535736a3e7cc6eaa67697c",
       "installedAt": "2026-10-14T03:21:05.572Z",
-      "updatedAt": "2026-10-31T04:53:44.473Z"
+      "updatedAt": "2026-12-04T00:20:56.390Z",
+      "commit": "58af1d77d729302e277e034758973e42561a63f8"
     },
     "pr": {
       "source": "mattpocock/skills",
