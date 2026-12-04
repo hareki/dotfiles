@@ -2,6 +2,11 @@
 
 rex.bind('cmd+p', 'client.palette.toggle')
 
+-- [[ Copy mode ]]
+-- Takes h from move left, which left still does
+rex.bind('copy/h', 'pane.copy_mode.yank')
+rex.unbind('copy/y')
+
 -- [[ Tabs ]]
 rex.bind('cmd+[', 'client.tab.previous')
 rex.bind('cmd+]', 'client.tab.next')
