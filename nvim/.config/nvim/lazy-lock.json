@@ -52,7 +52,7 @@
   "rainbow-delimiters.nvim": { "branch": "master", "commit": "65734f76783705255d9ede8a6e4692e1572801a5" },
   "render-markdown.nvim": { "branch": "main", "commit": "d0eec75532054052517b493f70d9e804fb40a35c" },
   "satellite.nvim": { "branch": "main", "commit": "54c8968a3b9d620aec99c30fc23686edc2ff1dea" },
-  "snacks.nvim": { "branch": "main", "commit": "efe36781a8f3f97ba0160255459464e7213348a6" },
+  "snacks.nvim": { "branch": "main", "commit": "b5e2b977b97c53db5e6a463d86fdc8bb8258f527" },
   "tiny-code-action.nvim": { "branch": "main", "commit": "91a9c32228e9a7761d241023d9ebb9d11d8fb10d" },
   "todo-comments.nvim": { "branch": "main", "commit": "31e3c38ce9b29781e4422fc0322eb0a21f4e8668" },
   "trouble.nvim": { "branch": "main", "commit": "44729fe66e4694ea0f424f21b1f818f8c29b42ca" },
