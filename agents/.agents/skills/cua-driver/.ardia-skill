@@ -1,8 +1,8 @@
 {
   "vendor": "ardia",
   "skill": "cua-driver",
-  "upstream": "trycua/cua cua-driver-rs-v0.38.0",
-  "version": "0.38.0",
+  "upstream": "trycua/cua cua-driver-rs-v0.73.1",
+  "version": "0.73.1",
   "files": [
     "BROWSER.md",
     "EMBEDDING.md",

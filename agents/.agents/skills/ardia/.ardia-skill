@@ -1,7 +1,7 @@
 {
   "vendor": "ardia",
-  "version": "0.7.0",
-  "hash": "a2680491e0a7c73cad0639c54f142e865a1bb3ee81fad792b66f154ee968bfad",
+  "version": "0.8.0",
+  "hash": "5c6c0480cf3d12070f63c67371b200fb3bc47446f7cf81839abf28f4856bf0c1",
   "companions": [
     "cua-driver"
   ],
