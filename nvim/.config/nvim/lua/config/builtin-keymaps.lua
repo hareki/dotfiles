@@ -46,7 +46,7 @@ M.DESC_OVERRIDES = {
   ['#'] = { desc = 'Search Backward for Selection', mode = { 'x' } },
   ['<C-W>'] = { desc = 'Delete Previous Word (New Undo Point)', mode = { 'i' } },
   ['<C-U>'] = { desc = 'Delete Text Before Cursor (New Undo Point)', mode = { 'i' } },
-  ['<C-L>'] = { desc = 'Redraw (Clear Search Highlight, Update Diffs)' },
+  ['<C-L>'] = { desc = 'Redraw (Clear Search Highlight and Cursors, Update Diffs)' },
   ['@'] = { desc = 'Execute Register on Each Selected Line', mode = { 'x' } },
   [']d'] = { desc = 'Next Diagnostic' },
   ['[d'] = { desc = 'Previous Diagnostic' },
