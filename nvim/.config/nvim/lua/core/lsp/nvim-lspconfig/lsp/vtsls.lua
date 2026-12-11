@@ -54,7 +54,7 @@ return {
           })
         end
 
-        local fname = vim.uri_to_fname(uri)
+        local fname = vim.uri.to_fname(uri)
         client:request('workspace/executeCommand', {
           command = 'typescript.tsserverRequest',
           arguments = {

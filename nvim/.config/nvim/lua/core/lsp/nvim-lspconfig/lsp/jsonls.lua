@@ -7,7 +7,7 @@ return {
         local client = assert(vim.lsp.get_client_by_id(ctx.client_id))
         local bufnr = ctx.bufnr
         local params = {
-          uri = vim.uri_from_bufnr(bufnr),
+          uri = vim.uri.from_buf(bufnr),
           options = vim.api.nvim_buf_call(bufnr, vim.lsp.util.make_formatting_params).options,
         }
 

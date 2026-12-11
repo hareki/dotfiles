@@ -11,7 +11,7 @@ local M = {
 --- @return nil
 function M.run(ctx)
   ctx.execute('eslint.applyAllFixes', {
-    uri = vim.uri_from_bufnr(ctx.buf),
+    uri = vim.uri.from_buf(ctx.buf),
     version = vim.lsp.util.buf_versions[ctx.buf],
   })
 end

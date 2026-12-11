@@ -52,7 +52,7 @@ end
 function M.fit(win)
   local buf = vim.api.nvim_win_get_buf(win)
   local max_width, max_height = UI.layout.inline_max_width(), UI.layout.inline_max_height()
-  vim.api.nvim_win_set_width(win, math.min(vim.api.nvim_win_get_width(win), max_width))
+  vim.api.nvim_win_resize(win, math.min(vim.api.nvim_win_get_width(win), max_width), -1)
 
   -- Only the lines the window has room for, since an inspected table has thousands
   -- A hidden line (a code fence's end) counts a row: its sender's `height_offset` takes it off
@@ -62,7 +62,7 @@ function M.fit(win)
     rows = rows + math.max(shown, 1)
   end
 
-  vim.api.nvim_win_set_height(win, math.min(rows, max_height) + Notifier.height_offset(buf))
+  vim.api.nvim_win_resize(win, -1, math.min(rows, max_height) + Notifier.height_offset(buf))
 end
 
 --- Render a notification into a buffer of its own, as its toast; the caller shows it, then paints

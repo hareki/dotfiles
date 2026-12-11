@@ -478,7 +478,7 @@ t.test('oxfmt: formats a background buffer with its own options, applying the ed
   t.eq(run({ buf = buf, steps = { oxfmt } }), true, 'the run result')
 
   t.eq(methods(log), { 'textDocument/formatting' }, 'the requests')
-  t.eq(log[1].params.textDocument.uri, vim.uri_from_bufnr(buf), 'the document')
+  t.eq(log[1].params.textDocument.uri, vim.uri.from_buf(buf), 'the document')
   t.eq(
     { log[1].params.options.tabSize, log[1].params.options.insertSpaces },
     { 3, true },
@@ -543,7 +543,7 @@ t.test("eslint: applyAllFixes for the buffer's version; a server error fails the
   t.eq(methods(log), { 'workspace/executeCommand' }, 'the requests')
   t.eq(log[1].params, {
     command = 'eslint.applyAllFixes',
-    arguments = { { uri = vim.uri_from_bufnr(buf), version = version } },
+    arguments = { { uri = vim.uri.from_buf(buf), version = version } },
   }, 'the command')
   t.eq(
     notices,
@@ -564,7 +564,7 @@ t.test('oxlint: pulls diagnostics before fixAll, so the fix sees the current tex
 
   t.eq(run({ buf = buf, steps = { oxlint } }), true, 'the run result')
 
-  local document = { uri = vim.uri_from_bufnr(buf) }
+  local document = { uri = vim.uri.from_buf(buf) }
   t.eq(methods(log), { 'textDocument/diagnostic', 'workspace/executeCommand' }, 'the requests')
   t.eq(log[1].params, { textDocument = document }, 'the pull')
   t.eq(log[2].params, { command = 'oxc.fixAll', arguments = { document } }, 'the fix')
