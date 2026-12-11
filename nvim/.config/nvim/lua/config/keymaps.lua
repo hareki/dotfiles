@@ -37,7 +37,20 @@ map('n', '<CR>', function()
 end, { expr = true, desc = 'Insert Newline After Cursor' })
 map('t', '<Esc><Esc>', '<C-\\><C-n>', { desc = 'Leave Terminal Mode' })
 
+local mcursor_ns = vim.api.nvim_create_namespace('nvim.multicursor')
+
 map('n', '<Esc>', function()
+  -- With Neovim's cursors in the buffer, multicursor.nvim's <Esc>: 'follow' on first, then clear
+  -- them (features/editing/multicursor/)
+  if #vim.api.nvim_buf_get_extmarks(0, mcursor_ns, 0, -1, { limit = 1 }) > 0 then
+    if vim.bo.follow then
+      vim.api.nvim_buf_clear_namespace(0, mcursor_ns, 0, -1)
+    else
+      vim.bo.follow = true
+    end
+    return
+  end
+
   UI.search.clear()
   vim.snippet.stop()
 
@@ -47,7 +60,7 @@ map('n', '<Esc>', function()
     -- `{ pending = true, silent = true }` would also drop queued notifications waiting for room
     notify.dismiss()
   end
-end, { desc = 'Clear Highlight and Notifications' })
+end, { desc = 'Clear Cursors or Highlight and Notifications' })
 
 -- In a Snacks terminal the first `qa` only closes it; elsewhere a second one would repeat the
 -- 'confirm' prompt after a Cancel

@@ -13,7 +13,7 @@ return {
     local nofollow_bg = UI.color.blend_hex(palette.mantle, nofollow_fg)
 
     return {
-      -- Relinked to the current buffer's 'follow' by utils.sync()
+      -- Relinked to the current buffer's 'follow' by utils.sync_color()
       MCursor = { link = 'MCursorNoFollow' },
       MCursorFollow = { bg = follow_bg, fg = follow_fg },
       MCursorNoFollow = { bg = nofollow_bg, fg = nofollow_fg },
@@ -97,32 +97,15 @@ return {
       -- own Q, which config/keymaps.lua gives to closing windows
       { '<F37>', 'Q', desc = PREFIX .. 'Toggle Cursor' },
       { '<F37>', 'Q', desc = PREFIX .. 'Add Cursor on Each Line', mode = 'x' },
+      -- Global, as Neovim gives no event for a buffer's first or last cursor to set a layer on. A
+      -- no-op without cursors, and <Esc> lives in config/keymaps.lua, which shares the key
+      { '<leader>mx', utils.delete_cursor, desc = PREFIX .. 'Delete Cursor' },
     },
 
     config = function()
-      -- multicursor.nvim's keymap layer: keys a buffer has while it has cursors
-      --- @type features.editing.multicursor.utils.LayerKey[]
-      local layer = {
-        { 'n', '<leader>mx', utils.delete_cursor, { desc = PREFIX .. 'Delete Cursor' } },
-        {
-          'n',
-          '<Esc>',
-          function()
-            if vim.bo.follow then
-              utils.clear_cursors()
-            else
-              vim.bo.follow = true
-            end
-          end,
-          { desc = PREFIX .. 'Enable Follow or Clear Cursors' },
-        },
-      }
-
       vim.api.nvim_create_autocmd('CmdAtom', {
-        group = vim.api.nvim_create_augroup('features.editing.multicursor.layer', { clear = true }),
-        callback = function()
-          utils.sync(layer)
-        end,
+        group = vim.api.nvim_create_augroup('features.editing.multicursor.color', { clear = true }),
+        callback = utils.sync_color,
       })
     end,
   },

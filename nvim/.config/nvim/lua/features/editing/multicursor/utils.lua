@@ -1,12 +1,10 @@
 --- Neovim's own cursors (`:help multicursor`), driven the way multicursor.nvim was: the main cursor
---- leaves a cursor behind as it moves, and a buffer with cursors gets a layer of keys
+--- leaves a cursor behind as it moves
 ---
 --- The keys that move the main cursor do nothing while `v:cascading`: with 'follow' on, Neovim
 --- replays them at every cursor, which would move those too
 --- @class features.editing.multicursor.utils
 local M = {}
-
---- @alias features.editing.multicursor.utils.LayerKey [string, string, function, vim.keymap.set.Opts] mode, lhs, rhs, opts
 
 local ns = vim.api.nvim_create_namespace('nvim.multicursor')
 
@@ -41,10 +39,10 @@ local function word_match()
 end
 
 --- The pattern of the Visual selection, and where it starts, leaving Visual mode
+--- @param mode 'v'|'V'
 --- @return string pattern
 --- @return [integer, integer] start (1,0)-indexed
-local function selection_match()
-  local mode = vim.fn.mode()
+local function selection_match(mode)
   local lines = vim.fn.getregion(vim.fn.getpos('v'), vim.fn.getpos('.'), { type = mode })
   vim.cmd.normal({ vim.keycode('<Esc>'), bang = true })
 
@@ -78,7 +76,7 @@ function M.match(direction, add)
   local visual = mode == 'v' or mode == 'V'
   local pattern, start
   if visual then
-    pattern, start = selection_match()
+    pattern, start = selection_match(mode)
   else
     pattern, start = word_match()
   end
@@ -154,38 +152,10 @@ function M.delete_cursor()
   end
 end
 
---- Clear the current buffer's cursors, as `CTRL-L` does
-function M.clear_cursors()
-  vim.api.nvim_buf_clear_namespace(0, ns, 0, -1)
-end
-
---- Set `layer` in the current buffer while it has cursors and take it out after, skipping a key the
---- buffer maps itself (a popup's <Esc>), then color the cursors by the buffer's 'follow'
---- @param layer features.editing.multicursor.utils.LayerKey[]
-function M.sync(layer)
-  local buf = vim.api.nvim_get_current_buf()
-  local active = has_cursors(buf)
-  local layered = vim.b[buf].multicursor_layer
-
-  if active and not layered then
-    local set = {}
-    for _, key in ipairs(layer) do
-      local mode, lhs, rhs, opts = unpack(key)
-      if vim.fn.maparg(lhs, mode, false, true).buffer ~= 1 then
-        vim.keymap.set(mode, lhs, rhs, vim.tbl_extend('force', opts, { buffer = buf }))
-        set[#set + 1] = { mode, lhs }
-      end
-    end
-    vim.b[buf].multicursor_layer = set
-  elseif not active and layered then
-    for _, key in ipairs(layered) do
-      vim.keymap.del(key[1], key[2], { buffer = buf })
-    end
-    vim.b[buf].multicursor_layer = nil
-  end
-
+--- Color the cursors by the current buffer's 'follow'
+function M.sync_color()
   -- MCursor is global, so the current buffer's 'follow' colors the cursors of every buffer
-  local group = vim.bo[buf].follow and 'MCursorFollow' or 'MCursorNoFollow'
+  local group = vim.bo.follow and 'MCursorFollow' or 'MCursorNoFollow'
   if vim.api.nvim_get_hl(0, { name = 'MCursor' }).link ~= group then
     vim.api.nvim_set_hl(0, 'MCursor', { link = group })
   end

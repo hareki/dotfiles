@@ -10,7 +10,6 @@ local t = require('tests.lib.helpers')
 --- @field mode string
 --- @field follow boolean
 --- @field color string? The group MCursor links to
---- @field layer string? The desc of the buffer's own normal <Esc>
 
 -- Waits first, so the CmdAtom autocmds the keys queued have run
 local STATE = [[
@@ -21,7 +20,6 @@ local STATE = [[
   end
   local marks = vim.api.nvim_buf_get_extmarks(0, ns, 0, -1, {})
   local cursor = vim.api.nvim_win_get_cursor(0)
-  local esc = vim.fn.maparg('<Esc>', 'n', false, true)
   return {
     lines = vim.api.nvim_buf_get_lines(0, 0, -1, false),
     cursors = vim.tbl_map(function(mark)
@@ -31,30 +29,18 @@ local STATE = [[
     mode = vim.api.nvim_get_mode().mode,
     follow = vim.bo.follow,
     color = vim.api.nvim_get_hl(0, { name = 'MCursor' }).link,
-    layer = esc.buffer == 1 and esc.desc or nil,
   }
 ]]
 
---- A child nvim on this config (VeryLazy fired) editing `lines`, the main cursor at their start
+--- A child nvim on this config (see t.child) editing `lines`, the main cursor at their start
 --- @param lines string[]
 --- @return fun(keys: string): tests.multicursor.State keys Types keys into it, then reports on it
 local function child(lines)
-  local chan = vim.fn.jobstart(
-    { vim.v.progpath, '--embed', '--headless', '-i', 'NONE' },
-    { rpc = true }
-  )
-  t.ok(chan > 0, 'the child nvim starts')
-  t.cleanup(function()
-    -- os.exit, as every boot here ends: no session save
-    vim.rpcnotify(chan, 'nvim_exec_lua', 'os.exit(0)', {})
-    vim.fn.jobwait({ chan }, 3000)
-  end)
-
+  local chan = t.child()
   vim.rpcrequest(
     chan,
     'nvim_exec_lua',
     [[
-      vim.api.nvim_exec_autocmds('User', { pattern = 'VeryLazy', modeline = false })
       vim.api.nvim_set_current_buf(vim.api.nvim_create_buf(true, false))
       vim.api.nvim_buf_set_lines(0, 0, -1, false, ...)
     ]],
@@ -75,13 +61,9 @@ t.test('<C-n> leaves a cursor on each match it moves from, and edits replay at t
   t.eq(state.main, '1:3', 'the main cursor')
   t.eq(state.follow, true, "the first cursor turns 'follow' on")
   t.eq(state.color, 'MCursorFollow', 'the cursor color')
-  t.eq(state.layer, 'Multicursor: Enable Follow or Clear Cursors', 'the layer <Esc>')
 
   t.eq(keys('ciwZ<Esc>').lines, { 'Z bar Z', 'xx Z yy', 'foo' }, 'the lines after the edit')
-
-  state = keys('<Esc>')
-  t.eq(state.cursors, {}, 'the cursors after <Esc>')
-  t.eq(state.layer, nil, 'the layer <Esc> after the cursors are gone')
+  t.eq(keys('<Esc>').cursors, {}, 'the cursors after <Esc>')
 end)
 
 t.test("the skip keys move the main cursor alone, though 'follow' is on", function()
@@ -111,9 +93,7 @@ t.test('<C-n> takes a count, and leaves no cursor where nothing else matches', f
   t.eq(state.cursors, { '0:0', '0:4', '0:8' }, 'the cursors after 3<C-n>')
   t.eq(state.main, '0:12', 'the main cursor after 3<C-n>')
 
-  state = child({ 'foo bar' })('<C-n>')
-  t.eq(state.cursors, {}, 'the cursors on a lone word')
-  t.eq(state.layer, nil, 'the layer <Esc> on a lone word')
+  t.eq(child({ 'foo bar' })('<C-n>').cursors, {}, 'the cursors on a lone word')
 end)
 
 t.test('<C-n> on a line selection matches whole lines and keeps them linewise', function()
@@ -126,7 +106,7 @@ t.test('<C-n> on a line selection matches whole lines and keeps them linewise', 
   t.eq(keys('d').lines, { 'x', 'foobar' }, 'the lines after deleting the selections')
 end)
 
-t.test("<F37> toggles a cursor with 'follow' off, which the layer <Esc> turns on first", function()
+t.test("<F37> toggles a cursor with 'follow' off, which <Esc> turns on first", function()
   local keys = child({ 'one two' })
 
   local state = keys('<F37>w')
@@ -140,6 +120,9 @@ t.test("<F37> toggles a cursor with 'follow' off, which the layer <Esc> turns on
   t.eq(state.cursors, { '0:0' }, 'the cursors after the first <Esc>')
 
   t.eq(keys('<Esc>').cursors, {}, 'the cursors after the second <Esc>')
+
+  state = child({ 'one two' })('<F37>w<Esc><Esc>')
+  t.eq(state.cursors, {}, 'the cursors after the same keys typed in one go')
 end)
 
 t.test("<leader>mx drops the main cursor, which takes the next cursor's place", function()

@@ -15,19 +15,10 @@ local t = require('tests.lib.helpers')
 --- @field wait fun(mode: string): tests.ui-cursorline.State Waits for a mode; its answer comes after the callbacks the switch queued
 --- @field settled fun(): tests.ui-cursorline.State The state 200 ms on, for a line that must stay hidden in Terminal mode: by then only a timer could still show it
 
---- A child nvim on this config, booted the way the tests' own is (VeryLazy fired)
+--- A child nvim on this config (see t.child)
 --- @return tests.ui-cursorline.Child
 local function child()
-  local chan = vim.fn.jobstart(
-    { vim.v.progpath, '--embed', '--headless', '-i', 'NONE' },
-    { rpc = true }
-  )
-  t.ok(chan > 0, 'the child nvim starts')
-  t.cleanup(function()
-    -- os.exit, as every boot here ends: no session save
-    vim.rpcnotify(chan, 'nvim_exec_lua', 'os.exit(0)', {})
-    vim.fn.jobwait({ chan }, 3000)
-  end)
+  local chan = t.child()
 
   --- @param code string
   --- @return any
@@ -56,11 +47,8 @@ local function child()
     ]])
   end
 
-  lua([[
-    vim.api.nvim_exec_autocmds('User', { pattern = 'VeryLazy', modeline = false })
-    -- The floating terminal runs 'shell', which would load the user's whole zsh config
-    vim.o.shell = '/bin/sh'
-  ]])
+  -- The floating terminal runs 'shell', which would load the user's whole zsh config
+  lua([[vim.o.shell = '/bin/sh']])
 
   --- @type tests.ui-cursorline.Child
   return {

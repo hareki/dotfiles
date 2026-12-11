@@ -259,6 +259,30 @@ function M.press(keys)
   vim.api.nvim_feedkeys(vim.keycode(keys), 'mx', false)
 end
 
+--- A child nvim on this config, booted the way the tests' own is (VeryLazy fired), for what only
+--- its main loop does (Terminal mode, the keys cursors replay). It exits when the test ends
+--- @return integer chan Its RPC channel
+function M.child()
+  local chan = vim.fn.jobstart(
+    { vim.v.progpath, '--embed', '--headless', '-i', 'NONE' },
+    { rpc = true }
+  )
+  M.ok(chan > 0, 'the child nvim starts')
+  M.cleanup(function()
+    -- os.exit, as every boot here ends: no session save
+    vim.rpcnotify(chan, 'nvim_exec_lua', 'os.exit(0)', {})
+    vim.fn.jobwait({ chan }, 3000)
+  end)
+
+  vim.rpcrequest(
+    chan,
+    'nvim_exec_lua',
+    [[vim.api.nvim_exec_autocmds('User', { pattern = 'VeryLazy', modeline = false })]],
+    {}
+  )
+  return chan
+end
+
 --- Close a Snacks picker and wait for the teardown snacks schedules
 --- @param picker snacks.Picker
 function M.close_picker(picker)
