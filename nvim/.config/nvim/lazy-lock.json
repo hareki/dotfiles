@@ -18,7 +18,7 @@
   "eagle.nvim": { "branch": "main", "commit": "dd1c6aab1c3b0daf33e2a4a357ee60307741295c" },
   "flash.nvim": { "branch": "main", "commit": "5f0f270fdc7c5b0c21d903ee85b9cb06f2ac636a" },
   "garbage-day.nvim": { "branch": "main", "commit": "3965f08146b219ac637d1ce012212248e2b436f3" },
-  "git-conflict.nvim": { "branch": "main", "commit": "7ae790e19c85689c9f77c711de401692be0d089d" },
+  "git-conflict.nvim": { "branch": "main", "commit": "3695e47131a12ca4cb6c413860006563f12ec865" },
   "gitsigns.nvim": { "branch": "main", "commit": "5b0b166b36e85fcf3cf50ed3733bc9a37781e675" },
   "grug-far.nvim": { "branch": "main", "commit": "5abdc604a7c6a5dd8d78138a4b41d1defedbcce4" },
   "guess-indent.nvim": { "branch": "main", "commit": "84a4987ff36798c2fc1169cbaff67960aed9776f" },
