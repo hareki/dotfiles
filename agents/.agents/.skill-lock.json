@@ -41,15 +41,15 @@
       "updatedAt": "2026-11-27T00:10:17.087Z"
     },
     "ask-matt": {
-      "commit": "72188b29f453b07d5759c56e303e1542cb1cea92",
+      "commit": "de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e",
       "installedAt": "2026-10-14T03:21:05.566Z",
       "pluginName": "mattpocock-skills",
-      "skillFolderHash": "b1734482407b989385050967838059194c527f3e",
+      "skillFolderHash": "5335e4c6f4d929dbc85083247dab246859da1f8b",
       "skillPath": "skills/engineering/ask-matt/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-05T02:10:37.015Z"
+      "updatedAt": "2026-12-11T02:33:32.211Z"
     },
     "code-review": {
       "commit": "58af1d77d729302e277e034758973e42561a63f8",
