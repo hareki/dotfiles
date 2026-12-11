@@ -14,9 +14,9 @@ local FILTERED_DESCRIPTIONS = {
 --- Query spec descriptions from which-key mappings
 --- @param lhs string
 --- @param mode string
---- @param buffer? number
+--- @param buf? number
 --- @return string? desc
-local function query_spec_desc(lhs, mode, buffer)
+local function query_spec_desc(lhs, mode, buf)
   local wk_config = require('which-key.config')
   -- nvim_get_keymap resolves mapleader while which-key specs keep <leader>; normkey unifies them
   local normkey = Snacks.util.normkey
@@ -26,7 +26,7 @@ local function query_spec_desc(lhs, mode, buffer)
   for _, mapping in ipairs(wk_config.mappings) do
     if
       mapping.mode == mode
-      and (buffer == nil or buffer == 0 or mapping.buffer == buffer)
+      and (buf == nil or buf == 0 or mapping.buffer == buf)
       and normkey(mapping.lhs) == lhs
     then
       return mapping.desc
@@ -44,7 +44,7 @@ local function transform(item)
   item.file = nil -- We're not showing the file column anyway
 
   if not keymap.desc then
-    keymap.desc = query_spec_desc(keymap.lhs, keymap.mode, keymap.buffer)
+    keymap.desc = query_spec_desc(keymap.lhs, keymap.mode, keymap.buf)
     if keymap.desc then
       item.text = item.text .. keymap.desc
     end
@@ -66,7 +66,7 @@ end
 --- @return snacks.picker.Highlight[] highlights
 local function format(item)
   local ret = {} --- @type snacks.picker.Highlight[]
-  --- @type wk.Keymap
+  --- @type vim.api.keyset.get_keymap
   local k = item.item
   local align = Snacks.picker.util.align
   local col_width = {
@@ -86,14 +86,17 @@ local function format(item)
     - 3
 
   local wk_icons = require('which-key.icons')
-  local icon, hl = wk_icons.get({ keymap = k, desc = k.desc })
+  local icon, hl = wk_icons.get({
+    keymap = k --[[@as wk.Keymap]],
+    desc = k.desc,
+  })
   ret[#ret + 1] = { align(icon or '', col_width.icon), hl }
   ret[#ret + 1] = { align(k.desc or '', desc_width, { align = 'left', truncate = true }) }
   ret[#ret + 1] = { ' ' }
 
   local lhs = Snacks.util.normkey(k.lhs)
-  if k.buffer and k.buffer > 0 then
-    ret[#ret + 1] = { align('buf:' .. k.buffer, col_width.buffer), 'SnacksPickerBufNr' }
+  if k.buf and k.buf > 0 then
+    ret[#ret + 1] = { align('buf:' .. k.buf, col_width.buffer), 'SnacksPickerBufNr' }
   else
     ret[#ret + 1] = { align('', col_width.buffer) }
   end
