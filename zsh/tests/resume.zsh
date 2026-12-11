@@ -7,7 +7,7 @@ source $ZT_LIB/env.zsh
 local root=$ZT_TMP/resume
 zt_home $root/home $ZT_REPO || exit 1
 # p10k starts gitstatus at source time only from the state an earlier shell dumped
-zt_boot $root/home $root/boot $ZT_REPO || t_bail 'a boot to warm the caches'
+zt_boot $root/home $root/boot || t_bail 'a boot to warm the caches'
 zt_server $root/home $root/rex || t_bail 'a private Rex server'
 # Under a plain sh, as Rex's own login holds the shell
 zt_rex $root/rex new resume --shell=none --cwd $root/home -- /bin/sh -c \

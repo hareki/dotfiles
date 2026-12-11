@@ -94,22 +94,22 @@ zt_server() {
   env -i $reply "$ZT_REX" server run --listen unix://$dir/rex.sock --state-dir $dir/rex \
     --restore=false --config /dev/null &>$dir/rex.log &!
   print -r -- $! >$dir/rex.pid
-  repeat 50; do
+  repeat 250; do
     [[ -S $dir/rex.sock ]] && break
-    sleep 0.1
+    sleep 0.02
   done
 }
 
-# zt_boot <home> <dir> <tree>: boots <home> (zt_home from <tree>) in a private Rex server's pane as
+# zt_boot <home> <dir>: boots <home> (zt_home) in a private Rex server's pane as
 # a login shell (SHLVL 1), then one started from it, awaiting each dump in <dir>/dump-<SHLVL>.txt
 # ZT_PROBE=<file>: each shell also sources it then, writing to <dir>/probe-<SHLVL>.txt
 zt_boot() {
-  local home=$1 dir=$2 tree=$3
+  local home=$1 dir=$2
   zt_server $home $dir || return 1
   # --shell=none starts the arguments as they are: through a shell, a zsh would read the config
   # once more
   zt_rex $dir new boot --shell=none --cwd $home -- \
-    env SHLVL=0 ZDOTDIR=$ZT_LIB/zdotdir ZT_DUMP_DIR=$dir ZT_TREE=$tree \
+    env SHLVL=0 ZDOTDIR=$ZT_LIB/zdotdir ZT_DUMP_DIR=$dir \
     ${ZT_PROBE:+ZT_PROBE=$ZT_PROBE} /bin/zsh -l >/dev/null ||
     return 1
   zt_await $dir dump-1.txt || return 1

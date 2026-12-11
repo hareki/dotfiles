@@ -193,18 +193,36 @@ report() {
   done
 }
 
-# network <run>: the run's network calls, a line per fork
+# network <run>: the run's network calls, a line per fork in listing order
 network() {
-  local fork call last
-  local -a lines
+  local fork call
+  local -A calls
   while read -r fork call; do
-    if [[ $fork == $last ]]; then
-      lines[-1]+=", $call"
-    else
-      lines+=("$fork: $call") last=$fork
-    fi
+    calls[$fork]+=${calls[$fork]:+, }$call
   done <$root/$1.net
-  print -rl -- $lines
+  for fork in $gh_forks; do
+    (( ! $+calls[$fork] )) || print -r -- "$fork: $calls[$fork]"
+  done
+}
+
+# unordered <text>: the text with the lines between two headers sorted
+unordered() {
+  local line
+  local -a run
+  for line in "${(@f)1}" ''; do
+    if [[ $line == (|==*) ]]; then
+      print -rl -- ${(o)run} "$line"
+      run=()
+    else
+      run+=("$line")
+    fi
+  done
+}
+
+# t_unordered <what> <text> <expected>: t_lines for a run that syncs forks side by side, whose
+# reports come in any order
+t_unordered() {
+  t_lines $1 "$(unordered "$2")" "$(unordered "$3")"
 }
 
 # subjects <repo> <rev>: the subjects of the commits leading to <rev>, oldest first
@@ -241,9 +259,7 @@ snapshot() {
   git -C $root/remote/hareki/$1.git for-each-ref 2>/dev/null
   [[ -d $clone ]] || return 0
   git -C $clone for-each-ref
-  git -C $clone rev-parse HEAD
-  git -C $clone symbolic-ref -q HEAD
-  git -C $clone status --porcelain
+  git -C $clone status --porcelain=v2 --branch
   print -rl -- $clone/.git/rebase-*(N:t)
 }
 
@@ -423,7 +439,7 @@ new_fork eagle.nvim
 upstream_commit eagle.nvim u2 upstream.txt u2
 expect eagle.nvim 'ignored' 'github=u1; clone=none'
 
-# --- Run 1
+# --- Run 1, side by side as a real run goes
 
 # The same in both runs
 conflicts='
@@ -435,10 +451,10 @@ conflicts='
   https://github.com/hareki/conflict-unpushed: unpushed rebase in ~/repos/conflict-unpushed
   https://github.com/hareki/conflict-moved: unpushed rebase in ~/repos/conflict-moved'
 
-run_sync 1 -j 1
+run_sync 1
 t_eq 'run 1: exit status' $rc 1
 t_eq 'run 1: Ctrl-C reaches a sync' "$(<$root/ignored)" ''
-t_lines 'run 1: stdout, a line per fork, the synced forks and the tally' "$(plain $root/1.out)" "$(report 1)
+t_unordered 'run 1: stdout, a line per fork, the synced forks and the tally' "$(plain $root/1.out)" "$(report 1)
 
 ==> Synced with upstream:
   https://github.com/hareki/rebase: pulled main in ~/repos/rebase
@@ -451,7 +467,7 @@ t_lines 'run 1: stdout, a line per fork, the synced forks and the tally' "$(plai
   https://github.com/hareki/uncloned: cloned to ~/repos/uncloned, pulled main in ~/repos/uncloned
 
 ==> 8 synced, 1 up to date, 1 ignored, 6 conflicting, 5 failed, 1 cloned, 5 pulled, 3 not pulled, 2 rebasing, 2 unpushed, 2 not rebased"
-t_lines 'run 1: stderr, the conflicts, failures and clones not pulled' "$(plain $root/1.err)" "$conflicts
+t_unordered 'run 1: stderr, the conflicts, failures and clones not pulled' "$(plain $root/1.err)" "$conflicts
 
 ==> Failed to sync:
   upstream-gone: fatal: '$root/remote/up/upstream-gone.git' does not appear to be a git repository
@@ -491,7 +507,8 @@ t_eq 'uncloned: cloned with an SSH origin and an HTTPS upstream' \
   "$(in_clone uncloned config remote.origin.url) $(in_clone uncloned config remote.upstream.url)" \
   'git@gh-personal:hareki/uncloned.git https://github.com/up/uncloned.git'
 
-# --- Run 2, on what run 1 left, but for rebase-cleaned's changes and the lease fork's listing
+# --- Run 2, on what run 1 left, but for rebase-cleaned's changes and the lease fork's listing. One
+# fork at a time, so its reports come in listing order
 
 in_clone rebase-cleaned checkout -q -- shared.txt
 unset 'gh_pinned[lease]'
@@ -578,9 +595,7 @@ run_wide() {
 run_wide default 10
 t_eq 'without -j, 10 forks are synced at a time' "$(<$root/in-flight)" 10
 t_eq 'side by side: exit status' $rc 1
-out=("${(@f)$(plain $root/default.out)}")
-t_lines 'side by side: still a line per fork, and the tally' \
-  "$(print -rl -- "${(@)out[1,2]}" ${(o)out[3,-3]} "${(@)out[-2,-1]}")" "$(report wide)
+t_unordered 'side by side: still a line per fork, and the tally' "$(plain $root/default.out)" "$(report wide)
 
 ==> 12 failed"
 

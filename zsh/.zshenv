@@ -4,8 +4,9 @@ export VISUAL='nvim'
 # eza's macOS default is ~/Library/Application Support; in .zshenv for television's previews
 export EZA_CONFIG_DIR="$XDG_CONFIG_HOME/eza"
 # mise derives its data dir from XDG_DATA_HOME, which some Makefiles export (gitsigns.nvim uses
-# ~/.data); pinned so their shims still find installed tools instead of reinstalling elsewhere
-export MISE_DATA_DIR="$HOME/.local/share/mise"
+# ~/.data); pinned so their shims still find installed tools instead of reinstalling elsewhere.
+# An inherited pin stays: a scratch boot of the tests names the real dir from another HOME
+export MISE_DATA_DIR="${MISE_DATA_DIR:-$HOME/.local/share/mise}"
 # Unset, every gcloud/bq/gsutil call (and TAB) first runs a python just to vet it (~15ms).
 # Any on-request python the SDK accepts will do; a stale path falls back to that probe
 CLOUDSDK_PYTHON=/opt/homebrew/opt/python@3.13/libexec/bin/python

@@ -32,7 +32,7 @@ functions load on their first call.
 
 - 🚀 ~45ms to the first prompt, with every startup override measured in [startup-overrides.md](docs/startup-overrides.md)
 - 📦 One static [Antidote](https://github.com/mattmc3/antidote) bundle, with fzf-tab and autosuggestions deferred
-- 🗄️ A local `_evalcache` for zoxide, atuin, wt and zsh-patina, compiled with `zcompile`
+- 🗄️ A local `_evalcache` for the tools' init scripts, compiled with `zcompile`
 - ⌨️ Vi mode with OSC52 yank, so copying works over SSH
 - 🔑 API keys read from the macOS keychain instead of a dotfile
 - 🎨 Catppuccin Mocha across fzf, zsh-patina and eza
@@ -103,7 +103,7 @@ The config lives in my [dotfiles](https://github.com/hareki/dotfiles), which
     ├── plugins.zsh       Antidote setup and plugin options
     ├── options.zsh       environment, fzf theme and layout
     ├── completion.zsh    compinit and its dump
-    ├── evals.zsh         zoxide, atuin, wt and zsh-patina init through _evalcache
+    ├── evals.zsh         tool init through _evalcache
     ├── keymaps.zsh       key bindings
     ├── vi-mode.zsh       vi mode, OSC52 yank, clipboard paste
     ├── aliases.zsh       aliases

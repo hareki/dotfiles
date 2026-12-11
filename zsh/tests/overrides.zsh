@@ -28,7 +28,8 @@ export ZT_PROBE=$ZT_TMP/probe.zsh
 cat >$ZT_PROBE <<'EOF'
 print -r -- "should_dump: ${functions[_p9k_should_dump]//$'\n'/ }"
 print -r -- "cwd_hook_defined: $+functions[omz_termsupport_cwd]"
-print -r -- "precmd: $precmd_functions"
+print -r -- "cwd_hook_in_precmd: $precmd_functions[(Ie)omz_termsupport_cwd]"
+print -r -- "mise_data_dir: $MISE_DATA_DIR"
 print -r -- "tab_widget: $widgets[fzf-tab-complete]"
 # By name only: a value never leaves the shell
 () {
@@ -41,13 +42,13 @@ print -r -- "tab_widget: $widgets[fzf-tab-complete]"
 }
 EOF
 
-zt_boot $root/home $root/cold $ZT_REPO || t_bail 'a cold boot'
+zt_boot $root/home $root/cold || t_bail 'a cold boot'
 mv $log $cold
 local dump=$root/home/.cache/p10k-dump-$USER.zsh before
 t_ok 'the cold boot wrote a p10k dump' test -f $dump
 # A dump replaces the file, so a new inode or mtime means one happened
 before=$(/usr/bin/stat -f '%i %Fm' $dump)
-zt_boot $root/home $root/warm $ZT_REPO || t_bail 'a warm boot'
+zt_boot $root/home $root/warm || t_bail 'a warm boot'
 mv $log $warm
 
 t_ok 'the logging stand-ins are on PATH' grep -q '^atuin init zsh' $cold
@@ -59,15 +60,16 @@ t_eq 'and not while the daemon runs' "$(grep -c '^zsh-patina start' $warm)" 0
 t_eq 'a warm shell writes no p10k dump' "$(/usr/bin/stat -f '%i %Fm' $dump)" $before
 
 local probe=$(<$root/cold/probe-1.txt)
-local -a precmd=(${=${${(M)${(f)probe}:#precmd: *}#precmd: }})
 # p10k's own reads _p9k__prompt_idx too, to dump at each shell's first prompt
 t_match "_p9k_should_dump is this config's" "$probe" '*should_dump: *_p9k__state_dump_fd*~*_p9k__prompt_idx*'
-t_eq "omz's cwd hook is out of precmd" ${precmd[(Ie)omz_termsupport_cwd]} 0
+t_match "omz's cwd hook is out of precmd" "$probe" '*cwd_hook_in_precmd: 0*'
 t_match 'under a name omz still defines' "$probe" '*cwd_hook_defined: 1*'
 t_match "autosuggestions wrapped fzf-tab's Tab widget" "$probe" '*tab_widget: user:_zsh_autosuggest_bound_*'
 
 # zt_env names the keys .zshenv would otherwise read from the keychain: one it misses shows here
 t_match 'a scratch boot holds no key but the dummies' "$probe" '*real_secrets: none*'
+# ...and the data dir it pins for mise, which .zshenv would otherwise move into the scratch HOME
+t_match "a scratch boot keeps mise's real data dir" "$probe" "*mise_data_dir: $ZT_REAL_HOME/.local/share/mise*"
 
 # The options helpers.zsh sets for a test file are those of this boot, bar the ones only a login
 # shell on a terminal has, and rcs, which the `zsh -f` of a test file turns off
@@ -85,7 +87,7 @@ rm $on/home/.p10k.zsh
 sed 's/POWERLEVEL9K_INSTANT_PROMPT=off/POWERLEVEL9K_INSTANT_PROMPT=verbose/' \
   $ZT_REPO/p10k/.p10k.zsh >$on/home/.p10k.zsh
 t_ok 'a ~/.p10k.zsh with the instant prompt on' grep -q 'POWERLEVEL9K_INSTANT_PROMPT=verbose' $on/home/.p10k.zsh
-zt_boot $on/home $on/boot $ZT_REPO || t_bail 'a boot with the instant prompt on'
+zt_boot $on/home $on/boot || t_bail 'a boot with the instant prompt on'
 t_match 'then p10k keeps its own _p9k_should_dump' "$(<$on/boot/probe-1.txt)" '*should_dump: *_p9k__prompt_idx*'
 
 t_done

@@ -1,7 +1,6 @@
 #!/bin/zsh
 
-# Package metadata (AGENTS.md, README.md, ...) is excluded by stow/.stow-global-ignore, or by
-# a package's own .stow-local-ignore, which replaces it
+# Package metadata (README.md, docs, tests, ...) is excluded by stow/.stow-global-ignore
 sync-dots () {
   local failed=0 dir listing
   # A package is a directory git has a file in. A removed package's directory can stay behind

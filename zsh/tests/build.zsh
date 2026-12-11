@@ -157,7 +157,7 @@ build_all() {
       broken)
         (( due++ ))
         lines+=("$name: building" "$name: failed after <t>")
-        want_calls+=("${${(f)$(recipe $name)}[1]}" "$name _evalcache_clear")
+        want_calls+=("${(@f)$(recipe $name)}")
         ;;
       unpulled) lines+=("$name: failed after <t>") ;;
     esac
@@ -264,7 +264,7 @@ broken=(eza)
 cd $REPOS_DIR/eza
 run 1 eza
 t_lines 'build <target>: a failed build' "$rc $(<$calls)"$'\n'"$(<$top/err)" \
-  "1 ${$(recipe eza)[(f)1]}"$'\n'"eza _evalcache_clear"$'\n'"eza: compile error"
+  "1 $(recipe eza)"$'\n'"eza: compile error"
 broken=()
 cd $top
 build_all 'build <target>: uncommitted changes and a failure leave it due' 0 atuin=built eza=built

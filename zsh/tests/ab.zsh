@@ -19,7 +19,7 @@
     # From the top: run inside a subdirectory, git archive leaves out paths outside it
     git -C $repo archive $rev zsh p10k | tar -x -C $run/old/tree || return 2
     zt_home $run/old/home $run/old/tree && zt_home $run/new/home $repo || return 2
-    zt_boot $run/old/home $run/old $run/old/tree && zt_boot $run/new/home $run/new $repo || return 2
+    zt_boot $run/old/home $run/old && zt_boot $run/new/home $run/new || return 2
 
     local shape label differ=0
     for shape label in 1 'top-level shell' 2 'shell started from it'; do

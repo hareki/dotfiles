@@ -12,7 +12,7 @@ The loop's order is load-bearing. keymaps' plain `bindkey` calls and the `^X` ke
 
 - **`.zshenv`**: what every shell needs, `PATH` included.
 - **`options.zsh`**: interactive env vars and fzf options. The history settings all come from omz's `lib/history.zsh`.
-- **`evals.zsh`**: tool init (`zoxide`, `atuin`, `wt`, `zsh-patina`), through `_evalcache` when the init is an `eval "$(command)"`.
+- **`evals.zsh`**: tool init, through `_evalcache` when the init is an `eval "$(command)"`.
 - **`plugins.zsh`**, before the bundle is sourced: plugin configuration (zstyles, env vars).
 - **`plugins.zsh`**, after the bundle: overrides of what the bundle itself sets, such as widget and hook changes (the `bracketed-paste` rebind, which `lib/misc.zsh` would overwrite).
 - **`completion.zsh`**: zstyles omz sets under a more specific pattern, such as its `':completion:*:*:*:*:*' menu select`, which outranks any `':completion:*'` style.

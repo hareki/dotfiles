@@ -52,8 +52,8 @@ source $ZSH/tools/check_for_upgrade.sh
 autoload -Uz bracketed-paste-url-magic
 zle -N bracketed-paste bracketed-paste-url-magic
 
-# omz forks twice per prompt for an OSC 7 nothing reads: Rex takes the cwd from the pane's
-# process, and nvim's terminal drops it
+# omz forks twice at the first prompt in each directory, a new shell's included (~2.5ms), for an
+# OSC 7 nothing reads: Rex takes the cwd from the pane's process, and nvim's terminal drops it
 add-zsh-hook -d precmd omz_termsupport_cwd
 
 # p10k dumps its state and instant prompt (~5ms) at each shell's first prompt and in each dir

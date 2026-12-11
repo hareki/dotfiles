@@ -13,9 +13,10 @@ _evalcache() {
 }
 
 # `yay` and `build` call this, since updated tools may emit different init output. The
-# _git digest from completion.zsh goes too, as nothing else notices a new _git or zsh
+# _git digest from completion.zsh goes too, as nothing else notices a new _git or zsh, and
+# the temps of shells killed mid-rebuild, told from a live rebuild's by their age
 _evalcache_clear() {
-  rm -f "$ZSH_CACHE_DIR"/init-*(N) "$ZSH_CACHE_DIR"/_git.zwc
+  rm -f "$ZSH_CACHE_DIR"/init-*(N) "$ZSH_CACHE_DIR"/.init-*(N.mh+1) "$ZSH_CACHE_DIR"/_git.zwc
 }
 
 # zoxide's own hook would block every `cd` on `$(pwd)` plus its database write (~8ms)
@@ -33,7 +34,7 @@ if [[ -z $ATUIN_SESSION || $ATUIN_SHLVL != $SHLVL ]]; then
   export ATUIN_SESSION ATUIN_SHLVL=$SHLVL
 fi
 # Drop the init's per-shell `prepare-search-index`, a no-op unless search_mode = daemon-fuzzy
-_evalcache sh -c 'atuin init zsh --disable-up-arrow --disable-ai | grep -v prepare-search-index'
+_evalcache sh -c 'atuin init zsh --disable-up-arrow | grep -v prepare-search-index'
 # The init prepends its strategy, a process per fetch (~10-25ms); zsh's history answers
 # in-process, and atuin still covers what the history file has dropped
 ZSH_AUTOSUGGEST_STRATEGY=(history atuin completion)

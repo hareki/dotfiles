@@ -20,12 +20,17 @@ zt_repos() {
   # ~7), and a test file makes hundreds
   path=(${$(xcrun -f git):h} /usr/bin /bin /usr/sbin /sbin)
   mkdir -p $REPOS_DIR
+  # Without what a scratch repo never needs: the `git maintenance run --auto` git starts after every
+  # commit, fetch and push (~5ms each), and the template's hook samples in every init and clone
   cat >$GIT_CONFIG_GLOBAL <<EOF
 [user]
   name = zt
   email = zt@example.invalid
 [init]
   defaultBranch = main
+  templateDir =
+[maintenance]
+  auto = false
 EOF
 
   local probe=$(git ls-remote git@example.invalid:fork.git 2>&1)

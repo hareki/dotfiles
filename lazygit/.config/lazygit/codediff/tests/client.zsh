@@ -17,7 +17,7 @@
 
 zmodload zsh/net/socket zsh/datetime
 
-# As the client does before it starts one: mise's shim only falls through to nvim, at ~65ms
+# As the client does before it starts one: mise's shim only falls through to nvim, at ~20ms
 path=(${path:#*/mise/shims})
 
 TESTS=${0:A:h}

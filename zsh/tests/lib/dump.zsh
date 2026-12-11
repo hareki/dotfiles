@@ -16,7 +16,7 @@ _zt_dump() {
     print -rl -- $on
 
     print -r -- '## aliases'
-    print -rl -- ${(o)${(f)"$(alias -L; alias -gL; alias -sL)"}}
+    print -rl -- ${(o)${(f)"$(alias -L; alias -sL)"}}
 
     # Lengths, not bodies: enough to show a changed function without printing p10k's thousands
     print -r -- '## functions (name, body length)'
@@ -54,7 +54,7 @@ _zt_dump() {
       case $name in
         (_|ZDOTDIR|ZT_*) ;;
         (*KEY*|*TOKEN*|*SECRET*|*PASSWORD*) print -r -- "$name=<redacted>" ;;
-        (ATUIN_SESSION|REX_BLOCK) print -r -- "$name=<random>" ;;
+        (ATUIN_SESSION|REX_BLOCK|SSH_AUTH_SOCK) print -r -- "$name=<random>" ;;
         (*) print -r -- "$name=${(P)name}" ;;
       esac
     done
@@ -69,12 +69,12 @@ _zt_dump() {
 
     print -r -- '## parameters (name, type)'
     for name in ${(ok)parameters}; do
-      [[ ${parameters[$name]} == *-local* || $name == _zt_* ]] || print -r -- "$name ${parameters[$name]}"
+      [[ ${parameters[$name]} == *-local* ]] || print -r -- "$name ${parameters[$name]}"
     done
 
     print -r -- '## values'
     for name in ${(o)parameters[(I)(POWERLEVEL9K_*|ZSH_*|HIST*|SAVEHIST|KEYTIMEOUT|WORDCHARS|PROMPT_EOL_MARK|zle_highlight|ANTIDOTE_HOME|ZSH)]}; do
-      [[ $name == (ZSH_ARGZERO|ZSH_EVAL_CONTEXT|ZSH_SUBSHELL) || ${parameters[$name]} == *-local* ]] ||
+      [[ $name == (ZSH_ARGZERO|ZSH_EVAL_CONTEXT|ZSH_SUBSHELL) ]] ||
         print -r -- "$name=${(P)name}"
     done
 
@@ -91,15 +91,12 @@ _zt_dump() {
   mv -f $out.tmp $out
 }
 
-# Sets REPLY to the text with this boot's own paths made generic: its HOME, TMPDIR, tty and the
-# tree its HOME links into
+# Sets REPLY to the text with this boot's own paths made generic: its HOME, TMPDIR and tty
 _zt_generic() {
   local tmp=${TMPDIR%/}
   REPLY=${1//$HOME/\~}
-  REPLY=${REPLY//\/private$tmp/\$TMPDIR}
   REPLY=${REPLY//$tmp/\$TMPDIR}
   [[ -n $TTY ]] && REPLY=${REPLY//$TTY/\$TTY}
-  [[ -n $ZT_TREE ]] && REPLY=${REPLY//$ZT_TREE/<tree>}
 }
 
 precmd_functions+=(_zt_dump)
