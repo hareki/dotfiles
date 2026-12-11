@@ -48,7 +48,6 @@ M.DESC_OVERRIDES = {
   ['<C-U>'] = { desc = 'Delete Text Before Cursor (New Undo Point)', mode = { 'i' } },
   ['<C-L>'] = { desc = 'Redraw (Clear Search Highlight, Update Diffs)' },
   ['@'] = { desc = 'Execute Register on Each Selected Line', mode = { 'x' } },
-  ['Q'] = { desc = 'Replay Last Macro on Each Selected Line', mode = { 'x' } },
   [']d'] = { desc = 'Next Diagnostic' },
   ['[d'] = { desc = 'Previous Diagnostic' },
   [']D'] = { desc = 'Last Diagnostic' },
