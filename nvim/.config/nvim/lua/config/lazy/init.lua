@@ -42,8 +42,11 @@ lazy.setup({
       -- https://github.com/mrjones2014/dotfiles/blob/2a120037b2c7d7d9bf27b03088e7e91360a8f332/nvim/lua/my/plugins.lua#L14
       disabled_plugins = {
         'netrwPlugin',
+        -- Neovim's directory browser, which would list the directory buffer that auto-session's
+        -- no_restore_cmds unlists behind nvim-tree
+        'dir',
         'gzip',
-        'zipPlugin',
+        'zip',
         'matchparen',
         'tarPlugin',
         'tutor',
