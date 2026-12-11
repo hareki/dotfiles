@@ -187,7 +187,7 @@ Plugins marked **fork** run from a `hareki/*` fork of the linked repository.
 - Comments with [Comment.nvim](https://github.com/numToStr/Comment.nvim) ([fork](https://github.com/hareki/comment.nvim))
 - Text objects and surrounds with [mini.ai](https://github.com/nvim-mini/mini.ai) ([fork](https://github.com/hareki/mini.ai)) and [mini.surround](https://github.com/nvim-mini/mini.surround) ([fork](https://github.com/hareki/mini.surround))
 - Jumps with [flash.nvim](https://github.com/folke/flash.nvim), subword motions with [nvim-spider](https://github.com/chrisgrieser/nvim-spider)
-- Multiple cursors with [multicursor.nvim](https://github.com/jake-stewart/multicursor.nvim)
+- Multiple cursors with Neovim's own, on multicursor.nvim's keys, from a `virtual = true` spec (`multicursor`)
 - Yank history with [yanky.nvim](https://github.com/gbprod/yanky.nvim) ([fork](https://github.com/hareki/yanky.nvim))
 - Pairs and tags with [nvim-autopairs](https://github.com/windwp/nvim-autopairs) and [ts-autotag.nvim](https://github.com/tronikelis/ts-autotag.nvim)
 - Indent detection with [guess-indent.nvim](https://github.com/NMAC427/guess-indent.nvim)

@@ -105,7 +105,7 @@ local function vertical()
 end
 
 --- Map a wheel key to itself while `passes`, else to <Ignore>: an empty expr result stays in
---- vim.on_key's `typed`, glued to the next key, so Snacks' list and multicursor miss exact matches
+--- vim.on_key's `typed`, glued to the next key, so Snacks' list misses exact matches
 --- @param key string
 --- @param desc string
 --- @param passes fun(): boolean

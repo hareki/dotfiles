@@ -123,7 +123,7 @@ Two go as the <kbd>Cmd</kbd> key itself, which Neovim reads through the kitty ke
 
 The rest go as raw bytes, through the terminal's `write` method:
 
-- **<kbd>Ctrl-m</kbd>**: toggle a multicursor.nvim cursor, <kbd>F37</kbd> in Neovim, which reads a bare <kbd>Ctrl-m</kbd> as Enter
+- **<kbd>Ctrl-m</kbd>**: toggle a Neovim multicursor, <kbd>F37</kbd> in Neovim, which reads a bare <kbd>Ctrl-m</kbd> as Enter
 - **<kbd>Ctrl-Shift-y</kbd>**: `forward-word` in zsh, which accepts the autosuggestion's next word
 
 ## ⚙️ Settings
