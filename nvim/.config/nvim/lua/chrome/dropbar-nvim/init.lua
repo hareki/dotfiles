@@ -109,7 +109,13 @@ return {
           sources = function(buf, win)
             -- Some ft/bt can slip through the enable check because their ft/bt are set later (E.g. grug-far)
             if dropbar_utils.is_ignored(buf) then
-              vim.wo[win].winbar = ''
+              -- Cleared after the draw: this runs inside the winbar's own expression, where
+              -- Neovim 0.13 goes on to write the click regions of the bar the clear just freed
+              vim.schedule(function()
+                if vim.api.nvim_win_is_valid(win) and vim.api.nvim_win_get_buf(win) == buf then
+                  vim.wo[win].winbar = ''
+                end
+              end)
               return {}
             end
 
