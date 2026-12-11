@@ -9,7 +9,8 @@ local aucmd = vim.api.nvim_create_autocmd
 --- @module 'utils.keymap'
 local keymap = Defer.on_exported_call('utils.keymap')
 
--- Reload files changed on disk; bare `:checktime` skips hidden buffers (contra its docs)
+-- Reload files changed on disk. 0.13's autoread watchers miss a file deleted and then restored
+-- (a branch switch); bare `:checktime` skips hidden buffers (contra its docs)
 aucmd({ 'FocusGained', 'TermClose', 'TermLeave' }, {
   group = augroup('checktime'),
   callback = function()
