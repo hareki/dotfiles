@@ -33,7 +33,6 @@ local group =
 vim.api.nvim_create_autocmd({
   'BufReadPost',
   'BufWritePost',
-  'BufModifiedSet',
   'BufEnter',
   'BufDelete',
   'BufWipeout',
@@ -48,10 +47,11 @@ vim.api.nvim_create_autocmd('User', {
   pattern = { 'GitConflictDetected', 'GitConflictResolved' },
   callback = invalidate_cache,
 })
--- The readonly icon reads 'readonly'/'modifiable', which :set changes without a buffer event
+-- The readonly icon reads 'readonly'/'modifiable', which :set changes without a buffer event.
+-- 'modified' replaces BufModifiedSet (removed in 0.13) and also fires on edits, deferred
 vim.api.nvim_create_autocmd('OptionSet', {
   group = group,
-  pattern = { 'readonly', 'modifiable' },
+  pattern = { 'readonly', 'modified', 'modifiable' },
   callback = invalidate_cache,
 })
 

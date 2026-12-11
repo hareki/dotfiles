@@ -7,7 +7,7 @@ paths:
 
 ## Overview
 
-Personal Neovim 0.12+ configuration using the lazy.nvim plugin manager, in `nvim/.config/nvim/` (stowed to `~/.config/nvim`). Paths below, and in its docs and skills, are relative to that directory. `GLOSSARY.md` defines the terms this file, the docs, the skills and the code use.
+Personal Neovim 0.13+ configuration using the lazy.nvim plugin manager, in `nvim/.config/nvim/` (stowed to `~/.config/nvim`). Paths below, and in its docs and skills, are relative to that directory. `GLOSSARY.md` defines the terms this file, the docs, the skills and the code use.
 
 The rules for one kind of change live in `docs/`: conventions in `docs/conventions/`, the testing guide beside them.
 
