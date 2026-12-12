@@ -94,7 +94,8 @@ function M.format_dirname(ctx)
 end
 
 --- Move focus from the trouble list into its preview float, with buffer-local keys to get back
-function M.toggle_focus()
+--- @param view trouble.View The list, which Trouble hands its key actions
+function M.toggle_focus(view)
   local preview_manager = require('trouble.view.preview')
   local preview = preview_manager.preview
 
@@ -114,11 +115,7 @@ function M.toggle_focus()
   end, 'Focus Trouble Window')
 
   map('n', '<CR>', function()
-    local trouble_view = require('trouble.view')
-    local first_view = trouble_view.get({ open = true })[1]
-    if first_view and preview.item then
-      first_view.view:jump(preview.item)
-    end
+    view:jump(preview.item)
   end, 'Jump to Item')
 
   map('n', 'q', function()

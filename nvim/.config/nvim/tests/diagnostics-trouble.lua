@@ -1,4 +1,5 @@
 -- features.diagnostics.trouble-nvim: grep results sent with <C-t> keep their treesitter highlights
+-- and jump to their match, from the row and from its preview
 
 local t = require('tests.lib.helpers')
 
@@ -91,5 +92,66 @@ t.test('e on a grep row jumps to its match, as <CR> does', function()
   t.wait_for(function()
     return vim.fs.basename(vim.api.nvim_buf_get_name(0)) == 'jump.lua'
   end, 'e to jump to the file of the row')
+  t.eq(vim.api.nvim_win_get_cursor(0), { 2, 6 })
+end)
+
+t.test('<CR> in the preview jumps from the list it previews, with another list open', function()
+  t.tab()
+  local ns = vim.api.nvim_create_namespace('tests.diagnostics-trouble')
+  t.cleanup(function()
+    vim.diagnostic.reset(ns)
+  end)
+  local buf = t.file('flagged.lua', { 'local flagged = 1' })
+  vim.diagnostic.set(ns, buf, { { lnum = 0, col = 0, message = 'flagged' } })
+  local pinned_main = vim.api.nvim_get_current_win()
+
+  -- Pinned, this list jumps into the window it was opened from, not the split the grep list below
+  -- jumps into
+  vim.cmd.Trouble({ args = { 'diagnostics', 'pinned=true' } })
+  local diagnostics_win = t.await_trouble()
+  t.cleanup(function()
+    require('trouble').close('diagnostics')
+  end)
+
+  vim.cmd.vsplit()
+  local grep_main = vim.api.nvim_get_current_win()
+  t.write('jump.lua', { 'local before = 1', 'local target = 2' })
+  local picker = t.open_picker(
+    function()
+      Snacks.picker.grep({ search = 'target' })
+    end,
+    'grep',
+    function(grep)
+      return #grep:items() == 1
+    end,
+    'grep to list the target'
+  )
+  t.map_callback('i', '<C-t>', picker.input.win.buf)()
+  local grep_win = t.await(function()
+    for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+      local filetype = vim.bo[vim.api.nvim_win_get_buf(win)].filetype
+      if win ~= diagnostics_win and filetype == 'trouble' then
+        return win
+      end
+    end
+  end, 'the grep list')
+
+  t.focus_trouble_row(grep_win, 'local target = 2')
+  t.press('p')
+  local preview_win = t.await(function()
+    return vim.iter(vim.api.nvim_tabpage_list_wins(0)):find(function(win)
+      return vim.w[win].trouble_preview
+    end)
+  end, 'the preview')
+  t.press('<Tab>')
+  t.wait_for(function()
+    return vim.api.nvim_get_current_win() == preview_win
+  end, '<Tab> to focus the preview')
+  t.press('<CR>')
+
+  t.wait_for(function()
+    return vim.fs.basename(vim.api.nvim_buf_get_name(0)) == 'jump.lua'
+  end, '<CR> to jump to the file of the previewed row')
+  t.eq(vim.api.nvim_get_current_win(), grep_main, 'the window the grep list jumps into')
   t.eq(vim.api.nvim_win_get_cursor(0), { 2, 6 })
 end)
