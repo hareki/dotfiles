@@ -2,12 +2,12 @@
 name: rex-actions
 description: Custom actions in this Rex config. Use when adding or changing an action.
 paths:
-  - "rex/.config/rex/**"
+  - "packages/rex/.config/rex/**"
 ---
 
 # Actions
 
-1. Read [`docs/conventions/actions.md`](../../../rex/.config/rex/docs/conventions/actions.md). A key the action binds follows the `rex-keys` skill.
+1. Read [`docs/conventions/actions.md`](../../../packages/rex/.config/rex/docs/conventions/actions.md). A key the action binds follows the `rex-keys` skill.
 2. Look up every Rex API the action calls before using it: no type definitions cover them.
 
 ## Check

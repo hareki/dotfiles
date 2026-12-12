@@ -1,13 +1,13 @@
 ---
 paths:
-  - "rex/.config/rex/**"
+  - "packages/rex/.config/rex/**"
 ---
 
 # Rex config
 
 ## Overview
 
-Personal config for Rex, the terminal multiplexer app (`TERM_PROGRAM=rex`), in `rex/.config/rex/`. Stow links that directory to `~/.config/rex`, where Rex reads `init.lua`. Paths below, and in its docs and skills, are relative to it.
+Personal config for Rex, the terminal multiplexer app (`TERM_PROGRAM=rex`), in `packages/rex/.config/rex/`. Stow links that directory to `~/.config/rex`, where Rex reads `init.lua`. Paths below, and in its docs and skills, are relative to it.
 
 The rules for one kind of change live in `docs/`: conventions in `docs/conventions/`, the testing guide beside them.
 

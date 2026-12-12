@@ -1,0 +1,31 @@
+#!/bin/zsh
+
+yay() {
+  # One failing updater (a single brew cask can fail `brew upgrade`) must not skip the rest
+  local -a failed
+
+  print-header "Updating Homebrew"
+  brew update && brew upgrade -y && brew autoremove || failed+=(Homebrew)
+
+  print-header "Updating Antidote"
+  antidote update || failed+=(Antidote)
+
+  print-header "Updating Mise"
+  mise install && mise upgrade || failed+=(Mise)
+
+  print-header "Updating Skills"
+  skills update -g || failed+=(Skills)
+
+  print-header "Updating Ardia Skills"
+  # --project, not refresh: refresh only rewrites folders listed in ardia's per-machine
+  # ~/Library/Application Support/Ardia/CLI/skills.json, and ~/.claude/skills and ~/.agents
+  # are symlinks, which ardia's own install refuses to write through
+  (cd -q "$STOW_DIR/agents" && ardia skills install --project) || failed+=("Ardia Skills")
+
+  _evalcache_clear
+
+  if (( $#failed )); then
+    print -P "\n%F{red}==> Failed to update: ${(j:, :)failed}%f" >&2
+    return 1
+  fi
+}

@@ -1,13 +1,13 @@
 ---
 paths:
-  - "zsh/**"
+  - "packages/zsh/**"
 ---
 
 # Zsh config
 
 ## Overview
 
-A zsh config for macOS, with Homebrew at `/opt/homebrew/`, in `zsh/`. `sync-dots zsh` deploys it to `$HOME` with GNU stow, minus what the root's `stow/.stow-global-ignore` lists. Paths from here on, and in its docs and skills, are relative to `zsh/`. `GLOSSARY.md` defines the terms the docs, the code and the tests use; `README.md` maps the files.
+A zsh config for macOS, with Homebrew at `/opt/homebrew/`, in `packages/zsh/`. `sync-dots zsh` deploys it to `$HOME` with GNU stow, minus what `packages/stow/.stow-global-ignore` lists. Paths from here on, and in its docs and skills, are relative to `packages/zsh/`. `GLOSSARY.md` defines the terms the docs, the code and the tests use; `README.md` maps the files.
 
 The rules for one kind of change live in `docs/`: conventions in `docs/conventions/`, the overrides' reasons and the testing guide beside them.
 

@@ -1,0 +1,40 @@
+#!/bin/zsh
+
+# Package metadata (README.md, docs, tests, ...) is excluded by stow/.stow-global-ignore
+sync-dots () {
+  local failed=0 dir listing
+  # A package is a directory git has a file in. A removed package's directory can stay behind
+  # holding only ignored files (.DS_Store), so `all` unstows it instead
+  listing=$(git -C "$STOW_DIR" ls-files --cached --others --exclude-standard) || return 1
+  local -a dirs=("$STOW_DIR"/*(/:t)) known=(${(u)${(M)${(f)listing}:#*/*}%%/*})
+  local -a packages=(${dirs:*known}) leftovers=(${dirs:|known})
+
+  case "$1" in
+    --list) print -l $packages; return 0 ;;
+    --help|"")
+      print "Usage: sync-dots <dir>..."
+      print "       sync-dots all   # sync every package directory in \$STOW_DIR"
+      return 0
+      ;;
+    all)
+      set -- $packages
+      for dir in $leftovers; do
+        stow -D -d "$STOW_DIR" -t "$HOME" "$dir" || { print -P "%F{red}==> Failed to unstow $dir%f" >&2; failed=1; }
+      done
+      ;;
+  esac
+
+  for dir in $@; do
+    if (( ${packages[(Ie)$dir]} )); then
+      print-header "Syncing $dir"
+      # A restow also removes the links into $STOW_DIR that point at nothing, a removed file's or
+      # package's, from each directory the package reaches
+      stow -R -d "$STOW_DIR" -t "$HOME" "$dir" || { print -P "%F{red}==> Failed to sync $dir%f" >&2; failed=1; }
+    else
+      echo "'$dir' is not a package in $STOW_DIR." >&2
+      failed=1
+    fi
+  done
+
+  return $failed
+}

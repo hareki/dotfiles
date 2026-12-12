@@ -2,7 +2,7 @@
 
 ## Overview
 
-Personal dotfiles for one macOS machine. Each top-level directory is a GNU Stow package that `sync-dots <package>` links into `$HOME`, minus what `stow/.stow-global-ignore` lists; the README's File Structure maps where each one lands. [GLOSSARY-MAP.md](./GLOSSARY-MAP.md) points at each config's glossary and where one config reaches into another.
+Personal dotfiles for one macOS machine. Each directory in `packages/` is a GNU Stow package that `sync-dots <package>` links into `$HOME`, minus what `packages/stow/.stow-global-ignore` lists; the README's File Structure maps where each one lands. Inside a package, a path into another package starts at that package's name (`zsh/.config/zsh/keymaps.zsh`), relative to `packages/`. [GLOSSARY-MAP.md](./GLOSSARY-MAP.md) points at each config's glossary and where one config reaches into another.
 
 ## Agent Setup
 

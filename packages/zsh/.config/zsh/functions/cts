@@ -1,0 +1,18 @@
+#!/bin/zsh
+
+# cts = "Claude Toggle Settings". Claude Code writes /model and /effort back into the
+# stowed settings.json (no setting redirects them), so git normally ignores its changes
+cts() {
+  local file="claude-code/.claude/settings.json"
+
+  # `git ls-files -v` prefixes the path with a status letter:
+  #   H = normal tracked file, S = skip-worktree already set.
+  if [[ $(git -C "$STOW_DIR" ls-files -v -- "$file") == S* ]]; then
+    git -C "$STOW_DIR" update-index --no-skip-worktree -- "$file" || return 1
+    print -P "%F{green}TRACKING ON%f => git now tracks %F{blue}$file%f"
+    print -P "     commit your intended change, then run %F{green}cts%f again to resume ignoring model/effort churn"
+  else
+    git -C "$STOW_DIR" update-index --skip-worktree -- "$file" || return 1
+    print -P "%F{red}TRACKING OFF%f => git now ignores model/effort churn in %F{blue}$file%f"
+  fi
+}

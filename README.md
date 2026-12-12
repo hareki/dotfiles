@@ -23,8 +23,8 @@
 </p></div>
 
 The configs for my macOS machine, one [GNU Stow](https://www.gnu.org/software/stow/) package per
-tool. Each top-level directory mirrors its destination under `$HOME`, so `nvim/.config/nvim`
-links to `~/.config/nvim` and `zsh/.zshrc` to `~/.zshrc`.
+tool, all in `packages/`. Each package mirrors its destination under `$HOME`, so
+`packages/nvim/.config/nvim` links to `~/.config/nvim` and `packages/zsh/.zshrc` to `~/.zshrc`.
 
 ## ✨ Features
 
@@ -40,7 +40,7 @@ links to `~/.config/nvim` and `zsh/.zshrc` to `~/.zshrc`.
 - A personal setup for one machine: macOS, Homebrew at `/opt/homebrew/`, Rex, mise. It is
   public so the ideas can be borrowed, not installed as is.
 
-- Every package is a plain Stow package. `stow/.stow-global-ignore` keeps each package's
+- Every package is a plain Stow package. `packages/stow/.stow-global-ignore` keeps each package's
   README, AGENTS.md, docs and tests out of `$HOME`, so a package can carry its own docs and test
   suite next to the config it deploys.
 
@@ -55,11 +55,12 @@ links to `~/.config/nvim` and `zsh/.zshrc` to `~/.zshrc`.
 - **[Rex](https://www.superlogical.com/rex)** and a **[Nerd Font](https://www.nerdfonts.com/)** ([Maple Mono NF](https://github.com/subframe7536/maple-font))
 - **[mise](https://mise.jdx.dev/)** for the language toolchains and the npm-based tools
 
-Each package's own requirements are in its README: [nvim](./nvim/README.md#%EF%B8%8F-requirements), [zsh](./zsh/README.md#%EF%B8%8F-requirements).
+Each package's own requirements are in its README: [nvim](./packages/nvim/README.md#%EF%B8%8F-requirements), [zsh](./packages/zsh/README.md#%EF%B8%8F-requirements).
 
 ## 🚀 Getting Started
 
-`sync-dots` expects the clone at `~/Repositories/personal/dotfiles` (`$STOW_REPO`).
+`sync-dots` expects the clone at `~/Repositories/personal/dotfiles`, and stows from its
+`packages/` (`$STOW_DIR`).
 
 <details><summary>Install with Stow</summary>
 
@@ -73,7 +74,7 @@ Each package's own requirements are in its README: [nvim](./nvim/README.md#%EF%B
   refuses to replace a real file, so move any conflicting config out of the way:
 
   ```sh
-  stow -d ~/Repositories/personal/dotfiles -t ~ stow zsh
+  stow -d ~/Repositories/personal/dotfiles/packages -t ~ stow zsh
   ```
 
 - Open a new shell and link the rest:
@@ -86,11 +87,11 @@ Each package's own requirements are in its README: [nvim](./nvim/README.md#%EF%B
 
 <details><summary>Using <code>sync-dots</code></summary>
 
-`sync-dots` (autoloaded from `zsh/.config/zsh/functions/sync-dots`) runs stow with the repo and
-`$HOME` filled in, and completes package names. It restows, which also removes the links into the
-repo that point at nothing, such as a removed package's. A package is a directory git has a file
-in, so `all` unstows a removed package's directory that stays behind with only ignored files
-(`.DS_Store`):
+`sync-dots` (autoloaded from `packages/zsh/.config/zsh/functions/sync-dots`) runs stow with
+`packages/` and `$HOME` filled in, and completes package names. It restows, which also removes the
+links into `packages/` that point at nothing, such as a removed package's. A package is a
+directory git has a file in, so `all` unstows a removed package's directory that stays behind with
+only ignored files (`.DS_Store`):
 
 ```sh
 # One package
@@ -99,11 +100,11 @@ sync-dots nvim
 # Several
 sync-dots zsh rex lazygit mise atuin
 
-# Every package directory in $STOW_REPO
+# Every package directory in $STOW_DIR
 sync-dots all
 
-# The same thing with plain stow
-stow -R -d "$STOW_REPO" -t ~ nvim
+# The same thing with plain stow, which reads $STOW_DIR as its stow directory
+stow -R -t ~ nvim
 ```
 
 </details>
@@ -112,12 +113,12 @@ stow -R -d "$STOW_REPO" -t ~ nvim
 
 ### Editor and terminal
 
-- **[nvim](./nvim/)**: a from-scratch Lua config on lazy.nvim, one spec file per plugin, one float layout for the picker, the file tree and their previews
-- **[rex](./rex/)**: the terminal and multiplexer, configured in Lua, prefix <kbd>Cmd-d</kbd>
+- **[nvim](./packages/nvim/)**: a from-scratch Lua config on lazy.nvim, one spec file per plugin, one float layout for the picker, the file tree and their previews
+- **[rex](./packages/rex/)**: the terminal and multiplexer, configured in Lua, prefix <kbd>Cmd-d</kbd>
 
 ### Shell
 
-- **[zsh](./zsh/)**: one static Antidote bundle, a local `_evalcache`, autoloaded functions, vi mode with OSC52 yank
+- **[zsh](./packages/zsh/)**: one static Antidote bundle, a local `_evalcache`, autoloaded functions, vi mode with OSC52 yank
 - **p10k**: the powerlevel10k prompt
 - **zsh-patina**: syntax highlighting theme and config
 - **atuin**: shell history search
@@ -126,7 +127,7 @@ stow -R -d "$STOW_REPO" -t ~ nvim
 
 ### Git
 
-- **[lazygit](./lazygit/)**: Neovim as the editor, and the codediff renderer for the diff panel
+- **[lazygit](./packages/lazygit/)**: Neovim as the editor, and the codediff renderer for the diff panel
 - **git**: global attributes
 - **ssh**: host config
 
@@ -143,7 +144,7 @@ stow -R -d "$STOW_REPO" -t ~ nvim
 
 ### macOS
 
-- **[hammerspoon](./hammerspoon/)**: trackpad gestures, a two-finger double tap for <kbd>Cmd-W</kbd> and a three-finger one for <kbd>Cmd-Shift-T</kbd>
+- **[hammerspoon](./packages/hammerspoon/)**: trackpad gestures, a two-finger double tap for <kbd>Cmd-W</kbd> and a three-finger one for <kbd>Cmd-Shift-T</kbd>
 - **raycast-scripts**: Raycast script commands to cycle the audio output, focus Slack, toggle sleep prevention and toggle the VPN
 
 ### Repo plumbing
@@ -156,27 +157,28 @@ stow -R -d "$STOW_REPO" -t ~ nvim
 
 <pre>
 dotfiles
-├── nvim/.config/nvim           => ~/.config/nvim
-├── zsh/                        => ~/.zshenv, ~/.zshrc, ~/.config/zsh
-├── rex/.config/rex             => ~/.config/rex
-├── lazygit/.config/lazygit     => ~/.config/lazygit
-├── claude-code/.claude         => ~/.claude
-├── agents/.agents              => ~/.agents
-├── hammerspoon/.hammerspoon    => ~/.hammerspoon
-├── bin/.local/bin/shims        => ~/.local/bin/shims
-├── stow/.stow-global-ignore    => ~/.stow-global-ignore
-├── .claude, .agents            the agent setup for this repo, not stowed
-├── ...                         the other packages, same pattern
-└── GLOSSARY-MAP.md             how the packages' glossaries relate
+├── packages                        the Stow packages, the only part stowed
+│   ├── nvim/.config/nvim           => ~/.config/nvim
+│   ├── zsh/                        => ~/.zshenv, ~/.zshrc, ~/.config/zsh
+│   ├── rex/.config/rex             => ~/.config/rex
+│   ├── lazygit/.config/lazygit     => ~/.config/lazygit
+│   ├── claude-code/.claude         => ~/.claude
+│   ├── agents/.agents              => ~/.agents
+│   ├── hammerspoon/.hammerspoon    => ~/.hammerspoon
+│   ├── bin/.local/bin/shims        => ~/.local/bin/shims
+│   ├── stow/.stow-global-ignore    => ~/.stow-global-ignore
+│   └── ...                         the other packages, same pattern
+├── .claude, .agents                the agent setup for this repo
+└── GLOSSARY-MAP.md                 how the packages' glossaries relate
 </pre>
 
 ## 📚 Docs
 
-- **[nvim/README.md](./nvim/README.md)**: the Neovim config, its plugins and its conventions
-- **[zsh/README.md](./zsh/README.md)**: the zsh config, its commands and its startup measurements
-- **[rex/README.md](./rex/README.md)**: the Rex config, its keybindings and its settings record
-- **[lazygit/GLOSSARY.md](./lazygit/GLOSSARY.md)**: lazygit's edit commands and the codediff renderer
-- **[hammerspoon/README.md](./hammerspoon/README.md)**: setup and the gesture tests
+- **[packages/nvim/README.md](./packages/nvim/README.md)**: the Neovim config, its plugins and its conventions
+- **[packages/zsh/README.md](./packages/zsh/README.md)**: the zsh config, its commands and its startup measurements
+- **[packages/rex/README.md](./packages/rex/README.md)**: the Rex config, its keybindings and its settings record
+- **[packages/lazygit/GLOSSARY.md](./packages/lazygit/GLOSSARY.md)**: lazygit's edit commands and the codediff renderer
+- **[packages/hammerspoon/README.md](./packages/hammerspoon/README.md)**: setup and the gesture tests
 - **[GLOSSARY-MAP.md](./GLOSSARY-MAP.md)**: the glossary of each config and where one config reaches into another
 
 ## 📄 License

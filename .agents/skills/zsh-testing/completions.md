@@ -25,7 +25,7 @@ zt_rex $root/dump capture -s boot --trim | grep -v '^$'
 Run it from `env -i`, with the `rex` CLI on `PATH` (`env.zsh` takes `ZT_REX` from it; a Rex pane has it in `$REX_BIN_DIR`), from the repo root:
 
 ```zsh
-env -i HOME=$HOME USER=$USER PATH=$REX_BIN_DIR:/usr/bin:/bin:/usr/sbin:/sbin ZT_TREE=$PWD \
+env -i HOME=$HOME USER=$USER PATH=$REX_BIN_DIR:/usr/bin:/bin:/usr/sbin:/sbin ZT_TREE=$PWD/packages \
   /bin/zsh -f /tmp/zt-tab/tab.zsh 'build '
 ```
 
