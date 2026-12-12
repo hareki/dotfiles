@@ -283,6 +283,57 @@ function M.child()
   return chan
 end
 
+--- A stand-in Claude for the agent panel until the test ends: a `claude` first on the PATH that
+--- records each start and runs until a line is typed in it, as `/exit` ends Claude. <A-a> starts it
+--- in the panel, loading claudecode.nvim on the first press; the panel's Claude is stopped when the
+--- test ends
+--- @return fun(nth: integer): { pid: string, args: string[] } started Its `nth` start in the test,
+--- once it has started: the pid its hooks report ($CLAUDE_PID) and the arguments
+--- @return fun() quit Quit the panel's Claude, and wait for claudecode.nvim to close the panel
+function M.claude()
+  local panel = require('features.ai.claudecode-nvim.panel')
+  local bin = vim.fs.joinpath(vim.uv.cwd(), 'claude-bin')
+  local log = vim.fs.joinpath(vim.uv.cwd(), 'claude-starts')
+  if not vim.uv.fs_stat(bin) then
+    vim.fn.mkdir(bin, 'p')
+    vim.fn.writefile({
+      '#!/bin/sh',
+      string.format('printf "%%s %%s\\n" "$$" "$*" >> %s', vim.fn.shellescape(log)),
+      'read -r _',
+    }, vim.fs.joinpath(bin, 'claude'))
+    vim.fn.setfperm(vim.fs.joinpath(bin, 'claude'), 'rwxr-xr-x')
+  end
+
+  M.set(vim.env, 'PATH', bin .. ':' .. vim.env.PATH)
+  M.cleanup(function()
+    if panel.buf() then
+      vim.cmd.ClaudeCodeClose()
+    end
+    vim.fn.delete(log)
+  end)
+
+  local function started(nth)
+    local line = M.await(function()
+      local lines = vim.uv.fs_stat(log) and vim.fn.readfile(log) or {}
+      return lines[nth]
+    end, string.format('start %d of the stand-in claude', nth))
+    local fields = vim.split(line, ' ', { trimempty = true })
+    return { pid = table.remove(fields, 1), args = fields }
+  end
+
+  local function quit()
+    local buf = M.ok(panel.buf(), 'no agent panel to quit')
+    -- Typed, not a wipe: the stand-in reads it and exits before claudecode.nvim wipes the buffer,
+    -- while a terminal wiped with input pending hangs the next vim.wait
+    vim.api.nvim_chan_send(vim.bo[buf].channel, '\r')
+    M.wait_for(function()
+      return not vim.api.nvim_buf_is_valid(buf)
+    end, 'claudecode.nvim to close the panel')
+  end
+
+  return started, quit
+end
+
 --- Close a Snacks picker and wait for the teardown snacks schedules
 --- @param picker snacks.Picker
 function M.close_picker(picker)

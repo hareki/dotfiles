@@ -4,48 +4,27 @@
 local t = require('tests.lib.helpers')
 local done = require('features.ai.claudecode-nvim.done')
 
---- A stand-in panel until the test ends: a focused float claudecode.nvim takes for its terminal
---- @return integer win
---- @return integer pid Its job's, as the panel's Claude would report it
+--- Open the agent panel through <A-a>, on a stand-in Claude that runs until the test ends
+--- @return string pid Its Claude's, as that Claude's hooks report it
 local function open_panel()
-  local win, buf = t.float(true)
-  -- Its Claude, which ends when the float's buffer is wiped
-  local job = vim.fn.jobstart({ 'sleep', '30' }, { term = true })
-  t.set(package.loaded, 'claudecode.terminal', {
-    get_active_terminal_bufnr = function()
-      return buf
-    end,
-  })
-  return win, vim.fn.jobpid(job)
-end
-
---- The way claudecode.nvim toggles its float off: hidden in place, focus back on the code
---- @param win integer
---- @param code_win integer
-local function hide_panel(win, code_win)
-  vim.api.nvim_win_set_config(win, { hide = true })
-  vim.api.nvim_set_current_win(code_win)
-end
-
---- @param win integer
-local function show_panel(win)
-  vim.api.nvim_win_set_config(win, { hide = false })
-  vim.api.nvim_set_current_win(win)
+  local started = t.claude()
+  t.press('<A-a>')
+  return started(1).pid
 end
 
 --- A Claude finishing, as its Stop hook reports it. The flag is the module's own, so when the
---- test ends a panel shows to clear whatever it left
---- @param pid integer The Claude's
+--- test ends the panel, hidden then, shows to clear whatever it left
+--- @param pid string The Claude's
 --- @return { level: integer, title?: string, msg: string }[] notices What the finish notified
 local function finish(pid)
   t.cleanup(function()
     if done.unseen() then
-      open_panel()
+      t.press('<A-a>')
       t.eq(done.unseen(), false, 'a shown panel clears the flag the test left')
     end
   end)
   local notices = t.notices()
-  done.mark(tostring(pid))
+  done.mark(pid)
   return notices
 end
 
@@ -63,8 +42,8 @@ end
 
 t.test('a finish under a hidden panel shows in the statusline until it finds the panel', function()
   local code_win = vim.api.nvim_get_current_win()
-  local win, pid = open_panel()
-  hide_panel(win, code_win)
+  local pid = open_panel()
+  t.press('<A-a>')
   await_icon(false, 'a statusline without the icon before the finish')
 
   local notices = finish(pid)
@@ -78,23 +57,21 @@ t.test('a finish under a hidden panel shows in the statusline until it finds the
   })
   await_icon(true, 'the icon after the finish')
 
-  show_panel(win)
+  t.press('<A-a>')
   vim.api.nvim_set_current_win(code_win)
   await_icon(false, 'the icon to go once the panel shows')
   t.eq(done.unseen(), false, 'unseen after the statusline found the panel')
 end)
 
 t.test('a finish under a visible panel is not flagged', function()
-  local _, pid = open_panel()
-  local notices = finish(pid)
+  local notices = finish(open_panel())
   t.eq(done.unseen(), false)
   t.eq(#notices, 0, 'no notice')
 end)
 
 t.test('a finish under a hidden panel is flagged until the panel shows again', function()
-  local code_win = vim.api.nvim_get_current_win()
-  local win, pid = open_panel()
-  hide_panel(win, code_win)
+  local pid = open_panel()
+  t.press('<A-a>')
 
   local notices = finish(pid)
   t.eq(done.unseen(), true, 'unseen after the finish')
@@ -105,16 +82,16 @@ t.test('a finish under a hidden panel is flagged until the panel shows again', f
   t.eq(done.unseen(), true, 'unseen after entering another window')
   vim.cmd.close()
 
-  show_panel(win)
+  t.press('<A-a>')
   t.eq(done.unseen(), false, 'unseen with the panel showing again')
 
   -- Seen once: hiding the panel again brings nothing back
-  hide_panel(win, code_win)
+  t.press('<A-a>')
   t.eq(done.unseen(), false, 'unseen after hiding the panel again')
 end)
 
 t.test('a panel in another tab does not count as showing', function()
-  local _, pid = open_panel()
+  local pid = open_panel()
   t.tab()
 
   local notices = finish(pid)
@@ -126,15 +103,14 @@ t.test('a panel in another tab does not count as showing', function()
 end)
 
 t.test("the finish of a Claude that is not the panel's is neither flagged nor notified", function()
-  t.set(package.loaded, 'claudecode.terminal', nil)
-  local notices = finish(vim.uv.os_getpid())
+  local notices = t.notices()
+  done.mark(tostring(vim.uv.os_getpid()))
   t.eq(done.unseen(), false, 'no panel yet')
 
-  local code_win = vim.api.nvim_get_current_win()
-  local win, pid = open_panel()
-  hide_panel(win, code_win)
+  local pid = open_panel()
+  t.press('<A-a>')
   -- One in another terminal, or one the panel's Claude ran itself
-  done.mark(tostring(pid + 1))
+  done.mark(tostring(tonumber(pid) + 1))
   t.eq(done.unseen(), false, 'a Claude with another pid')
 
   -- The hook's expression as tests/entry-points.lua evaluates it, its variable unexpanded
