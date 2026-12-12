@@ -4,6 +4,7 @@
 local t = require('tests.lib.helpers')
 local auto_session = require('auto-session')
 local auto_session_config = require('auto-session.config')
+local panel = require('features.ai.claudecode-nvim.panel')
 local session = require('features.ai.claudecode-nvim.session')
 
 local ID = '2f713e74-6c61-4eb1-9a81-8b3fa75cc447'
@@ -31,12 +32,16 @@ local function restore(data)
   end
 end
 
-t.test('auto-session saves the session with the nvim session and restores it', function()
-  reset()
-  -- Session files of the test's own, not the user's
+--- Point auto-session at session files of the test's own, not the user's
+local function private_sessions()
   local dir = vim.fs.joinpath(vim.uv.cwd(), 'nvim-sessions')
   t.set(auto_session_config, 'root_dir', dir .. '/')
   t.set(auto_session_config.session_lens.session_control, 'control_dir', dir .. '/control/')
+end
+
+t.test('auto-session saves the session with the nvim session and restores it', function()
+  reset()
+  private_sessions()
 
   local started = t.claude()
   t.press('<A-a>')
@@ -53,7 +58,27 @@ t.test('auto-session saves the session with the nvim session and restores it', f
 
   t.ok(auto_session.restore_session('with a Claude session'), 'restored')
   t.press('<A-a>')
-  t.eq(started(2).args, RESUME, 'the restore wiped the panel, and its next start resumes')
+  t.eq(started(2).args, RESUME, 'the restore closed the panel, and its next start resumes')
+end)
+
+t.test('a restore closes the running panel without reporting its Claude as failed', function()
+  reset()
+  private_sessions()
+  t.ok(auto_session.save_session('another'), 'saved')
+  local started = t.claude()
+  t.press('<A-a>')
+  started(1)
+  local notices = t.notices()
+
+  -- As the session picker restores
+  t.ok(auto_session.autosave_and_restore('another'), 'restored')
+  t.eq(panel.buf(), nil, 'the panel is gone')
+  -- claudecode.nvim schedules its notices
+  t.settle()
+  local errors = vim.tbl_filter(function(notice)
+    return notice.level == vim.log.levels.ERROR
+  end, notices)
+  t.eq(errors, {})
 end)
 
 t.test('only the Claude of the panel is recorded', function()

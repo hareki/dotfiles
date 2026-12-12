@@ -19,7 +19,18 @@ return {
   {
     'auto-session',
     opts = {
-      pre_restore_cmds = { session.forget },
+      pre_restore_cmds = {
+        function()
+          local panel = require('features.ai.claudecode-nvim.panel')
+
+          -- The restore wipes every buffer, and claudecode.nvim reports the Claude a wipe stops as
+          -- failed; its own close reports nothing
+          if panel.buf() then
+            vim.cmd.ClaudeCodeClose()
+          end
+        end,
+        session.forget,
+      },
       save_extra_data = session.save,
       restore_extra_data = session.restore,
     },
