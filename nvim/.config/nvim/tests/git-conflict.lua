@@ -27,6 +27,7 @@ local FILES = {
   'status.txt',
   'separators.txt',
   'separators-merge.txt',
+  'float.txt',
 }
 local INSIDE_LINE = 3
 local AFTER_LINE = 9
@@ -270,6 +271,18 @@ t.test("the conflict highlights keep the window's own redirects", function()
   vim.wo[win].winhighlight = vim.wo[win].winhighlight .. ',FloatBorder:Comment'
   move_to(1)
   t.eq(vim.wo[win].winhighlight, 'Normal:NormalFloat,FloatBorder:Comment', 'from between two')
+  resolve(buf)
+end)
+
+t.test('a float opened from a window with the conflict highlights starts without them', function()
+  local buf = edit('float.txt')
+  detected(buf)
+  move_to(INSIDE_LINE)
+  t.eq(vim.wo.winhighlight, CONFLICT_WINHL, 'the window it opens from')
+
+  -- A new window's buffer takes the window options' global values, copied from that window
+  local float = t.float()
+  t.eq(vim.wo[float].winhighlight, '', 'the float')
   resolve(buf)
 end)
 

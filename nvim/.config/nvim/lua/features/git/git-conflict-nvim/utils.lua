@@ -82,7 +82,7 @@ local function apply_window_winhl(win, in_conflict)
 
   -- `+=` and `-=` keep a window's own redirects, like a Snacks float's (zen, a picker preview)
   vim.api.nvim_win_call(win, function()
-    vim.cmd.set(string.format('winhighlight%s=%s', in_conflict and '+' or '-', CONFLICT_WINHL))
+    vim.cmd.setlocal(string.format('winhighlight%s=%s', in_conflict and '+' or '-', CONFLICT_WINHL))
   end)
 end
 
