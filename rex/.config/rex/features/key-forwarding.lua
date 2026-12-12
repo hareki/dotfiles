@@ -5,12 +5,12 @@ local TERMINAL_WRITE = 'com.superlogical.terminal.write'
 
 local ALT_KEYS = {
   'f', -- zsh: atuin search
-  'r', -- nvim: reload buffer
-  's', -- nvim: format and save
-  'w', -- nvim: close buffer
-  'a', -- nvim: claudecode.nvim toggle
-  't', -- nvim: floating terminal
-  'g', -- nvim: lazygit
+  'r', -- nvim: <A-r>, reload buffer
+  's', -- nvim: <A-s>, format and save
+  'w', -- nvim: <A-w>, close buffer
+  'a', -- nvim: <A-a>, claudecode.nvim toggle
+  't', -- nvim: <A-t>, floating terminal
+  'g', -- nvim: <A-g>, lazygit
   'space', -- zsh: completion
 }
 

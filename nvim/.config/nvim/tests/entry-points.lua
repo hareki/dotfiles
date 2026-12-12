@@ -1,14 +1,20 @@
 -- Entry points (docs/architecture.md), each checked the way its caller does: lazygit's edit
--- command, Claude's Stop and SessionStart hooks, NVIM_INTEGRATION
+-- command, Claude's Stop and SessionStart hooks, NVIM_INTEGRATION, and the keys and resume rule of
+-- the Rex config
 
 local t = require('tests.lib.helpers')
+local rex_resume = require('core.auto-session.rex-resume')
 
--- The dotfiles repo holds this config at nvim/.config/nvim, beside lazygit, zsh and claude-code
+-- The dotfiles repo holds this config at nvim/.config/nvim, beside lazygit, zsh, claude-code and rex
 local repo = vim.fs.dirname(
   vim.fs.dirname(vim.fs.dirname(assert(vim.uv.fs_realpath(vim.env.NVIM_TEST_CONFIG))))
 )
 
 local LAZYGIT_EDIT = 'lazygit/.config/lazygit/shell-functions.sh'
+
+local REX_KEYS = 'rex/.config/rex/features/key-forwarding.lua'
+local REX_NAVIGATION = 'rex/.config/rex/features/pane-navigation.lua'
+local REX_RESUME = 'rex/.config/rex/features/resume-rules.lua'
 
 -- The $CLAUDE_PID a hook runs with: the pid of its Claude
 local CLAUDE_PID = '4242'
@@ -198,4 +204,111 @@ t.test('an NVIM_INTEGRATION no host answers to aborts the boot, naming the ones 
   t.ok(stderr:find('Invalid NVIM_INTEGRATION "no-such-tool"', 1, true), stderr)
   t.ok(stderr:find('claude-code, git, lazygit', 1, true), stderr)
   t.ok(not statusline:find('StatusLineIntegration', 1, true), 'no host label shows')
+end)
+
+--- Whether this nvim maps `key` in any mode
+--- @param key string
+--- @return boolean
+local function mapped(key)
+  local raw = vim.keycode(key)
+  for _, map in ipairs(vim.fn.maplist()) do
+    if map.lhsraw == raw then
+      return true
+    end
+  end
+  return false
+end
+
+--- Run a file of the Rex config as Rex loads it, through a `rex` that records what it adds
+--- @param path string Relative to the repo root
+--- @return { actions: table<string, table>, binds: table[], settings: table<string, any> } added
+--- @return table rex The `rex` the file ran with, which its actions call when run
+local function rex_load(path)
+  local added = { actions = {}, binds = {}, settings = {} }
+  local rex = {
+    action = function(spec)
+      added.actions[spec.name] = spec
+    end,
+    bind = function(key, action, args)
+      added.binds[#added.binds + 1] = { key = key, action = action, args = args }
+    end,
+    set = function(name, value)
+      added.settings[name] = value
+    end,
+  }
+  local env = setmetatable({ rex = rex }, { __index = _G })
+  assert(loadfile(vim.fs.joinpath(repo, path), 't', env))()
+  return added, rex
+end
+
+t.test('every key the Rex config sends nvim lands on a map here', function()
+  -- Rex sends an alt key to whatever runs in the pane, so only its comment says nvim reads it
+  local sent = 0
+  for line in vim.gsplit(read(REX_KEYS), '\n') do
+    local reader = line:match('%-%- nvim: (.*)')
+    if reader then
+      sent = sent + 1
+      local key =
+        t.ok(reader:match('^<[^>]+>'), string.format('%s names no key: %s', REX_KEYS, line))
+      t.ok(mapped(key), string.format('%s sends %s, which no map here takes', REX_KEYS, key))
+    end
+  end
+  t.ok(sent > 0, REX_KEYS .. ' sends nvim no key')
+end)
+
+t.test("the Rex config's pane moves reach nvim as alt keys it maps", function()
+  local added, rex = rex_load(REX_NAVIGATION)
+  --- @type string?
+  local written
+  rex.block = {
+    call = function(_, method, args)
+      if method == 'process' then
+        -- What Rex reports for a pane running nvim
+        return { foreground = { name = 'nvim' } }
+      end
+      written = args.data
+    end,
+  }
+  rex.session = {
+    focus_direction = function() end,
+  }
+
+  for _, bind in ipairs(added.binds) do
+    written = nil
+    local action = t.ok(added.actions[bind.action], bind.key .. ' runs no action of its file')
+    action.run({}, bind.args)
+    -- nvim reads an escape and a letter as that letter with alt
+    local letter = t.ok(
+      written and written:match('^\27(%a)$'),
+      string.format('%s hands nvim no alt key: %q', bind.key, tostring(written))
+    )
+    local key = string.format('<M-%s>', letter)
+    t.ok(mapped(key), string.format('%s sends %s, which no map here takes', bind.key, key))
+  end
+  t.ok(#added.binds > 0, REX_NAVIGATION .. ' binds no key')
+end)
+
+t.test("the Rex config's resume rule trusts the command nvim reports", function()
+  local rule = t.ok(
+    rex_load(REX_RESUME).settings['resume.trust.nvim'],
+    REX_RESUME .. ' sets no resume.trust.nvim'
+  )
+
+  t.set(vim.env, 'OSC7577_TOKEN', 'test-token')
+  -- auto-session saves nothing in a headless nvim, unless its own tests' switch is on
+  t.set(vim.env, 'AUTOSESSION_UNIT_TESTING', '1')
+  local reports = t.spy(vim.api, 'nvim_ui_send', function() end)
+  rex_resume.setup()
+  t.cleanup(function()
+    vim.api.nvim_del_augroup_by_name('core.auto-session.rex-resume')
+  end)
+  rex_resume.report()
+
+  local encoded =
+    t.ok(reports[1] and reports[1][1]:match(':argv=([^:]*)'), 'a report with a command')
+  local argv = {}
+  for element in vim.gsplit(encoded, ',') do
+    argv[#argv + 1] = vim.base64.decode(element)
+  end
+  t.eq(argv, rule.command)
 end)

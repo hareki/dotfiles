@@ -1,6 +1,6 @@
 # Neovim config
 
-A personal Neovim setup: plugins filed by tier and domain, wired together through a few shared modules, plus the tools outside nvim that reach into it (lazygit, its diff renderer, the shell).
+A personal Neovim setup: plugins filed by tier and domain, wired together through a few shared modules, plus the tools outside nvim that reach into it (lazygit, its diff renderer, the shell, Rex).
 
 ## Language
 
@@ -23,8 +23,8 @@ One of the specs a plugin bundling unrelated features is split into, each filed 
 _Avoid_: partial spec, sub-spec
 
 **Entry point**:
-A module that something outside nvim reaches by its path, such as lazygit's remote edit, the Stop hook's done signal or the diff renderer's filetype rules.
-_Avoid_: API, hook
+A module path or a map's key that something outside nvim reaches it by, such as lazygit's remote edit, the Stop hook's done signal, the diff renderer's filetype rules or the alt key Rex sends for cmd+a.
+_Avoid_: API, hook, route
 
 **Defer proxy**:
 A stand-in for a module that loads it on first use.

@@ -7,6 +7,7 @@ How a keymap is defined and where it goes, how its `desc` is titled, and how whi
 - A keymap sits in the `keys` of the spec that owns it ([Ownership](plugin-specs.md#ownership)), or in `config/keymaps.lua` when no single spec owns it.
 - A key that runs an Ex command takes a `<cmd>...<cr>` string, not a function calling `vim.cmd`, unless it needs runtime values or several statements.
 - A useful keymap a plugin creates on its own is reclaimed rather than deleted: set the plugin's option for that map to `false`, then re-declare the same lhs in the spec's `keys`, calling the plugin's public function, with a title-case `desc` (debugprint's `[g`/`]g`/`[G`/`]G` in `features/diagnostics/debugprint-nvim.lua`). The config turns plugin maps off to control their load timing, descs and which-key grouping, so deleting a useful one loses the key.
+- A key the Rex config sends nvim (a cmd key or a pane move) is an **entry point** ([Entry points](../architecture.md#entry-points)): rename it together with Rex's side, or `tests/entry-points.lua` fails.
 
 ## Picker keymaps
 

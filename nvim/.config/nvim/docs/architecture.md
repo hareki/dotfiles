@@ -1,6 +1,6 @@
 # Architecture
 
-How the config boots, where code lives, and which modules other tools reach into. Terms in bold are defined in [GLOSSARY.md](../GLOSSARY.md). The rules for filing and shaping code live in [conventions/](conventions/).
+How the config boots, where code lives, and where other tools reach into it. Terms in bold are defined in [GLOSSARY.md](../GLOSSARY.md). The rules for filing and shaping code live in [conventions/](conventions/).
 
 This doc describes shapes and rules, not inventories. Where a list exists, it points to the file that owns it.
 
@@ -77,13 +77,16 @@ which-key.nvim, catppuccin
 
 ## Entry points
 
-Tools elsewhere in the dotfiles reach into nvim by module path, in three ways:
+Tools elsewhere in the dotfiles reach into nvim through an **entry point**, in four ways:
 
 - **`--remote-expr`**: a shell script calls a module's function in a running nvim
 - **Reading the file**: a tool loads a `config/` module straight off disk
 - **The environment**: a tool that opens nvim as its editor sets `NVIM_INTEGRATION`, which boots nvim in **integration** mode. The values it accepts are the hosts in `utils/ui/integration.lua`.
+- **Keys**: Rex, the terminal nvim runs in, turns some of its own keys into keys nvim maps. The Rex config's `features/key-forwarding.lua` names that key in each `-- nvim:` comment, and its `navigate` action (`features/pane-navigation.lua`) hands a pane move to nvim as an alt key.
 
-Renaming or moving one of these modules breaks a tool outside nvim. `tests/entry-points.lua` names each one and checks it the way its caller does, so it fails first.
+Rex also starts a bare `nvim` again after a server restart, but only while the command `core/auto-session/rex-resume.lua` reports is the one the Rex config's `features/resume-rules.lua` trusts.
+
+Renaming or moving one of these modules or keys breaks a tool outside nvim. `tests/entry-points.lua` names each one and checks it the way its caller does, so it fails first.
 
 ## Cross-cutting pieces
 

@@ -12,5 +12,5 @@ paths:
 
 ## Check
 
-1. Every key a binding sends carries its program comment, and the program it names listens for that exact key in its own file (Files outside this config).
+1. Every key a binding sends carries its program comment, and the program it names listens for that exact key in its own file (Files outside this config). For nvim, nvim's `tests/run.sh entry-points` passes.
 2. `rex keymap` lists the binding, and for a sent key, a `/bin/cat -v` probe pane shows the bytes the program expects (the `rex-testing` skill).
