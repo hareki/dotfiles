@@ -110,6 +110,17 @@ t.test('a restored session reports', function()
   t.eq(vim.base64.decode(parse(calls[1][1]).argv), 'nvim')
 end)
 
+t.test(
+  'a resume from suspend reports again, taking the pane back from what ran meanwhile',
+  function()
+    local calls = start()
+
+    fire('VimResume')
+    t.eq(#calls, 1, 'one report on the way back')
+    t.eq(vim.base64.decode(parse(calls[1][1]).argv), 'nvim')
+  end
+)
+
 t.test('without a token, nothing is set up or sent', function()
   t.set(vim.env, 'OSC7577_TOKEN', nil)
   local calls = t.spy(vim.api, 'nvim_ui_send', function() end)
