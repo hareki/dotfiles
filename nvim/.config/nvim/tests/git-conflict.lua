@@ -28,6 +28,7 @@ local FILES = {
   'separators.txt',
   'separators-merge.txt',
   'float.txt',
+  'swap.txt',
 }
 local INSIDE_LINE = 3
 local AFTER_LINE = 9
@@ -224,11 +225,13 @@ t.test('the conflict highlights follow the cursor in and out of the region', fun
   t.eq(vim.wo[win].winhighlight, CONFLICT_WINHL, 'back on the conflicted buffer')
   vim.api.nvim_buf_delete(other, { force = true })
 
-  -- Leaving the window takes them off too, and refocusing it puts them back
+  -- Leaving the window takes them off too, and refocusing it puts them back on the next tick
   local split = split_other()
   t.eq(vim.wo[win].winhighlight, '', 'with focus in another window')
   vim.api.nvim_set_current_win(win)
-  t.eq(vim.wo[win].winhighlight, CONFLICT_WINHL, 'with focus back')
+  t.wait_for(function()
+    return vim.wo[win].winhighlight == CONFLICT_WINHL
+  end, 'the highlights with focus back')
 
   -- Resolved clears every window showing the buffer
   vim.api.nvim_win_set_buf(split, buf)
@@ -237,6 +240,45 @@ t.test('the conflict highlights follow the cursor in and out of the region', fun
   t.eq(vim.wo[split].winhighlight, CONFLICT_WINHL, 'a second window showing it')
   resolve(buf)
   t.eq({ vim.wo[win].winhighlight, vim.wo[split].winhighlight }, { '', '' }, 'after Resolved')
+end)
+
+t.test('swapped back in, a conflicted buffer gets its highlights with no CursorMoved', function()
+  -- Only a main loop fires CursorMoved on its own, so a child nvim on this config runs the swap
+  local chan = t.child()
+  --- @param code string
+  --- @return any
+  local function lua(code, ...)
+    return vim.rpcrequest(chan, 'nvim_exec_lua', code, { ... })
+  end
+  local function await_highlights(msg)
+    t.wait_for(function()
+      return lua('return vim.wo.winhighlight') == CONFLICT_WINHL
+    end, msg)
+  end
+
+  lua('vim.cmd.edit(...)', vim.fs.joinpath(CWD, 'swap.txt'))
+  t.wait_for(function()
+    return lua([[
+      vim.cmd.redraw({ bang = true })
+      return require('features.git.git-conflict-nvim.utils').is_conflicted(0)
+    ]])
+  end, 'GitConflictDetected in the child', 5000)
+  lua('vim.api.nvim_win_set_cursor(0, { ..., 0 })', INSIDE_LINE)
+  await_highlights('the highlights inside the conflict')
+
+  -- nvim enters a buffer with the cursor on line 1 and restores it after BufEnter; the main loop
+  -- then fires CursorMoved only if it lands off where the last one fired, here the same line and
+  -- column in the other buffer
+  lua(
+    [[
+      vim.cmd.enew()
+      vim.api.nvim_buf_set_lines(0, 0, -1, false, { 'a', 'b', 'c' })
+      vim.api.nvim_win_set_cursor(0, { ..., 0 })
+    ]],
+    INSIDE_LINE
+  )
+  vim.rpcrequest(chan, 'nvim_input', ':b#<CR>')
+  await_highlights('the highlights back on the conflicted buffer')
 end)
 
 t.test('the conflict highlights stay on across its ||||||| and ======= lines', function()
@@ -297,7 +339,9 @@ t.test('a buffer Detected while another is current gets its highlights on entry'
   t.eq(vim.wo[win].winhighlight, '', 'the window showing it, out of focus')
 
   vim.api.nvim_set_current_win(win)
-  t.eq(vim.wo[win].winhighlight, CONFLICT_WINHL, 'after entering it')
+  t.wait_for(function()
+    return vim.wo[win].winhighlight == CONFLICT_WINHL
+  end, 'the highlights after entering it')
   resolve(buf)
 end)
 

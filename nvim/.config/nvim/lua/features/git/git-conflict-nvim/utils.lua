@@ -86,6 +86,15 @@ local function apply_window_winhl(win, in_conflict)
   end)
 end
 
+--- Put the conflict highlights on the current window or take them off by its cursor line, if
+--- `bufnr` is still current and set up: for a callback a tick after its event
+--- @param bufnr integer
+local function refresh_current_win(bufnr)
+  if state.autocmds[bufnr] and vim.api.nvim_get_current_buf() == bufnr then
+    apply_window_winhl(vim.api.nvim_get_current_win(), cursor_in_conflict())
+  end
+end
+
 --- Register the autocmds that give conflicted buffers their keymaps and conflict window
 --- highlights, pause colorizer and diagnostics in them, and undo it all once resolved
 --- @return nil
@@ -124,6 +133,15 @@ function M.setup()
           group = group,
           buf = bufnr,
           callback = function(args)
+            -- A buffer swap enters with the cursor on line 1 and restores it after BufEnter, firing
+            -- CursorMoved only if it lands off where the last one fired: read it a tick later
+            if args.event == 'BufEnter' then
+              vim.schedule(function()
+                refresh_current_win(bufnr)
+              end)
+              return
+            end
+
             -- 'winhighlight' outlives a buffer swap in its window (nvim-tree, pickers), so clear it
             -- on BufLeave; BufEnter restores it in a refocused window that clear also hit
             local in_conflict = args.event ~= 'BufLeave' and cursor_in_conflict()
@@ -135,9 +153,7 @@ function M.setup()
       -- The plugin parses, and fires this, inside a decoration provider's on_win, where changing
       -- an option is unsafe; a buffer left by then gets its highlights from BufEnter on return
       vim.schedule(function()
-        if state.autocmds[bufnr] and vim.api.nvim_get_current_buf() == bufnr then
-          apply_window_winhl(vim.api.nvim_get_current_win(), cursor_in_conflict())
-        end
+        refresh_current_win(bufnr)
       end)
     end,
   })
