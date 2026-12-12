@@ -1,8 +1,10 @@
--- features.git.snacks-nvim.lazygit's <A-g> toggle, with a stand-in lazygit logging its arguments:
--- the one instance it keeps, the file it preselects and the full-screen panel it hides first
+-- features.git.snacks-nvim.lazygit's <A-g> toggle and edit entry point, with a stand-in lazygit
+-- logging its arguments: the one instance it keeps, the file it preselects, the full-screen panel
+-- it hides first and the window an edit from it lands in
 
 local t = require('tests.lib.helpers')
 local terminals = require('core.snacks-nvim.terminals')
+local lazygit = require('features.git.snacks-nvim.lazygit')
 
 local BIN = vim.fs.joinpath(vim.uv.cwd(), 'bin')
 -- Where the stand-in writes its arguments, one per line: the terminal would wrap a long path
@@ -108,4 +110,31 @@ t.test('<A-g> hides the full-screen panel up before it shows', function()
   local terminal = t.ok(lazygit_terminal(), 'no lazygit terminal')
   t.ok(not other:valid(), 'the other panel shows')
   t.eq(terminals.visible(), terminal, 'the panel up after the press')
+end)
+
+t.test("lazygit's edit lands in the window the panel opened from, not nvim's top-left", function()
+  t.tab()
+  stand_in()
+  local path = t.write('edited.txt', { '1', '2', '3', '4', '5' })
+  t.cleanup(function()
+    vim.api.nvim_buf_delete(vim.fn.bufadd(path), { force = true })
+  end)
+  t.file('code.txt', { 'text' })
+  vim.cmd('belowright vsplit')
+  local code_win = vim.api.nvim_get_current_win()
+
+  press()
+  local terminal = t.ok(lazygit_terminal(), 'no lazygit terminal')
+  -- A float that came and went over the panel, as the floating terminal toggled there does, leaves
+  -- no previous window, so closing the panel lands on the top-left one
+  local float = t.float(true)
+  vim.api.nvim_set_current_win(terminal.win)
+  vim.api.nvim_win_close(float, true)
+
+  -- The call lazygit's edit command makes over --remote-expr (tests/entry-points.lua runs it)
+  lazygit.remote_edit(3, { path })
+  t.ok(not terminal:valid(), 'the panel shows')
+  t.eq(vim.api.nvim_get_current_win(), code_win, 'the window in focus')
+  t.eq(vim.api.nvim_buf_get_name(0), path, 'the file in it')
+  t.eq(vim.api.nvim_win_get_cursor(0)[1], 3, 'the line')
 end)
