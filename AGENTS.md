@@ -11,3 +11,17 @@ Personal dotfiles for one macOS machine. Each directory in `packages/` is a GNU 
 - A config with a `docs/` directory keeps its rules there, one file per kind of change, written for people and agents alike. Its skills point the agent at a doc and hold only the agent's own steps and checks, so a new convention goes in a doc.
 
 Keep every line of these files under 1000 characters and edit them through anchored replacements against a fresh read, since some views trim longer lines and a trimmed copy written back once deleted a rule.
+
+## Agent skills
+
+### Issue tracker
+
+GitHub Issues on `hareki/dotfiles`, through the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default labels, each named after its role: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Multi-context: `GLOSSARY-MAP.md` points at one glossary per config. See `docs/agents/domain.md`.
