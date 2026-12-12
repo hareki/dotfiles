@@ -14,7 +14,8 @@ local state = {
   autocmds = {},
 }
 
--- The plugin's own namespace, whose region extmarks are the buffer's parsed conflicts
+-- The plugin's own namespace, where a parsed conflict is a mark per section (ours, base, theirs),
+-- each ending at column 0 of the line after it, plus a point mark per label line
 local conflict_ns = vim.api.nvim_create_namespace('git-conflict')
 
 -- Window-local 'winhighlight' remaps only these groups; nvim_win_set_hl_ns would break other
@@ -42,16 +43,23 @@ end
 --- @return boolean in_conflict
 local function cursor_in_conflict()
   local line = vim.api.nvim_win_get_cursor(0)[1] - 1
-  -- From column 1: a region ends at column 0 of the line after it, which would match from column 0
   local marks = vim.api.nvim_buf_get_extmarks(
     0,
     conflict_ns,
-    { line, 1 },
+    { line, 0 },
     { line, -1 },
-    { overlap = true, limit = 1 }
+    { overlap = true, details = true }
   )
 
-  return marks[1] ~= nil
+  for _, mark in ipairs(marks) do
+    local details = mark[4] --[[@as vim.api.keyset.extmark_details]]
+    -- A section ending here leaves this line, the conflict's ||||||| or ======= line, unmarked;
+    -- only past the incoming section, its last, is the line outside
+    if details.end_row ~= line or details.hl_group ~= 'GitConflictIncoming' then
+      return true
+    end
+  end
+  return false
 end
 
 local function cleanup_buf(bufnr)

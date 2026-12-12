@@ -25,6 +25,8 @@ local FILES = {
   'colors.lua',
   'uncolored.txt',
   'status.txt',
+  'separators.txt',
+  'separators-merge.txt',
 }
 local INSIDE_LINE = 3
 local AFTER_LINE = 9
@@ -56,6 +58,8 @@ write_files('ours')
 git({ 'commit', '-q', '-am', 'ours' })
 -- Exit code 1: the merge stopped on the conflicts
 git({ '-c', 'merge.conflictStyle=zdiff3', 'merge', '-q', 'theirs' }, 1)
+-- And one in git's default style, where ======= follows ours
+git({ 'checkout', '--conflict=merge', '--', 'separators-merge.txt' })
 
 -- Its config runs utils.setup(); the plugin lists the unmerged files when a buffer is read
 lazy.load({ plugins = { 'git-conflict.nvim' } })
@@ -232,6 +236,23 @@ t.test('the conflict highlights follow the cursor in and out of the region', fun
   t.eq(vim.wo[split].winhighlight, CONFLICT_WINHL, 'a second window showing it')
   resolve(buf)
   t.eq({ vim.wo[win].winhighlight, vim.wo[split].winhighlight }, { '', '' }, 'after Resolved')
+end)
+
+t.test('the conflict highlights stay on across its ||||||| and ======= lines', function()
+  for _, name in ipairs({ 'separators.txt', 'separators-merge.txt' }) do
+    local buf = edit(name)
+    detected(buf)
+    local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
+    for line, text in ipairs(lines) do
+      move_to(line)
+      t.eq(
+        vim.wo.winhighlight == CONFLICT_WINHL,
+        line > 1 and line < #lines,
+        string.format('%s line %d, %s', name, line, text)
+      )
+    end
+    resolve(buf)
+  end
 end)
 
 t.test("the conflict highlights keep the window's own redirects", function()
