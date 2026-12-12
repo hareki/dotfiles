@@ -1,8 +1,8 @@
 ---
 name: atomic-commits
-description: Split the current worktree (staged and unstaged) into a sequence of atomic commits whose messages match the repository's existing conventions, guarding the process with a snapshot so no change is lost or introduced. Invoke explicitly when you want pending work committed as clean, logically separated commits. Pass `--fix` to commit the plan without waiting for approval.
+description: Split the current worktree (staged and unstaged) into a sequence of atomic commits whose messages match the repository's existing conventions, guarding the process with a snapshot so no change is lost or introduced. Invoke explicitly when you want pending work committed as clean, logically separated commits. Pass `--review` to approve the plan before anything is committed.
 disable-model-invocation: true
-argument-hint: "[--fix]"
+argument-hint: "[--review]"
 allowed-tools: Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git add:*), Bash(git commit:*), Bash(git reset:*), Bash(git write-tree:*), Bash(git rev-parse:*)
 ---
 
@@ -41,8 +41,8 @@ Group the changes into the smallest set of commits that each represent one coher
 
 Present the plan to the user before committing anything: the ordered list of commits, the proposed message for each, and which files (or hunks) go into each. What happens next depends on the arguments:
 
-- **Without `--fix`**: wait for the user to sign off on the grouping and the order before committing. If they want changes, revise and re-present.
-- **With `--fix`**: the plan is pre-approved. Present it, then continue straight to step 4 in the same turn.
+- **Without `--review`**: the plan is pre-approved. Present it, then continue straight to step 4 in the same turn.
+- **With `--review`**: wait for the user to sign off on the grouping and the order before committing. If they want changes, revise and re-present.
 
 If some changes are too entangled to separate cleanly, say so in the plan and go with the best grouping rather than forcing artificial splits.
 
