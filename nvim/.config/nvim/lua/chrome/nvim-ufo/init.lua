@@ -18,10 +18,8 @@ return {
     event = 'BufReadPost', -- Prevent built-in folding flashing
     dependencies = { 'kevinhwang91/promise-async' },
     init = function()
-      local opt = vim.opt
-
-      opt.foldlevel = 99
-      opt.foldlevelstart = 99
+      vim.o.foldlevel = 99
+      vim.o.foldlevelstart = 99
     end,
 
     keys = {

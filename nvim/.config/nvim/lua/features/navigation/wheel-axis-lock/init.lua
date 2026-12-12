@@ -6,7 +6,7 @@ return {
 
   init = function()
     -- Ticks fire per cell, so hor:3 would match ver's on-screen speed; 2 pans deliberately slower
-    vim.opt.mousescroll = 'ver:3,hor:2'
+    vim.o.mousescroll = 'ver:3,hor:2'
   end,
 
   config = function()

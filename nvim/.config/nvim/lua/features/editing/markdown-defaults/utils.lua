@@ -16,7 +16,7 @@ local wrap_group = vim.api.nvim_create_augroup(
 local function wrap_in_real_window()
   if vim.fn.win_gettype() ~= 'autocmd' then
     -- Local only: vim.wo also sets the global value that later buffers and splits inherit
-    vim.opt_local.wrap = true
+    vim.wo[0][0].wrap = true
     return true
   end
 end

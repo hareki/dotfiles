@@ -8,7 +8,7 @@ return {
     enabled = UI.integration.host ~= nil,
 
     init = function()
-      vim.opt.statusline = UI.integration.statusline()
+      vim.o.statusline = UI.integration.statusline()
     end,
   },
 }

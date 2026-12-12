@@ -5,7 +5,7 @@ return {
   event = 'VeryLazy',
 
   init = function()
-    vim.opt.cursorline = true
+    vim.o.cursorline = true
   end,
 
   config = function()

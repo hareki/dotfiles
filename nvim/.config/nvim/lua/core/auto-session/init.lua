@@ -10,7 +10,7 @@ return {
     init = function()
       local rex_resume = require('core.auto-session.rex-resume')
 
-      vim.opt.sessionoptions = 'buffers,curdir,folds'
+      vim.o.sessionoptions = 'buffers,curdir,folds'
       rex_resume.setup()
     end,
 
@@ -45,8 +45,8 @@ return {
             local buf = vim.api.nvim_get_current_buf()
             vim.bo[buf].buflisted = false
             vim.bo[buf].bufhidden = 'wipe'
-            vim.opt_local.number = false
-            vim.opt_local.relativenumber = false
+            vim.wo[0][0].number = false
+            vim.wo[0][0].relativenumber = false
 
             local api = require('nvim-tree.api')
             api.tree.open()

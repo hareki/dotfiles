@@ -29,9 +29,9 @@ return {
 
     init = function()
       -- Reserve a winbar line till dropbar loads to prevent layout shifting
-      vim.opt.winbar = ' '
+      vim.o.winbar = ' '
       -- The bar and its menus highlight the entry under the mouse
-      vim.opt.mousemoveevent = true
+      vim.o.mousemoveevent = true
     end,
 
     keys = {
@@ -163,7 +163,7 @@ return {
 
     config = function(_, opts)
       -- Clear the placeholder first: dropbar's enable check reads it as claimed and never attaches
-      vim.opt.winbar = ''
+      vim.o.winbar = ''
       local dropbar = require('dropbar')
       dropbar.setup(opts)
     end,

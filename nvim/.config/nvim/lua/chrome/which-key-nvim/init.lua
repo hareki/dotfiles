@@ -16,7 +16,7 @@ return {
     event = 'VeryLazy',
     init = function()
       -- Lower than default (1000) to quickly trigger which-key
-      vim.opt.timeoutlen = TIMEOUT_LEN
+      vim.o.timeoutlen = TIMEOUT_LEN
     end,
 
     opts = {

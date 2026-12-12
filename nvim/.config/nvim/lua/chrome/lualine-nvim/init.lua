@@ -6,7 +6,7 @@ return {
   event = 'VeryLazy',
 
   init = function()
-    local opt = vim.opt
+    local opt = vim.o
 
     -- An empty statusline till lualine loads, to prevent layout shifting
     opt.statusline = ' '

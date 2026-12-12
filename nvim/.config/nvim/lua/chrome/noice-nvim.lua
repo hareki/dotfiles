@@ -19,8 +19,8 @@ return {
 
     init = function()
       -- noice skips these messages, so nvim would send them per key and per mode change for nothing
-      vim.opt.showcmd = false
-      vim.opt.showmode = false
+      vim.o.showcmd = false
+      vim.o.showmode = false
     end,
 
     opts = {

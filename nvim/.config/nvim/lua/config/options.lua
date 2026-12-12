@@ -10,7 +10,7 @@ g.loaded_ruby_provider = 0
 g.loaded_perl_provider = 0
 g.loaded_python3_provider = 0
 
-local opt = vim.opt
+local opt = vim.o
 
 opt.number = true
 opt.relativenumber = true
@@ -40,7 +40,7 @@ opt.showtabline = 0 -- Always hide the tabline
 opt.linebreak = true -- Wrap words, not characters (mid-word wrapping) when wrap mode is on
 
 -- Diagonal hatch fill for deleted/filler lines in diff views (e.g. codediff)
-opt.fillchars:append({ diff = Conf.icons.fillchars.DIFF, eob = ' ', lastline = '.' })
+opt.fillchars = string.format('diff:%s,eob: ,lastline:.', Conf.icons.fillchars.DIFF)
 
 opt.undofile = true
 opt.undolevels = 2000
