@@ -1,45 +1,128 @@
 -- features.git.git-conflict-nvim.utils: what GitConflictDetected and GitConflictResolved set up
--- and undo on a buffer, in the orders the plugin fires them, and what the statusline reads
+-- and undo on a buffer, as the git-conflict.nvim fork fires them on a real merge's conflicts, and
+-- what the statusline reads
 
 local t = require('tests.lib.helpers')
+local codediff_utils = require('features.git.codediff-nvim.utils')
 local git_conflict = require('features.git.git-conflict-nvim.utils')
 local lazy = require('lazy')
 
--- Its config runs utils.setup(); the test cwd is no repository, so the plugin itself parses nothing
-lazy.load({ plugins = { 'git-conflict.nvim' } })
-
--- The plugin's namespace, where a parsed conflict is one extmark over its region
-local conflict_ns = vim.api.nvim_create_namespace('git-conflict')
+local CWD = assert(vim.uv.cwd())
 local CONFLICT_WINHL =
   'DocumentHighlight:GitConflictDocumentHighlight,GitSignsCurrentLineBlame:GitConflictBlame'
 local UNMERGED_ICON = Conf.icons.git.UNMERGED
 
--- The region the plugin would mark: lines 2 to 4
-local LINES = { 'before', '<<<<<<< HEAD', 'ours', '>>>>>>> theirs', 'after' }
+-- A file per test, each left conflicted by one merge in zdiff3, the style the dotfiles' git config
+-- sets: line 1 is 'before', lines 2 to 8 the conflict (<<<<<<<, ours, |||||||, base, =======,
+-- theirs, >>>>>>>), line 9 'after'
+local FILES = {
+  'plain.txt',
+  'cursor.txt',
+  'redirects.txt',
+  'background.txt',
+  'handover.txt',
+  'deleted.txt',
+  'colors.lua',
+  'uncolored.txt',
+  'status.txt',
+}
+local INSIDE_LINE = 3
+local AFTER_LINE = 9
 
---- A file holding one conflict, current in the window, its region marked as the plugin marks it
+--- @param args string[]
+--- @param code? integer The exit code that means success, 0 by default
+local function git(args, code)
+  local cmd = vim.list_extend({ 'git', '-c', 'user.name=test', '-c', 'user.email=test@test' }, args)
+  local result = vim.system(cmd, { cwd = CWD, text = true }):wait()
+  assert(result.code == (code or 0), table.concat(cmd, ' ') .. ': ' .. result.stderr)
+end
+
+--- @param middle string Every file's middle line
+local function write_files(middle)
+  for _, name in ipairs(FILES) do
+    vim.fn.writefile({ 'before', middle, 'after' }, vim.fs.joinpath(CWD, name))
+  end
+end
+
+write_files('base')
+git({ 'init', '-q' })
+git({ 'add', '.' })
+git({ 'commit', '-q', '-m', 'base' })
+git({ 'checkout', '-q', '-b', 'theirs' })
+write_files('theirs')
+git({ 'commit', '-q', '-am', 'theirs' })
+git({ 'checkout', '-q', '-' })
+write_files('ours')
+git({ 'commit', '-q', '-am', 'ours' })
+-- Exit code 1: the merge stopped on the conflicts
+git({ '-c', 'merge.conflictStyle=zdiff3', 'merge', '-q', 'theirs' }, 1)
+
+-- Its config runs utils.setup(); the plugin lists the unmerged files when a buffer is read
+lazy.load({ plugins = { 'git-conflict.nvim' } })
+local plugin = require('git-conflict')
+
+--- Edit `name`, one of FILES, wiped when the test ends
 --- @param name string
 --- @return integer buf
-local function conflicted_file(name)
-  local buf = t.file(name, LINES)
-  vim.api.nvim_buf_set_extmark(buf, conflict_ns, 1, 0, { end_row = 4, end_col = 0 })
+local function edit(name)
+  vim.cmd.edit(vim.fn.fnameescape(vim.fs.joinpath(CWD, name)))
+  local buf = vim.api.nvim_get_current_buf()
+  t.cleanup(function()
+    if vim.api.nvim_buf_is_valid(buf) then
+      vim.api.nvim_buf_delete(buf, { force = true })
+    end
+  end)
   return buf
 end
 
---- @param pattern 'GitConflictDetected' | 'GitConflictResolved'
---- @param buf integer
-local function fire(pattern, buf)
-  vim.api.nvim_exec_autocmds('User', { pattern = pattern, modeline = false, data = { buf = buf } })
+--- Redraw until `done` holds: the plugin parses a changed buffer when a window draws it (in a
+--- decoration provider), and fires Detected or Resolved on every parse
+--- @param done fun(): boolean
+--- @param msg string
+local function redraw_until(done, msg)
+  t.wait_for(function()
+    vim.cmd.redraw({ bang = true })
+    return done()
+  end, msg)
 end
 
 --- @param buf integer
 local function detected(buf)
-  fire('GitConflictDetected', buf)
+  redraw_until(function()
+    return git_conflict.is_conflicted(buf)
+  end, 'GitConflictDetected')
 end
 
+--- Run `change`, then redraw until the plugin fires `pattern` for `buf`
+--- @param pattern 'GitConflictDetected' | 'GitConflictResolved'
 --- @param buf integer
-local function resolved(buf)
-  fire('GitConflictResolved', buf)
+--- @param change fun()
+local function reparse(pattern, buf, change)
+  local fired = false
+  local autocmd = vim.api.nvim_create_autocmd('User', {
+    pattern = pattern,
+    callback = function(event)
+      fired = fired or event.data.buf == buf
+    end,
+  })
+  t.cleanup(function()
+    vim.api.nvim_del_autocmd(autocmd)
+  end)
+
+  change()
+  redraw_until(function()
+    return fired
+  end, pattern)
+end
+
+--- Choose ours in the conflict of `buf`, current or not, as its <leader>co does: the plugin
+--- replaces the conflict's lines, parses them and fires Resolved
+--- @param buf integer
+local function resolve(buf)
+  vim.api.nvim_buf_call(buf, function()
+    vim.api.nvim_win_set_cursor(0, { INSIDE_LINE, 0 })
+    plugin.choose('ours')
+  end)
 end
 
 --- @param buf integer
@@ -90,17 +173,16 @@ end
 
 t.test('Detected maps the conflict keys and pauses diagnostics; Resolved undoes both', function()
   t.eq(package.loaded['colorizer'], nil, 'colorizer loaded before the test')
-  local buf = conflicted_file('plain.txt')
+  local buf = edit('plain.txt')
   t.eq(git_conflict.is_conflicted(buf), false, 'conflicted before Detected')
 
   detected(buf)
-  t.eq(git_conflict.is_conflicted(buf), true, 'conflicted after Detected')
   t.eq(buf_rhs(buf, '<leader>co'), '<Plug>(git-conflict-ours)', '<leader>co')
   t.eq(buf_rhs(buf, ']x'), '<Plug>(git-conflict-next-conflict)', ']x')
   t.eq(t.keymap('n', '<leader>ct', buf).desc, 'Git Conflict: Choose Theirs', 'a desc')
   t.eq(diagnostics_on(buf), false, 'diagnostics after Detected')
 
-  resolved(buf)
+  resolve(buf)
   t.eq(git_conflict.is_conflicted(buf), false, 'conflicted after Resolved')
   t.eq(buf_rhs(buf, '<leader>co'), nil, '<leader>co after Resolved')
   t.eq(buf_rhs(buf, ']x'), nil, ']x after Resolved')
@@ -109,9 +191,9 @@ t.test('Detected maps the conflict keys and pauses diagnostics; Resolved undoes 
 end)
 
 t.test('the conflict highlights follow the cursor in and out of the region', function()
-  local buf = conflicted_file('cursor.txt')
+  local buf = edit('cursor.txt')
   local win = vim.api.nvim_get_current_win()
-  vim.api.nvim_win_set_cursor(win, { 3, 0 })
+  vim.api.nvim_win_set_cursor(win, { INSIDE_LINE, 0 })
 
   -- Detected sets them on the next tick: the plugin fires it from a decoration provider
   detected(buf)
@@ -120,8 +202,8 @@ t.test('the conflict highlights follow the cursor in and out of the region', fun
     return vim.wo[win].winhighlight == CONFLICT_WINHL
   end, 'the highlights on the line inside the region')
 
-  -- The region's extmark ends at column 0 of the line after it
-  move_to(5)
+  -- The conflict's last mark ends at column 0 of the line after it
+  move_to(AFTER_LINE)
   t.eq(vim.wo[win].winhighlight, '', 'on the line after the region')
   move_to(1)
   t.eq(vim.wo[win].winhighlight, '', 'on the line before the region')
@@ -146,14 +228,14 @@ t.test('the conflict highlights follow the cursor in and out of the region', fun
   -- Resolved clears every window showing the buffer
   vim.api.nvim_win_set_buf(split, buf)
   vim.api.nvim_set_current_win(split)
-  move_to(3)
+  move_to(INSIDE_LINE)
   t.eq(vim.wo[split].winhighlight, CONFLICT_WINHL, 'a second window showing it')
-  resolved(buf)
+  resolve(buf)
   t.eq({ vim.wo[win].winhighlight, vim.wo[split].winhighlight }, { '', '' }, 'after Resolved')
 end)
 
 t.test("the conflict highlights keep the window's own redirects", function()
-  local buf = conflicted_file('redirects.txt')
+  local buf = edit('redirects.txt')
   local win = vim.api.nvim_get_current_win()
   vim.wo[win].winhighlight = 'Normal:NormalFloat'
   t.cleanup(function()
@@ -161,19 +243,19 @@ t.test("the conflict highlights keep the window's own redirects", function()
   end)
 
   detected(buf)
-  move_to(3)
+  move_to(INSIDE_LINE)
   t.eq(vim.wo[win].winhighlight, 'Normal:NormalFloat,' .. CONFLICT_WINHL, 'after a redirect')
 
   vim.wo[win].winhighlight = vim.wo[win].winhighlight .. ',FloatBorder:Comment'
   move_to(1)
   t.eq(vim.wo[win].winhighlight, 'Normal:NormalFloat,FloatBorder:Comment', 'from between two')
-  resolved(buf)
+  resolve(buf)
 end)
 
 t.test('a buffer Detected while another is current gets its highlights on entry', function()
-  local buf = conflicted_file('background.txt')
+  local buf = edit('background.txt')
   local win = vim.api.nvim_get_current_win()
-  vim.api.nvim_win_set_cursor(win, { 3, 0 })
+  vim.api.nvim_win_set_cursor(win, { INSIDE_LINE, 0 })
   split_other()
 
   detected(buf)
@@ -182,26 +264,37 @@ t.test('a buffer Detected while another is current gets its highlights on entry'
 
   vim.api.nvim_set_current_win(win)
   t.eq(vim.wo[win].winhighlight, CONFLICT_WINHL, 'after entering it')
-  resolved(buf)
+  resolve(buf)
 end)
 
 t.test('Resolved deletes only the conflict maps, whatever state the buffer is in', function()
-  local buf = conflicted_file('handover.txt')
+  local buf = edit('handover.txt')
   detected(buf)
 
-  -- codediff's merge view claims a key on the buffer, and fires Resolved through the plugin
+  -- codediff's merge view claims a key on the buffer, and in its tab the plugin's cond turns
+  -- false, so the plugin fires Resolved
+  local in_merge_view = false
+  t.set(codediff_utils, 'is_codediff_tab', function()
+    return in_merge_view
+  end)
   vim.keymap.set('n', '<leader>co', '<Nop>', { buf = buf, desc = 'Merge View Key' })
-  resolved(buf)
+  reparse('GitConflictResolved', buf, function()
+    in_merge_view = true
+  end)
   local claimed = t.keymap('n', '<leader>co', buf)
   t.eq(claimed and claimed.desc, 'Merge View Key', "another plugin's map on a conflict key")
   t.eq(buf_rhs(buf, '<leader>ct'), nil, 'a conflict map left after Resolved')
   t.eq(git_conflict.is_conflicted(buf), false, 'conflicted after Resolved')
   t.eq(diagnostics_on(buf), true, 'diagnostics after Resolved')
 
-  -- It hands Detected's map back once it lets go; the plugin's next parse fires Resolved again
+  -- It hands Detected's map back once it lets go; the plugin's next parse of the merged lines
+  -- fires Resolved again
   vim.keymap.set('n', '<leader>co', '<Plug>(git-conflict-ours)', { buf = buf })
   vim.diagnostic.enable(false, { bufnr = buf })
-  resolved(buf)
+  reparse('GitConflictResolved', buf, function()
+    in_merge_view = false
+    vim.api.nvim_buf_set_lines(buf, 0, -1, false, { 'merged' })
+  end)
   t.eq(buf_rhs(buf, '<leader>co'), nil, 'the handed-back map after a second Resolved')
   t.eq(diagnostics_on(buf), false, 'diagnostics paused by someone else, after a second Resolved')
   vim.diagnostic.enable(true, { bufnr = buf })
@@ -210,7 +303,7 @@ end)
 t.test(
   ':bdelete between Detected and Resolved: diagnostics back on, a new Detected sets up',
   function()
-    local buf = conflicted_file('deleted.txt')
+    local buf = edit('deleted.txt')
     local path = vim.api.nvim_buf_get_name(buf)
     detected(buf)
 
@@ -218,22 +311,22 @@ t.test(
     t.eq(diagnostics_on(buf), true, 'diagnostics after :bdelete')
     t.eq(git_conflict.is_conflicted(buf), false, 'conflicted after :bdelete')
 
+    -- The plugin parses the reloaded lines and fires Detected again
     vim.cmd.edit(vim.fn.fnameescape(path))
     t.eq(vim.api.nvim_get_current_buf(), buf, 'the same buffer, reloaded')
     detected(buf)
-    t.eq(git_conflict.is_conflicted(buf), true, 'conflicted after the second Detected')
     t.eq(
       buf_rhs(buf, '<leader>co'),
       '<Plug>(git-conflict-ours)',
       'the maps after the second Detected'
     )
     t.eq(diagnostics_on(buf), false, 'diagnostics after the second Detected')
-    resolved(buf)
+    resolve(buf)
   end
 )
 
 t.test('colorizer pauses in an attached buffer until Resolved, even when Detected twice', function()
-  local buf = conflicted_file('colors.lua')
+  local buf = edit('colors.lua')
   local colorizer = require('colorizer')
   t.wait_for(function()
     return colorizer.is_buffer_attached(buf)
@@ -241,27 +334,29 @@ t.test('colorizer pauses in an attached buffer until Resolved, even when Detecte
 
   detected(buf)
   t.eq(colorizer.is_buffer_attached(buf), false, 'attached after Detected')
-  -- The plugin fires Detected on every parse
-  detected(buf)
+  -- The plugin fires Detected on every parse, as after an edit that keeps the conflict
+  reparse('GitConflictDetected', buf, function()
+    vim.api.nvim_buf_set_lines(buf, -1, -1, false, { '' })
+  end)
   t.eq(colorizer.is_buffer_attached(buf), false, 'attached after the second Detected')
 
-  resolved(buf)
+  resolve(buf)
   t.eq(colorizer.is_buffer_attached(buf), true, 'attached after Resolved')
 end)
 
 t.test('with colorizer loaded, Resolved leaves a buffer it never served detached', function()
   t.ok(package.loaded['colorizer'], 'colorizer is not loaded')
   local colorizer = require('colorizer')
-  local buf = conflicted_file('uncolored.txt')
+  local buf = edit('uncolored.txt')
   t.eq(colorizer.is_buffer_attached(buf), false, 'attached before Detected')
 
   detected(buf)
-  resolved(buf)
+  resolve(buf)
   t.eq(colorizer.is_buffer_attached(buf), false, 'attached after Resolved')
 end)
 
 t.test('the statusline flags the current conflicted buffer, then counts it from another', function()
-  local buf = conflicted_file('status.txt')
+  local buf = edit('status.txt')
   await_statusline(UNMERGED_ICON, false, 'a statusline without the icon before Detected')
 
   detected(buf)
@@ -270,7 +365,7 @@ t.test('the statusline flags the current conflicted buffer, then counts it from 
   local other = t.file('status-other.txt', { 'clean' })
   await_statusline(UNMERGED_ICON .. ' 1', true, 'the count of other conflicted buffers')
 
-  resolved(buf)
+  resolve(buf)
   await_statusline(UNMERGED_ICON, false, 'the icon to go after Resolved')
   vim.api.nvim_buf_delete(other, { force = true })
 end)
