@@ -410,9 +410,11 @@ end
 function M.focus_trouble_row(win, text)
   local lnum = M.await(function()
     local lines = vim.api.nvim_buf_get_lines(vim.api.nvim_win_get_buf(win), 0, -1, false)
-    return vim.iter(ipairs(lines)):find(function(_, line)
-      return line:find(text, 1, true) ~= nil
-    end)
+    for row, line in ipairs(lines) do
+      if line:find(text, 1, true) then
+        return row
+      end
+    end
   end, string.format('a Trouble row showing %q', text))
   vim.api.nvim_set_current_win(win)
   vim.api.nvim_win_set_cursor(win, { lnum, 0 })

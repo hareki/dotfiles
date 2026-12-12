@@ -7,7 +7,9 @@ local rex_resume = require('core.auto-session.rex-resume')
 
 -- The dotfiles repo holds this config at nvim/.config/nvim, beside lazygit, zsh, claude-code and rex
 local repo = vim.fs.dirname(
-  vim.fs.dirname(vim.fs.dirname(assert(vim.uv.fs_realpath(vim.env.NVIM_TEST_CONFIG))))
+  vim.fs.dirname(
+    vim.fs.dirname(assert(vim.uv.fs_realpath(vim.env.NVIM_TEST_CONFIG)) --[[@as string]])
+  )
 )
 
 local LAZYGIT_EDIT = 'lazygit/.config/lazygit/shell-functions.sh'

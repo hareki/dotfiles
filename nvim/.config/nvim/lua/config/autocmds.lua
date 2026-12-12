@@ -170,7 +170,7 @@ aucmd('FileType', {
 aucmd('FileType', {
   group = augroup('stop-auto-comment'),
   callback = function()
-    vim.opt_local.formatoptions:remove({ 'c', 'r', 'o' })
+    vim.bo.formatoptions = vim.bo.formatoptions:gsub('[cro]', '')
   end,
 })
 

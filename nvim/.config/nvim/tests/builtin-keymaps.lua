@@ -226,6 +226,7 @@ t.test('describes the fold commands through identity maps', function()
   -- The which-key preset's z group carries the same descs
   local wk_config = require('which-key.config')
   for _, fold in ipairs(builtin_keymaps.FOLD_DESCS) do
+    --- @param mapping wk.Mapping
     local described = vim.iter(wk_config.mappings):any(function(mapping)
       return mapping.mode == 'n' and mapping.lhs == fold[1] and mapping.desc == fold[2]
     end)

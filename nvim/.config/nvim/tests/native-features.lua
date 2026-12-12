@@ -26,7 +26,7 @@ t.test('a virtual spec is installed from nowhere and adds nothing to the runtime
   for _, plugin in ipairs(virtual) do
     t.eq(plugin.url, nil, plugin.name .. ' has no url to clone')
     t.eq(
-      vim.list_contains(vim.opt.runtimepath:get(), plugin.dir),
+      vim.list_contains(vim.opt.runtimepath:get() --[[@as string[] ]], plugin.dir),
       false,
       plugin.name .. ' is off the runtimepath'
     )

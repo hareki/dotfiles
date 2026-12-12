@@ -103,7 +103,6 @@ t.test('<CR> in the preview jumps from the list it previews, with another list o
   end)
   local buf = t.file('flagged.lua', { 'local flagged = 1' })
   vim.diagnostic.set(ns, buf, { { lnum = 0, col = 0, message = 'flagged' } })
-  local pinned_main = vim.api.nvim_get_current_win()
 
   -- Pinned, this list jumps into the window it was opened from, not the split the grep list below
   -- jumps into
