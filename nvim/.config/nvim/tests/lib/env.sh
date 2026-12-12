@@ -13,6 +13,10 @@
 # - Each boot runs in a cwd of its own, so the files one writes stay out of the next one's pickers;
 #   harpoon still writes a list for every cwd it boots in, which nvim_test_cleanup deletes
 # - Never dump the environment (`ps -E`): it holds API keys
+#
+# CLAUDE_CONFIG_DIR moves into the private dir as well: claudecode.nvim writes its IDE lock file
+# under it, and os.exit would leave one in the real ~/.claude/ide, which every live Claude Code
+# reads
 
 : "${MISE_DATA_DIR:=${XDG_DATA_HOME:-$HOME/.local/share}/mise}"
 : "${MISE_CONFIG_DIR:=${XDG_CONFIG_HOME:-$HOME/.config}/mise}"
@@ -53,6 +57,7 @@ nvim_test() {
       XDG_CONFIG_HOME=$1 \
         XDG_CACHE_HOME=$NVIM_TEST_TMP/$2/cache \
         XDG_STATE_HOME=$NVIM_TEST_TMP/$2/state \
+        CLAUDE_CONFIG_DIR=$NVIM_TEST_TMP/$2/claude \
         NVIM_TEST_PAYLOAD=$3 \
         NVIM_TEST_OUT=${4:-} \
         NVIM_TEST_CONFIG=$1/nvim \
