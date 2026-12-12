@@ -119,16 +119,22 @@ t.test('closing the tab shows the file selected last in its explorer', function(
   open_codediff()
   local lifecycle = require('codediff.ui.lifecycle')
   local explorer = t.ok(
-    vim.iter(vim.api.nvim_tabpage_list_wins(0)):find(function(win)
-      return vim.bo[vim.api.nvim_win_get_buf(win)].filetype == 'codediff-explorer'
-    end),
+    vim.iter(vim.api.nvim_tabpage_list_wins(0)):find(
+      --- @param win integer
+      function(win)
+        return vim.bo[vim.api.nvim_win_get_buf(win)].filetype == 'codediff-explorer'
+      end
+    ),
     'no explorer window'
   )
   local explorer_buf = vim.api.nvim_win_get_buf(explorer)
   local one_line = t.ok(
-    vim.iter(ipairs(vim.api.nvim_buf_get_lines(explorer_buf, 0, -1, false))):find(function(_, line)
-      return line:find('one.txt', 1, true) ~= nil
-    end),
+    vim.iter(ipairs(vim.api.nvim_buf_get_lines(explorer_buf, 0, -1, false))):find(
+      --- @param line string
+      function(_, line)
+        return line:find('one.txt', 1, true) ~= nil
+      end
+    ),
     'no one.txt in the explorer'
   )
 

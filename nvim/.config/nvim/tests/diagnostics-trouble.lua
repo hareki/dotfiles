@@ -138,9 +138,11 @@ t.test('<CR> in the preview jumps from the list it previews, with another list o
   t.focus_trouble_row(grep_win, 'local target = 2')
   t.press('p')
   local preview_win = t.await(function()
-    return vim.iter(vim.api.nvim_tabpage_list_wins(0)):find(function(win)
-      return vim.w[win].trouble_preview
-    end)
+    for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+      if vim.w[win].trouble_preview then
+        return win
+      end
+    end
   end, 'the preview')
   t.press('<Tab>')
   t.wait_for(function()

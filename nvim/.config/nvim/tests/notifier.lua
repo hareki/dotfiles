@@ -62,9 +62,11 @@ end
 --- @return integer buf
 local function await_toast(lines)
   local win = t.await(function()
-    return vim.iter(floats_showing(lines)):find(function(candidate)
-      return vim.api.nvim_win_get_config(candidate).zindex == Conf.zindex.NOTIFY
-    end)
+    for _, candidate in ipairs(floats_showing(lines)) do
+      if vim.api.nvim_win_get_config(candidate).zindex == Conf.zindex.NOTIFY then
+        return candidate
+      end
+    end
   end, 'the toast of ' .. vim.inspect(lines))
   return win, vim.api.nvim_win_get_buf(win)
 end
@@ -83,6 +85,7 @@ local function record_of(lines)
 end
 
 --- The history picker as <leader>fn opens it, with the cursor on `record` and its preview drawn
+--- @module 'snacks.picker'
 --- @param record notify.Record
 --- @return snacks.Picker picker
 --- @return integer preview_buf
@@ -135,16 +138,13 @@ local function row_groups(picker, text)
     { details = true }
   )
 
-  return vim
-    .iter(marks)
-    :filter(function(mark)
-      local details = mark[4]
-      return details.hl_group ~= nil and mark[3] <= from and details.end_col >= from + #text
-    end)
-    :map(function(mark)
-      return mark[4].hl_group
-    end)
-    :totable()
+  local groups = {}
+  for _, mark in ipairs(marks) do
+    if mark[4].hl_group ~= nil and mark[3] <= from and mark[4].end_col >= from + #text then
+      groups[#groups + 1] = mark[4].hl_group
+    end
+  end
+  return groups
 end
 
 --- The virtual text the history picker puts right after `text` in the row its cursor is on
@@ -176,6 +176,7 @@ end
 --- @param text string
 --- @return boolean
 local function row_is_bold(picker, text)
+  --- @param group string
   return vim.iter(row_groups(picker, text)):any(function(group)
     return vim.api.nvim_get_hl(0, { name = group, link = false }).bold == true
   end)
@@ -192,9 +193,11 @@ local function confirm(picker, record)
   picker:action('confirm')
 
   local win = t.await(function()
-    return vim.iter(floats_showing(record.message)):find(function(candidate)
-      return not vim.tbl_contains(before, candidate)
-    end)
+    for _, candidate in ipairs(floats_showing(record.message)) do
+      if not vim.tbl_contains(before, candidate) then
+        return candidate
+      end
+    end
   end, 'the history float')
   t.cleanup(function()
     if vim.api.nvim_win_is_valid(win) then
@@ -218,15 +221,13 @@ end
 --- @param buf integer
 --- @return table[]
 local function highlights(buf)
-  return vim
-    .iter(vim.api.nvim_buf_get_extmarks(buf, -1, 0, -1, { details = true }))
-    :filter(function(mark)
-      return mark[4].ns_id ~= render_markdown_ns and mark[4].hl_group ~= nil
-    end)
-    :map(function(mark)
-      return { mark[2], mark[3], mark[4].end_row, mark[4].end_col, mark[4].hl_group }
-    end)
-    :totable()
+  local spans = {}
+  for _, mark in ipairs(vim.api.nvim_buf_get_extmarks(buf, -1, 0, -1, { details = true })) do
+    if mark[4].ns_id ~= render_markdown_ns and mark[4].hl_group ~= nil then
+      spans[#spans + 1] = { mark[2], mark[3], mark[4].end_row, mark[4].end_col, mark[4].hl_group }
+    end
+  end
+  return spans
 end
 
 --- Wait for render-markdown, which renders off the event loop, to paint MARKDOWN's inline code

@@ -1,5 +1,6 @@
 --- @class features.completion.blink-cmp.config.sources
 local M = {}
+--- @module 'blink.cmp'
 --- @alias features.completion.blink-cmp.config.sources.TransformItems fun(ctx: blink.cmp.Context, items: blink.cmp.CompletionItem[]): blink.cmp.CompletionItem[]
 
 local EXTRA_WORDS_PATH =
