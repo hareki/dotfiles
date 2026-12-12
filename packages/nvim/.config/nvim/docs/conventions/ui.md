@@ -6,7 +6,7 @@ Icons, colors and highlight groups, and how floats, pickers and windows are size
 
 - Take every icon from `config/icons.lua` (`Conf.icons`), never a literal glyph string.
 - Name a color by its Catppuccin palette key (`teal`, `mauve`, `peach`; the `PaletteKey` alias in `utils/ui/catppuccin-nvim.lua` lists them). An icon that more than one surface paints (a which-key rule, a statusline piece, a winbar title, a picker label) takes its color from `Conf.icons.colors`, so the surfaces agree.
-- A plugin's highlights are registered from its spec file with `UI.catppuccin(...)` ([Return convention](plugin-specs.md#return-convention)); `UI.catppuccin.get_palette('ext')` gives the config's extra colors.
+- A plugin's highlights are registered from its spec file with `UI.catppuccin(...)` ([Return convention](./plugin-specs.md#return-convention)); `UI.catppuccin.get_palette('ext')` gives the config's extra colors.
 
 ## Float sizing
 

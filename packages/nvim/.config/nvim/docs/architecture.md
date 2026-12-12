@@ -37,7 +37,7 @@ lua/
 └── utils/                   shared modules with no spec
 ```
 
-`core/` and `chrome/` hold specs the same way, without the domain level. [plugin-specs.md](conventions/plugin-specs.md) owns the naming and filing rules.
+`core/` and `chrome/` hold specs the same way, without the domain level. [plugin-specs.md](./conventions/plugin-specs.md) owns the naming and filing rules.
 
 Outside `lua/`:
 
@@ -73,7 +73,7 @@ which-key.nvim, catppuccin
 └── UI.which_key(), UI.catppuccin()   called from any spec file
 ```
 
-`fd snacks-nvim lua` lists the snacks fragments. Merging changes how `keys`, `opts`, `init` and `config` behave, and [split-plugins.md](conventions/split-plugins.md) owns those rules.
+`fd snacks-nvim lua` lists the snacks fragments. Merging changes how `keys`, `opts`, `init` and `config` behave, and [split-plugins.md](./conventions/split-plugins.md) owns those rules.
 
 ## Entry points
 

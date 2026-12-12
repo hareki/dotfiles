@@ -2,7 +2,7 @@
 
 Where a lazy.nvim spec or a native feature is filed, what it is named and how it is shaped, and which spec owns an option, key, autocmd or helper.
 
-A plugin that takes **fragments** from other files (snacks.nvim, which-key.nvim through `UI.which_key`, catppuccin through `UI.catppuccin`) also follows [split-plugins.md](split-plugins.md), which overrides some of the rules here.
+A plugin that takes **fragments** from other files (snacks.nvim, which-key.nvim through `UI.which_key`, catppuccin through `UI.catppuccin`) also follows [split-plugins.md](./split-plugins.md), which overrides some of the rules here.
 
 ## Filing
 

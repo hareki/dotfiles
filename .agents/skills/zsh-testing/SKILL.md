@@ -9,8 +9,8 @@ paths:
 
 1. Read [`docs/testing.md`](../../../packages/zsh/docs/testing.md), then the header of every harness and test file before running or extending it.
 2. Two runs have a recipe of their own here:
-   - **A completion**: drive the TAB in a scratch boot through [completions.md](completions.md).
-   - **A comment-only change**: prove it with [comment-only.md](comment-only.md), which compares zsh's own parse of the old and new file.
+   - **A completion**: drive the TAB in a scratch boot through [completions.md](./completions.md).
+   - **A comment-only change**: prove it with [comment-only.md](./comment-only.md), which compares zsh's own parse of the old and new file.
 
 ## Check
 

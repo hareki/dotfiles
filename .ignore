@@ -1,0 +1,6 @@
+# Symlinked copies: marksman indexes each as its own document, so links into them turn ambiguous
+/CLAUDE.md
+/.claude/skills
+/packages/claude-code/.claude/skills
+/packages/claude-code/.claude/CLAUDE.md
+/packages/*/.config/*/README.md

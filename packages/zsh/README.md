@@ -30,7 +30,7 @@ functions load on their first call.
 
 ## ✨ Features
 
-- 🚀 ~45ms to the first prompt, with every startup override measured in [startup-overrides.md](docs/startup-overrides.md)
+- 🚀 ~45ms to the first prompt, with every startup override measured in [startup-overrides.md](./docs/startup-overrides.md)
 - 📦 One static [Antidote](https://github.com/mattmc3/antidote) bundle, with fzf-tab and autosuggestions deferred
 - 🗄️ A local `_evalcache` for the tools' init scripts, compiled with `zcompile`
 - ⌨️ Vi mode with OSC52 yank, so copying works over SSH
@@ -114,7 +114,7 @@ The config lives in my [dotfiles](https://github.com/hareki/dotfiles), which
 
 ## 📚 Docs
 
-- **[startup.md](docs/conventions/startup.md)**: what a shell runs at startup, where a new line goes, and measuring it
-- **[commands.md](docs/conventions/commands.md)**: writing, wrapping and completing a command
-- **[startup-overrides.md](docs/startup-overrides.md)**: the reason and the measured cost behind each override
-- **[testing.md](docs/testing.md)**: `tests/run.zsh` for the test files, `tests/ab.zsh` to diff a revision against the working tree
+- **[startup.md](./docs/conventions/startup.md)**: what a shell runs at startup, where a new line goes, and measuring it
+- **[commands.md](./docs/conventions/commands.md)**: writing, wrapping and completing a command
+- **[startup-overrides.md](./docs/startup-overrides.md)**: the reason and the measured cost behind each override
+- **[testing.md](./docs/testing.md)**: `tests/run.zsh` for the test files, `tests/ab.zsh` to diff a revision against the working tree

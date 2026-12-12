@@ -65,21 +65,21 @@ Every picker opens in one centered float, sized from the shared table in `config
 preview sits under the list, so a grep match keeps its whole line, and <kbd>Tab</kbd> moves focus
 into the preview and back.
 
-![Snacks grep picker](./.config/nvim/assets/docs/picker-grep.jpg)
+![Snacks grep picker](/packages/nvim/.config/nvim/assets/docs/picker-grep.jpg)
 
 ### File tree
 
 nvim-tree opens as a float in the same frame as the pickers. <kbd>Ctrl-t</kbd> docks it as a side
 panel, as in the Mermaid shot below.
 
-![Floating nvim-tree](./.config/nvim/assets/docs/file-tree-float.jpg)
+![Floating nvim-tree](/packages/nvim/.config/nvim/assets/docs/file-tree-float.jpg)
 
 ### Diagnostic hover
 
 eagle.nvim puts the LSP hover and the diagnostic under the cursor in one float. TypeScript errors
 pass through `pretty-ts-errors-markdown`, so the types in the message render as code.
 
-![eagle.nvim hover on a TypeScript error](./.config/nvim/assets/docs/diagnostic-hover.jpg)
+![eagle.nvim hover on a TypeScript error](/packages/nvim/.config/nvim/assets/docs/diagnostic-hover.jpg)
 
 ### Lazygit with codediff
 
@@ -87,14 +87,14 @@ pass through `pretty-ts-errors-markdown`, so the types in the message render as 
 dotfiles, its diff panel is drawn by codediff.nvim's diff engine, which a headless Neovim daemon
 runs, so lazygit gets the same character-level highlights as codediff's own view.
 
-![lazygit with codediff diffs](./.config/nvim/assets/docs/lazygit-codediff.jpg)
+![lazygit with codediff diffs](/packages/nvim/.config/nvim/assets/docs/lazygit-codediff.jpg)
 
 ### Images in the buffer
 
 A Mermaid block in Markdown renders as a diagram under its code, through Snacks and the kitty
 graphics protocol. <kbd>g</kbd><kbd>i</kbd> shows any image path under the cursor in a float.
 
-![Mermaid diagram rendered inline, with nvim-tree docked](./.config/nvim/assets/docs/mermaid-inline.jpg)
+![Mermaid diagram rendered inline, with nvim-tree docked](/packages/nvim/.config/nvim/assets/docs/mermaid-inline.jpg)
 
 ## ⚡️ Requirements
 
@@ -256,20 +256,20 @@ nvim-tree-lua/
 
 ## 📚 Docs
 
-**[docs/architecture.md](./.config/nvim/docs/architecture.md)** covers how the config boots, where code
+**[docs/architecture.md](/packages/nvim/.config/nvim/docs/architecture.md)** covers how the config boots, where code
 lives, and which modules other tools reach into.
 
-The conventions for each kind of change live in [`docs/conventions/`](./.config/nvim/docs/conventions/):
+The conventions for each kind of change live in [`docs/conventions/`](/packages/nvim/.config/nvim/docs/conventions/):
 
-- **[code-style.md](./.config/nvim/docs/conventions/code-style.md)**: annotations, requires, constants, augroups, notifications, file names
-- **[plugin-specs.md](./.config/nvim/docs/conventions/plugin-specs.md)**: where a spec goes and which spec owns an option, key or autocmd
-- **[split-plugins.md](./.config/nvim/docs/conventions/split-plugins.md)**: snacks.nvim's per-feature fragments
-- **[keymaps.md](./.config/nvim/docs/conventions/keymaps.md)**: defining a keymap, `desc` title case, which-key groups
-- **[ui.md](./.config/nvim/docs/conventions/ui.md)**: icons, colors, highlights and float sizes
-- **[lsp.md](./.config/nvim/docs/conventions/lsp.md)**: enabling a language server, and which servers run per project
-- **[forks.md](./.config/nvim/docs/conventions/forks.md)**: the `hareki/*` forks and which fixes belong in one
+- **[code-style.md](/packages/nvim/.config/nvim/docs/conventions/code-style.md)**: annotations, requires, constants, augroups, notifications, file names
+- **[plugin-specs.md](/packages/nvim/.config/nvim/docs/conventions/plugin-specs.md)**: where a spec goes and which spec owns an option, key or autocmd
+- **[split-plugins.md](/packages/nvim/.config/nvim/docs/conventions/split-plugins.md)**: snacks.nvim's per-feature fragments
+- **[keymaps.md](/packages/nvim/.config/nvim/docs/conventions/keymaps.md)**: defining a keymap, `desc` title case, which-key groups
+- **[ui.md](/packages/nvim/.config/nvim/docs/conventions/ui.md)**: icons, colors, highlights and float sizes
+- **[lsp.md](/packages/nvim/.config/nvim/docs/conventions/lsp.md)**: enabling a language server, and which servers run per project
+- **[forks.md](/packages/nvim/.config/nvim/docs/conventions/forks.md)**: the `hareki/*` forks and which fixes belong in one
 
-**[docs/testing.md](./.config/nvim/docs/testing.md)** covers the three test scripts: `tests/run.sh` runs the headless
+**[docs/testing.md](/packages/nvim/.config/nvim/docs/testing.md)** covers the three test scripts: `tests/run.sh` runs the headless
 tests, `tests/ab.sh` diffs what two revisions of the config define (maps, highlights, autocmds,
 options, plugin opts), and `tests/probe.sh` runs a one-off Lua payload in the same boot.
 

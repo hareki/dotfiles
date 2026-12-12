@@ -6,7 +6,7 @@ Where a binding goes, how a key reaches the program in the pane, and which of th
 
 - `config/keymaps.lua` binds Rex's built-in actions
 - `features/key-forwarding.lua` binds the keys sent to the program in the pane: alt keys ([Cmd => Alt](#cmd--alt)) and raw bytes ([Raw bytes](#raw-bytes))
-- A key that runs a custom action is bound in that action's feature file, `features/<name>.lua` ([Actions](actions.md))
+- A key that runs a custom action is bound in that action's feature file, `features/<name>.lua` ([Actions](./actions.md))
 - **Sent keys**: every key a binding sends to the program in the pane carries a trailing comment naming the program and what the key does there (`'f', -- zsh: atuin search`), since nothing in this directory shows what reads it. For nvim the comment names the key nvim maps first (`'r', -- nvim: <A-r>, reload buffer`), the form nvim's tests read ([Files outside this config](#files-outside-this-config))
 
 ## Cmd => Alt
