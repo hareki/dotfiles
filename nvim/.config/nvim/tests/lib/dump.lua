@@ -5,8 +5,6 @@ local helpers = require('tests.lib.helpers')
 local lazy_config = require('lazy.core.config')
 local lazy_plugin = require('lazy.core.plugin')
 
--- Loading it starts a WebSocket server and writes the ~/.claude/ide lock file Claude Code reads
-local NOT_LOADED = { ['claudecode.nvim'] = true }
 -- Filetypes whose ftplugins and FileType handlers add buffer-local maps (help is opened for real)
 local FILETYPES = { 'markdown', 'checkhealth', 'lua', 'typescript', 'gitcommit', 'json', 'yaml' }
 local MODES = { 'n', 'x', 's', 'o', 'i', 'c', 't', 'l' }
@@ -118,7 +116,7 @@ end
 
 local names = {}
 for name, plugin in pairs(lazy_config.plugins) do
-  if plugin._.installed and not NOT_LOADED[name] then
+  if plugin._.installed then
     names[#names + 1] = name
   end
 end
