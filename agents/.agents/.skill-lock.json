@@ -244,14 +244,15 @@
       "updatedAt": "2026-06-22T03:53:09.613Z"
     },
     "tdd": {
+      "commit": "26fa27ad68141638ee4bc87a99b37dbca79a13da",
       "installedAt": "2026-10-14T03:21:05.575Z",
       "pluginName": "mattpocock-skills",
-      "skillFolderHash": "667dbdd00c09d0e2189e082986e6a4d61a67c2a6",
+      "skillFolderHash": "c1721392e602fd19c205036c1e79a375ffca7690",
       "skillPath": "skills/engineering/tdd/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-10-14T03:21:05.575Z"
+      "updatedAt": "2026-12-12T01:45:32.543Z"
     },
     "teach": {
       "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
