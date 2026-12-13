@@ -1,5 +1,6 @@
 # build against stand-ins: cargo and go log their call in place of a build, rustc and du answer as a
-# scenario sets. Each target's checkout gets a bare origin; HOME, so the install root, is scratch
+# scenario sets. Each target's checkout gets a bare origin, and lazygit's a bare upstream for its
+# release tags; HOME, so the install root, is scratch
 
 source "$ZT_LIB/helpers.zsh"
 source "$ZT_LIB/repos.zsh"
@@ -109,6 +110,15 @@ for name in $names; do
     git -C $top/work/$name remote add origin $top/remote/$name.git &&
     git clone -q $top/remote/$name.git $REPOS_DIR/$name || exit 1
 done
+git clone -q --bare $top/work/lazygit $top/remote/lazygit-upstream.git &&
+  git -C $REPOS_DIR/lazygit remote add upstream $top/remote/lazygit-upstream.git || exit 1
+
+# release <tag> <commit>: a commit of lazygit's, tagged on its upstream only, as sync-forks brings
+# no tags to origin
+release() {
+  git -C $top/work/lazygit tag $1 $2 &&
+    git -C $top/work/lazygit push -q $top/remote/lazygit-upstream.git $1
+}
 
 # --- Checks
 
@@ -268,6 +278,32 @@ t_lines 'build <target>: a failed build' "$rc $(<$calls)"$'\n'"$(<$top/err)" \
 broken=()
 cd $top
 build_all 'build <target>: uncommitted changes and a failure leave it due' 0 atuin=built eza=built
+
+# --- lazygit's version
+
+# A release of a commit lazygit has makes it due with no new commit, as the build's version changes
+release v0.9.0 HEAD
+build_all 'lazygit: a release in its history' 0 lazygit=built
+t_eq 'lazygit: the release tag is fetched from upstream' "$(git -C $REPOS_DIR/lazygit tag)" v0.9.0
+build_all 'lazygit: the same release again' 0
+
+# A higher release that HEAD doesn't contain changes nothing
+git -C $top/work/lazygit checkout -q -b hotfix
+zt_commit $top/work/lazygit hotfix src.txt hotfix
+release v0.10.0 HEAD
+git -C $top/work/lazygit checkout -q main
+build_all 'lazygit: a release outside its history' 0
+
+# Without upstream's tags its version is unknown, so it doesn't build
+git -C $REPOS_DIR/lazygit remote set-url upstream $top/remote/gone.git
+cd $REPOS_DIR/lazygit
+run 0 lazygit
+t_match 'build lazygit: no upstream to fetch tags from' "$rc $(<$calls)" '<1-> '
+t_match 'build lazygit: no upstream to fetch tags from, stderr' "$(<$top/err)" \
+  '*does not appear to be a git repository*'
+git remote set-url upstream $top/remote/lazygit-upstream.git
+cd $top
+build_all 'lazygit: upstream back' 0
 
 # --- The rest of the interface
 
