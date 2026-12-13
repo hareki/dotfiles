@@ -65,3 +65,5 @@ git:
     - name: codediff-split
       colorArg: never
       command: lazygit-codediff-split
+update:
+  days: 0
