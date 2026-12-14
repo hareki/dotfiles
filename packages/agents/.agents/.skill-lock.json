@@ -21,14 +21,14 @@
   ],
   "skills": {
     "antislop": {
-      "commit": "aff9f88931fd0b168d4d350e6a94c17cd9682c7e",
+      "commit": "823aa67efe896817bc6699769dd778f0dea04059",
       "installedAt": "2026-10-24T03:51:15.760Z",
-      "skillFolderHash": "ee357c8c6045f8cab570b2034c1f6aa73defb6ec",
+      "skillFolderHash": "ddcec292af69293327730534798329aec709b4f6",
       "skillPath": "skills/antislop/SKILL.md",
       "source": "miqdadbadjuber/anti-slop",
       "sourceType": "github",
       "sourceUrl": "https://github.com/miqdadbadjuber/anti-slop.git",
-      "updatedAt": "2026-12-07T12:24:42.078Z"
+      "updatedAt": "2026-12-14T02:10:53.562Z"
     },
     "antislop-code": {
       "commit": "f07c57244fdb1bda0727bee49614cfc159899a09",
@@ -224,14 +224,14 @@
       "updatedAt": "2026-12-05T02:10:37.145Z"
     },
     "setup-matt-pocock-skills": {
-      "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
+      "commit": "dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf",
       "installedAt": "2026-06-01T12:44:10.770Z",
-      "skillFolderHash": "d14c4967adc140222e740cacb0080c1e1bad83b3",
+      "skillFolderHash": "c85acd4903824897834415e21a54643ca9b9c4c9",
       "skillPath": "skills/engineering/setup-matt-pocock-skills/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-12T10:13:58.815Z"
+      "updatedAt": "2026-12-14T02:10:55.087Z"
     },
     "skill-creator": {
       "installedAt": "2026-06-22T03:53:09.613Z",
