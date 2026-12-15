@@ -52,14 +52,14 @@
       "updatedAt": "2026-12-11T02:33:32.211Z"
     },
     "code-review": {
-      "commit": "58af1d77d729302e277e034758973e42561a63f8",
+      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
       "installedAt": "2026-10-14T03:21:05.568Z",
-      "skillFolderHash": "6d6cf9478ad19b95ad74071570d8298edc748fcc",
+      "skillFolderHash": "a9a6c457e738cf5761263878fb5a85c80b464b62",
       "skillPath": "skills/engineering/code-review/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-04T00:20:56.359Z"
+      "updatedAt": "2026-12-15T00:25:29.551Z"
     },
     "codebase-design": {
       "installedAt": "2026-06-22T10:47:22.685Z",
@@ -163,14 +163,14 @@
       "updatedAt": "2026-12-07T12:24:44.941Z"
     },
     "improve-codebase-architecture": {
-      "commit": "72188b29f453b07d5759c56e303e1542cb1cea92",
+      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
       "installedAt": "2026-06-01T12:44:10.771Z",
-      "skillFolderHash": "008e786d49ce1d7deac4d74ca3c39e95741d44a9",
+      "skillFolderHash": "613f044467ff738b3478f4bf1cdd876f34db7f74",
       "skillPath": "skills/engineering/improve-codebase-architecture/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-05T02:10:36.910Z"
+      "updatedAt": "2026-12-15T00:25:30.489Z"
     },
     "no-ai-slop": {
       "commit": "000650b156983f5159695b441477f4e63b25dc85",
@@ -255,15 +255,15 @@
       "updatedAt": "2026-12-12T01:45:32.543Z"
     },
     "teach": {
-      "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
+      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
       "installedAt": "2026-10-14T03:21:05.576Z",
       "pluginName": "mattpocock-skills",
-      "skillFolderHash": "d4df5a54aa4c4d5f105c0822446896f296d23867",
+      "skillFolderHash": "7ae07617979cbb2ad1a90bc4668c2f4f60538e30",
       "skillPath": "skills/productivity/teach/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-07T12:24:53.601Z"
+      "updatedAt": "2026-12-15T00:25:31.347Z"
     },
     "to-questionnaire": {
       "installedAt": "2026-10-14T03:21:05.576Z",
