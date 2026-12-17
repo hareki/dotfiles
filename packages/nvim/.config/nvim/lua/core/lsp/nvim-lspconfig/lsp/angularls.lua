@@ -38,7 +38,7 @@ return {
       local root_dir = config.root_dir
       local ngserver, ng_bundle = resolve_ngserver(root_dir)
 
-      -- Project node_modules first so its own TypeScript/Angular versions win over the bundle; 13.x
+      -- Project node_modules first so its own TypeScript/Angular versions win over the bundle; 17.x
       -- bundles no TypeScript, so it can't serve a project whose deps aren't installed yet
       local probe = {}
       local project_node = fs.joinpath(root_dir, 'node_modules')
@@ -60,7 +60,7 @@ return {
       }
 
       -- An empty --angularCoreVersion fails every semver gate (disabling @if/@for, @let, ...), so
-      -- omit it and let the server detect the version (13.x ignores the flag)
+      -- omit it and let the server detect the version
       local core_version = get_angular_core_version(root_dir)
       if core_version then
         vim.list_extend(cmd, { '--angularCoreVersion', core_version })
