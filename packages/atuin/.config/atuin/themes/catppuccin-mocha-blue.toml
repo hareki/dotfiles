@@ -1,21 +1,21 @@
 [theme]
-name = "catppuccin-mocha-blue"
+name = 'catppuccin-mocha-blue'
 
 [colors]
-AlertInfo = "#a6e3a1"
-AlertWarn = "#f9e2af"
-AlertError = "#f38ba8"
-Annotation = "#89b4fa"
-Base = "#cdd6f4"
-Guidance = "#9399b2"
-Important = "#89b4fa"
-Title = "#89b4fa"
-Border = "#89b4fa"
-Highlight = "#89b4fa"
-Selection = "#313244"
-SyntaxCommand = "#a6e3a1"
-SyntaxFlag = "#eba0ac"
-SyntaxString = "#a6e3a1"
-SyntaxVariable = "#cba6f7"
-SyntaxOperator = "#cdd6f4"
-SyntaxComment = "#6c7086"
+AlertInfo = '#a6e3a1'
+AlertWarn = '#f9e2af'
+AlertError = '#f38ba8'
+Annotation = '#89b4fa'
+Base = '#cdd6f4'
+Guidance = '#9399b2'
+Important = '#89b4fa'
+Title = '#89b4fa'
+Border = '#89b4fa'
+Highlight = '#89b4fa'
+Selection = '#313244'
+SyntaxCommand = '#a6e3a1'
+SyntaxFlag = '#eba0ac'
+SyntaxString = '#a6e3a1'
+SyntaxVariable = '#cba6f7'
+SyntaxOperator = '#cdd6f4'
+SyntaxComment = '#6c7086'

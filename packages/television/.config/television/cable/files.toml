@@ -1,24 +1,24 @@
 [metadata]
-name = "files"
-description = "A channel to select files"
-requirements = ["fd", "bat", "eza", "nvim"]
+name = 'files'
+description = 'A channel to select files'
+requirements = ['fd', 'bat', 'eza', 'nvim']
 
 [ui]
-input_bar = { header = "Files" }
+input_bar = { header = 'Files' }
 
 [source]
 ansi = true
-command = "fd -t f -t l --strip-cwd-prefix --hidden -E .git -0 | xargs -0 -r eza --icons=always --color=always --sort=none -1 -d --no-quotes -X"
-output = "{substring:1..|trim}"
+command = 'fd -t f -t l --strip-cwd-prefix --hidden -E .git -0 | xargs -0 -r eza --icons=always --color=always --sort=none -1 -d --no-quotes -X'
+output = '{substring:1..|trim}'
 
 [preview]
 # https://docs.rs/string_pipeline/0.12.0/string_pipeline/
 command = "bat -n --color=always '{substring:1..|trim}'"
 
 [keybindings]
-enter = "actions:edit"
+enter = 'actions:edit'
 
 [actions.edit]
-description = "Open selected files in editor"
+description = 'Open selected files in editor'
 command = "nvim '{substring:1..|trim}'"
-mode = "execute"
+mode = 'execute'

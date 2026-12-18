@@ -134,7 +134,7 @@ stow -R -t ~ nvim
 ### Toolchains and formatters
 
 - **mise**: Node, Rust, Go, Python, uv and Bun, plus the language servers, oxfmt, oxlint, prettier and mermaid-cli
-- **prettier**, **typos**: global configs for the formatter and the spell checker
+- **prettier**, **tombi**, **typos**: global configs for the formatters and the spell checker
 - **mermaid-cli**: the render config and a Puppeteer config that uses the system Chrome
 
 ### AI agents

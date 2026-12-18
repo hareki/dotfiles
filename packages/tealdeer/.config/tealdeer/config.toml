@@ -1,5 +1,5 @@
 [style.command_name]
-foreground = "green"
+foreground = 'green'
 
 [style.example_text]
 # Overlay2
@@ -19,4 +19,4 @@ underline = true
 auto_update = true
 
 [search]
-languages = ["en"]
+languages = ['en']

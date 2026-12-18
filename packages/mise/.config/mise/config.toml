@@ -1,45 +1,45 @@
 [tools]
-node = "lts"
-rust = "latest"
-go = "latest"
-python = "latest"
-uv = "latest"
-bun = "latest"
+node = 'lts'
+rust = 'latest'
+go = 'latest'
+python = 'latest'
+uv = 'latest'
+bun = 'latest'
 
 # chromium-bidi has shipped without npm provenance since it moved into Chromium.
 # This version matches a tsc rebuild of its Chromium tag; re-verify before bumping.
-"npm:@mermaid-js/mermaid-cli" = { version = "latest", trust_policy_excludes = ["chromium-bidi@157.0.8090-0"] }
-"npm:@colbymchenry/codegraph" = "latest"
-"npm:pretty-ts-errors-markdown" = "latest"
-"npm:@styled/typescript-styled-plugin" = "latest"
-"npm:typescript" = "latest"
-"npm:@vtsls/language-server" = "latest"
-"npm:typescript-language-server" = "latest"
-"npm:@astrojs/language-server" = "latest"
-"npm:@t1ckbase/vscode-langservers-extracted" = "latest"
-"npm:css-variables-language-server" = "latest"
-"npm:@tailwindcss/language-server" = "latest"
-"npm:yaml-language-server" = "latest"
-"npm:@ember-tooling/ember-language-server" = "latest"
-"npm:@angular/language-server" = "17.3.2"
-"npm:@angular/cli" = "17.3.17"
+'npm:@mermaid-js/mermaid-cli' = { version = 'latest', trust_policy_excludes = ['chromium-bidi@157.0.8090-0'] }
+'npm:@colbymchenry/codegraph' = 'latest'
+'npm:pretty-ts-errors-markdown' = 'latest'
+'npm:@styled/typescript-styled-plugin' = 'latest'
+'npm:typescript' = 'latest'
+'npm:@vtsls/language-server' = 'latest'
+'npm:typescript-language-server' = 'latest'
+'npm:@astrojs/language-server' = 'latest'
+'npm:@t1ckbase/vscode-langservers-extracted' = 'latest'
+'npm:css-variables-language-server' = 'latest'
+'npm:@tailwindcss/language-server' = 'latest'
+'npm:yaml-language-server' = 'latest'
+'npm:@ember-tooling/ember-language-server' = 'latest'
+'npm:@angular/language-server' = '17.3.2'
+'npm:@angular/cli' = '17.3.17'
 
-"npm:oxfmt" = "latest"
-"npm:oxlint" = "latest"
-"npm:prettier" = "latest"
-"npm:skills" = "latest"
-"npm:npm-check-updates" = "latest"
+'npm:oxfmt' = 'latest'
+'npm:oxlint' = 'latest'
+'npm:prettier' = 'latest'
+'npm:skills' = 'latest'
+'npm:npm-check-updates' = 'latest'
 
-"go:golang.org/x/tools/gopls" = "latest"
-lua = "5.5.0"
+'go:golang.org/x/tools/gopls' = 'latest'
+lua = '5.5.0'
 
 [settings]
-idiomatic_version_file_enable_tools = ["node"]
-minimum_release_age = "1d"
+idiomatic_version_file_enable_tools = ['node']
+minimum_release_age = '1d'
 
 [settings.shims]
 # Only project configs pin these (claudecode.nvim both, blink-ripgrep.nvim stylua), but mise
 # shims every install, active or not, so everywhere else each call paid ~20ms to fall through
 # to Homebrew's binary. `mise run`/`mise x` still put a project's pinned install on PATH.
 # nvim, which claudecode.nvim pins too, stays shimmed on purpose: zsh/docs/startup-overrides.md (**mise**)
-exclude = ["jq", "stylua"]
+exclude = ['jq', 'stylua']

@@ -1,4 +1,4 @@
-default_channel = "dotfiles"
+default_channel = 'dotfiles'
 
 [ui]
 ui_scale = 80
@@ -7,20 +7,20 @@ ui_scale = 80
 min_width = 90
 min_height = 15
 merge_input_and_results = true
-orientation = "portrait"
-theme = "catppuccin-mocha"
+orientation = 'portrait'
+theme = 'catppuccin-mocha'
 
 [ui.input_bar]
-prompt = "  "
-border_type = "rounded"
+prompt = '  '
+border_type = 'rounded'
 
 [ui.status_bar]
 hidden = true
 
 [ui.results_panel]
-border_type = "rounded"
-header = ""
+border_type = 'rounded'
+header = ''
 
 [ui.preview_panel]
-header = ""
-border_type = "rounded"
+header = ''
+border_type = 'rounded'

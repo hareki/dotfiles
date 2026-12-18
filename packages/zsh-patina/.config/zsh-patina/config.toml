@@ -1,2 +1,2 @@
 [highlighting]
-theme = "file:~/.config/zsh-patina/theme.toml"
+theme = 'file:~/.config/zsh-patina/theme.toml'
