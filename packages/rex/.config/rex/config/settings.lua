@@ -42,6 +42,6 @@ return {
   { 'terminal.selection.foreground', 'theme' },
   { 'terminal.selection.background', 'theme' },
   { 'terminal.selection.corners', true },
-  { 'terminal.scrolling.smooth', true },
+  { 'terminal.scrolling.smooth', false },
   { 'terminal.path_browser.recent_paths', false },
 }
