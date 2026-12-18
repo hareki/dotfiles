@@ -151,7 +151,7 @@ stow -R -t ~ nvim
 
 - **stow**: the global ignore list that keeps package docs and tests out of `$HOME`
 - **.claude, .agents, .mcp.json**: the agent setup for working on this repo, not stowed: settings, the codegraph MCP server, and per-config rules and skills that load once that config's files are touched ([AGENTS.md](./AGENTS.md))
-- **bin**: wrappers in `~/.local/bin/shims` that pin a binary, add default flags or set the env for `claude`, `codegraph`, `mmdc`, `nvim-claude` and the lazygit diff renderer
+- **bin**: wrappers in `~/.local/bin/shims` that pin a binary, add default flags or set the env for `codegraph`, `mmdc`, `nvim-claude` and the lazygit diff renderer
 
 ## 📂 File Structure
 

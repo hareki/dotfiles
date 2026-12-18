@@ -55,13 +55,6 @@ opt.splitbelow = true
 -- Ask to save instead of failing on unsaved changes (like `:q`)
 opt.confirm = true
 
-opt.guicursor = table.concat({
-  -- Normal & Visual => solid block, blinks immediately (blinkwait0)
-  'n-v:block-blinkwait0-blinkon400-blinkoff250',
-  -- Insert & Command-line => 25%-width vertical bar, same blink timing
-  'i-c-ci-ve:ver25-blinkwait0-blinkon400-blinkoff250',
-  -- Replace modes => 20%-height underline, same blink timing
-  'r-cr:hor20-blinkwait0-blinkon400-blinkoff250',
-  -- Operator-pending => 50%-height underline, no blink (steady)
-  'o:hor50',
-}, ',')
+-- Empty, so nvim never restyles the cursor: the terminal's block stays in every mode, behind
+-- floats and in terminal buffers, whose programs' shape requests nvim would otherwise pass on
+opt.guicursor = ''

@@ -33,6 +33,8 @@ return {
   -- Percent of the font's own line height added
   { 'terminal.typography.line_height', 28 },
   { 'terminal.colors.contrast', false },
+  -- No config in the repo asks for a cursor shape or blink, so every program shows this style
+  { 'terminal.cursor.style', 'block' },
   { 'terminal.cursor.force', true },
   { 'terminal.cursor.shaders', true },
   { 'terminal.cursor.shader', 'blaze_tapered' },

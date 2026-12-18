@@ -3,16 +3,6 @@ bindkey -v
 # 10ms, so <Esc> switches modes at once; escape sequences still match, arriving in one burst
 KEYTIMEOUT=1
 
-# Change cursor shape for different vi modes.
-# https://gist.github.com/LukeSmithxyz/e62f26e55ea8b0ed41a65912fbebbe52
-_cursor_shape() { [[ $KEYMAP == vicmd ]] && echo -ne '\e[1 q' || echo -ne '\e[5 q' }
-
-# Hooks, since `zle -N zle-line-init` would drop omz's `echoti smkx`, which Home/End need.
-# The `_` prefix keeps zsh-autosuggestions from wrapping the hook widgets
-autoload -Uz add-zle-hook-widget
-add-zle-hook-widget keymap-select _cursor_shape
-add-zle-hook-widget line-init _cursor_shape
-
 # `zle .$WIDGET` runs the builtin the invoked widget shadows. A cancelled yank (`h` then Esc)
 # skips the copy (the old yank would land on the clipboard) but exits 0, or zle would beep
 vi_yank_osc52() { if zle .$WIDGET; then printf '\e]52;c;%s\a' "$(printf %s "$CUTBUFFER" | base64)"; fi }
