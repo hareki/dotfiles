@@ -1,19 +1,27 @@
-# `ardia repl` & `ardia browse script` Reference
+# `ardia browse script` and `ardia repl`
 
-`ardia repl` runs JavaScript in a persistent, sandboxed QuickJS runner attached to the running Ardia browser. Top-level variables, helper functions, and tab handles persist across calls in the same session, and large return values or logs spill to `$out1`, `$out2`, ... so you can filter them in the next call without re-fetching.
+Use `ardia browse script --close` for a complete task. For example, list the first five links with visible labels on a documentation page without following them.
+
+```sh
+ardia browse script --close <<'EOF'
+return await withTab('https://developer.mozilla.org/en-US/docs/Web/JavaScript', p =>
+  p.evaluate(() => Array.from(document.querySelectorAll('main a[href]'),
+    a => ({ label: a.innerText.trim(), url: a.href }))
+    .filter(link => link.label).slice(0, 5)));
+EOF
+```
+
+Use `ardia repl` for interactive exploration. `ardia repl` runs JavaScript in a persistent, sandboxed QuickJS runner attached to the running Ardia browser. Top-level variables, helper functions, and tab handles persist across calls in the same session, and large return values or logs spill to `$out1`, `$out2`, ... so you can filter them in the next call without re-fetching.
 
 ## Invocation
 
 ```sh
-ardia repl <<'EOF'
-const p = await openTab('https://example.com');
-return { url: p.url(), title: await p.title() };
-EOF
+ardia browse script --close -e "return await withTab('https://example.com', p => p.title())"
 ```
 
 - Inline: `ardia repl 'return await page.title()'` or `ardia repl -e 'return await page.title()'`
 - File: `ardia repl -f task.js` or `ardia repl task.js`
-- Auto-cleanup: `ardia repl --close <<'EOF' ... EOF` or `ardia browse script --close <<'EOF' ... EOF` closes every tab opened during that call when it finishes (even on error) without discarding the return value.
+- Auto-cleanup: `ardia browse script --close <<'EOF' ... EOF` or `ardia browse script --close <<'EOF' ... EOF` closes every tab opened during that call when it finishes (even on error) without discarding the return value.
 - Reset scope: `ardia repl --reset` clears persistent REPL variables (keeps `state`).
 - Save large output: `ardia repl --out rows.json <<'EOF' ... EOF` (`.csv` writes a table).
 - Timeout: `ardia repl --timeout 3m` (default 90s, max 10m).
@@ -24,7 +32,7 @@ EOF
 Every tab handle returned by `openTab`, `openTabs`, `withTab`, `withTabs`, `attachTab`, `attachActiveTab`, or `getTabByTargetId` is **target-bound**: calling methods on `p1` and `p2` under `Promise.all` runs them concurrently without switching active tabs or clobbering refs.
 
 ```sh
-ardia repl --close <<'EOF'
+ardia browse script --close <<'EOF'
 return await withTabs([
   'https://example.com/a',
   'https://example.com/b',
@@ -87,6 +95,13 @@ Locator chaining & actions:
 - Actions: `.click(opts?)`, `.dblclick(opts?)`, `.fill(val)`, `.clear()`, `.type(val)`, `.pressSequentially(val)`, `.press(key)`, `.selectOption(...vals)`, `.check()`, `.uncheck()`, `.setChecked(bool)`, `.hover()`, `.focus()`, `.dragTo(target)`, `.editCell(val)`, `.setInputFiles(files)`, `.scrollIntoViewIfNeeded()`.
 - Reads: `.text()` / `.innerText()` / `.textContent()`, `.allTexts()` / `.allInnerTexts()`, `.allAttrs(name)` / `.allAttributes(name)`, `.allValues()`, `.allBoxes()` (bulk reads up to 1,000 elements), `.innerHTML()`, `.inputValue()`, `.getAttribute(name)`, `.boundingBox()`, `.count()`, `.isVisible()`, `.isHidden()`, `.isChecked()`, `.isEnabled()`, `.isDisabled()`, `.isEditable()`, `.evaluate(fn, ...args)`, `.evaluateAll(fn, ...args)`, `.screenshot(opts?)`, `.waitFor({ state?, timeout? })`, `.waitForText(expected, opts?)`, `.all()`.
 
+## Events, Context & Viewport (Playwright-Compatible)
+
+- `p.waitForEvent("popup" | "download" | "dialog", { timeout?, predicate? })` resolves with the next such event on that tab since the call began (within 30 s unless `timeout` says otherwise, one deadline across every event `predicate` turns down): a popup is a target-bound `Page`, a download is `{ filename, state, url }` (`.suggestedFilename()` works too), a dialog is `{ type, message, defaultValue, autoAccepted, accept(text?), dismiss() }`, answered on the tab it opened on. Start it before the action: `const [popup] = await Promise.all([p.waitForEvent("popup"), p.click("a[target=_blank]")]);`. An action that opens a confirm or prompt fails fast with `dialog_blocked`, so catch that and answer through the dialog object.
+- `p.context()`: `.pages()` (known handles at once; `await` it for every tab), `.newPage(url?)`, `.cookies(urls?)` (every cookie in the browser context, or those for the given URLs), `.clearCookies()`.
+- `p.setViewportSize({ width, height })` (a hidden tab this session opened) and `await p.viewportSize()`.
+- Popups, downloads, dialogs and tabs closed outside the session that nothing waited for are queued and show up after the reply to the session's next main-lane command (a `script` shows them after its own reply), not after reads that can run beside the queue (`session info`, `console` or `errors` without `--clear`, a listening `cdp` call) or a `cdp` or `notes` call aimed at another tab, as `→ async browser event(s):` lines, inside the untrusted-content markers.
+
 ## High-Level Structured Extractors
 
 Prefer these over manual DOM scraping when they fit:
@@ -98,7 +113,7 @@ Prefer these over manual DOM scraping when they fit:
 - `p.paginateAll({ extract, next, maxPages?, dedupeBy?, waitMs?, changeTimeoutMs?, waitForSelector? })`: extracts and deduplicates structured rows across multiple pages in one turn, stopping when `next` disappears, disables, or rows stop changing.
 - `p.fetch(url, { method?, headers?, body? })`: runs `fetch()` inside the page with browser cookies and parses `.json` automatically.
 - `readUrls(urls, { selector?, concurrency?, maxChars? })`: fetches multiple same-site URLs in parallel using the tab's cookies without opening tabs.
-- `read(urls | { links, selector, limit, http, auto })`: reads multiple pages in parallel background tabs (`auto: true` tries HTTP first and falls back on SPA shells).
+- `read(urls | { links, selector, limit, http, auto, tabs, fetch, maxChars })`: reads multiple pages in parallel, as `ardia browse read` does: same-origin URLs through an in-tab fetch first, everything else (and any page the fetch can't read whole) in background tabs. `tabs: true` always uses background tabs (pages that need their scripts to run), `fetch: true` uses only the in-tab fetch, `maxChars` caps each page's text, and `auto: true` tries plain HTTP first and falls back on SPA shells.
 
 ## Page Methods & DOM Evaluation
 
@@ -117,5 +132,6 @@ const matches = await p.$$eval('tr', (rows, min) =>
 
 - Frames: `const frame = (await p.frames()).find((f) => f.url.includes('/embed/')); await frame.$$eval('li', ...);`
 - Receipts & assertions: pass `{ receipt: true }` to an action (or use `p.act.click(sel)`) to inspect URL/title/DOM changes, and `await p.assertText('Saved', { timeout: 3000 })`.
+- Timeouts: actions take Playwright's `{ timeout: ms }` (`p.click(sel, { timeout: 15000 })`, `p.locator(sel).fill(v, { timeout })`); it is how long the action waits for its element (3 s without it).
 - Persistence: top-level `const`/`let`/`var`/`function` bindings survive across `ardia repl` calls; `state` survives even timeouts and `--reset`.
 - Raw fallback: `browse('network', 'requests')` runs any `ardia browse` command and returns `{ text, data }`. `browse('close')` is refused inside a script so it cannot end the daemon mid-run or discard your return value; pass `--close`, wrap tabs in `withTab`/`withTabs`, or call `closeTabs()` instead.
