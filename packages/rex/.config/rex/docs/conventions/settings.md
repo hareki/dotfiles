@@ -16,6 +16,7 @@ Read the stored values with `defaults read com.superlogical.rex`, never the plis
 
 - `interfaceStyle` holds style and tint together: classic + tint is `useTheme`, classic `system`, glass + tint `blendTheme`, glass `modern`
 - `terminalPaddingColor` off/automatic/always is `background`/`extend`/`extend-always`
+- blink speed has no key of its own: a preset is `terminalCursorBlinkIntervalMilliseconds` with `terminalCursorBlinkUsesCustomInterval` off, normal being `500`, and custom is that flag on
 - line height keeps the action's percent (`terminalCellHeightPercent`), while border opacity (`activePaneBorderOpacity`) reads `1` for the record's `100`. The docs give no range, so the action either scales the percent or clamps it at 1
 
 ## Theme
