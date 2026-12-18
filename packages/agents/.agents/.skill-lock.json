@@ -328,15 +328,15 @@
       "updatedAt": "2026-12-18T00:34:58.673Z"
     },
     "wizard": {
-      "commit": "72188b29f453b07d5759c56e303e1542cb1cea92",
+      "commit": "349eb107553f051004ac8fb48323ba4e0e804193",
       "installedAt": "2026-10-14T03:21:05.579Z",
       "pluginName": "mattpocock-skills",
-      "skillFolderHash": "937925e7d23471881ab9cdd0c04cc61af9c36a4d",
+      "skillFolderHash": "911dd23e736b0e9446790281d29c69e4413c7113",
       "skillPath": "skills/engineering/wizard/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-05T02:10:37.207Z"
+      "updatedAt": "2026-12-18T14:46:52.057Z"
     },
     "writing-for-agents": {
       "installedAt": "2026-10-14T03:21:05.579Z",
