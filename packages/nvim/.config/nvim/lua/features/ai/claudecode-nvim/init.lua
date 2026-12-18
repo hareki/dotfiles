@@ -107,6 +107,7 @@ return {
         terminal_cmd = session.command,
         focus_after_send = true,
         terminal = {
+          provider = 'snacks',
           --- @module "snacks"
           --- @type snacks.win.Config | {}
           snacks_win_opts = terminals.win_config({
