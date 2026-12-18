@@ -109,8 +109,8 @@ graphics protocol. <kbd>g</kbd><kbd>i</kbd> shows any image path under the curso
 - **[mermaid-cli](https://github.com/mermaid-js/mermaid-cli)** (`mmdc`), to render Mermaid diagrams
 - **[tree-sitter CLI](https://github.com/tree-sitter/tree-sitter)** and a C compiler, to build parsers
 - **[Go](https://go.dev/)**, to build cursortab.nvim's server
-- **[mise](https://mise.jdx.dev/)** with Node.js, which installs the Node-based language servers, oxfmt, oxlint, prettier and `pretty-ts-errors-markdown` from `~/.config/mise/config.toml`
-- **[Homebrew](https://brew.sh/)** for lua-language-server, marksman, tombi, typos-lsp and stylua
+- **[Homebrew](https://brew.sh/)** for most language servers, formatters and linters, from `~/.config/homebrew/Brewfile`
+- **[mise](https://mise.jdx.dev/)** with Node.js, for the rest: the ones that need a pinned version or that Homebrew lacks, from `~/.config/mise/config.toml`
 
 <details><summary>API keys and subscriptions</summary>
 

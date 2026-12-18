@@ -53,7 +53,7 @@ tool, all in `packages/`. Each package mirrors its destination under `$HOME`, so
 - **macOS** with **[Homebrew](https://brew.sh/)** at `/opt/homebrew/`
 - **[GNU Stow](https://www.gnu.org/software/stow/)**
 - **[Rex](https://www.superlogical.com/rex)** and a **[Nerd Font](https://www.nerdfonts.com/)** ([Maple Mono NF](https://github.com/subframe7536/maple-font))
-- **[mise](https://mise.jdx.dev/)** for the language toolchains and the npm-based tools
+- **[mise](https://mise.jdx.dev/)** for the language toolchains and the tools Homebrew can't supply
 
 Each package's own requirements are in its README: [nvim](./packages/nvim/README.md#%EF%B8%8F-requirements), [zsh](./packages/zsh/README.md#%EF%B8%8F-requirements).
 
@@ -68,6 +68,12 @@ Each package's own requirements are in its README: [nvim](./packages/nvim/README
 
   ```sh
   git clone https://github.com/hareki/dotfiles ~/Repositories/personal/dotfiles
+  ```
+
+- Install the Homebrew packages the configs run on, Stow and mise among them:
+
+  ```sh
+  brew bundle --file ~/Repositories/personal/dotfiles/packages/homebrew/.config/homebrew/Brewfile
   ```
 
 - Link `stow` first, so its ignore list applies to the packages after it, then `zsh`. Stow
@@ -133,7 +139,8 @@ stow -R -t ~ nvim
 
 ### Toolchains and formatters
 
-- **mise**: Node, Rust, Go, Python, uv and Bun, plus the language servers, oxfmt, oxlint, prettier and mermaid-cli
+- **homebrew**: the Brewfile of what the configs run on, which `brew bundle --global` reads
+- **mise**: the runtimes, plus the tools that need a pinned version or that Homebrew lacks; the rules for which manager gets a tool head its config
 - **prettier**, **tombi**, **typos**: global configs for the formatters and the spell checker
 - **mermaid-cli**: the render config and a Puppeteer config that uses the system Chrome
 

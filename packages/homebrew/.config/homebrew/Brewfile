@@ -1,0 +1,60 @@
+# What the dotfiles run on, read by `brew bundle --global`. It lists only that, not everything
+# installed, so never run `brew bundle cleanup` against it. Which tools mise holds instead: the
+# rules atop mise/.config/mise/config.toml
+
+tap "michel-kraemer/zsh-patina", trusted: true
+
+# Stow and zsh
+brew "stow"
+brew "mise"
+brew "antidote"
+brew "zsh-patina"
+brew "zoxide"
+brew "gh"
+cask "gcloud-cli"
+# CLOUDSDK_PYTHON in .zshenv
+brew "python@3.13"
+
+# Other CLI configs
+brew "bat"
+brew "fastfetch"
+brew "tealdeer"
+brew "git-delta"
+
+# Neovim
+brew "neovim"
+brew "ripgrep"
+brew "fd"
+brew "imagemagick"
+brew "ffmpeg"
+brew "mermaid-cli"
+brew "tree-sitter-cli"
+# gtimeout for the test suites
+brew "coreutils"
+
+# Language servers, formatters and linters, for Neovim and Claude Code's LSP plugins
+brew "gopls"
+brew "lua-language-server"
+brew "marksman"
+brew "rust-analyzer"
+brew "tailwindcss-language-server"
+brew "tombi"
+brew "typescript-language-server"
+brew "typos-lsp"
+brew "vtsls"
+brew "yaml-language-server"
+brew "oxfmt"
+brew "oxlint"
+brew "prettier"
+brew "stylua"
+
+# Claude Code and the agent skills
+cask "claude-code@latest"
+brew "skills"
+
+# macOS: Hammerspoon and the Raycast scripts
+cask "hammerspoon"
+brew "jq"
+brew "switchaudio-osx"
+
+brew "npm-check-updates"
