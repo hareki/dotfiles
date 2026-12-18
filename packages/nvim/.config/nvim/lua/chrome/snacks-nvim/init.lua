@@ -9,13 +9,6 @@ return {
 
   opts = {
     input = { enabled = true },
-    scroll = {
-      enabled = true,
-      animate = {
-        duration = { step = 6, total = 150 },
-        easing = 'outQuad',
-      },
-    },
     zen = {
       enabled = true,
       -- Snacks.dim greys out everything outside the current scope
