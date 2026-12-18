@@ -36,7 +36,7 @@ return {
     local opts = {
       formatters_by_ft = {
         lua = { 'stylua' },
-        toml = { 'taplo' },
+        toml = { 'tombi' },
 
         -- prettier's glimmer parser breaks Express handlebars, so the html server formats it
         handlebars = { lsp_format = 'fallback' },

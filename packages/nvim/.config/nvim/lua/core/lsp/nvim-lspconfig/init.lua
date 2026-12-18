@@ -78,7 +78,7 @@ return {
       local servers = {
         'marksman', -- Markdown
         'lua_ls',
-        'taplo', -- TOML
+        'tombi', -- TOML
         'yamlls',
         'typos_lsp', -- Spell checker
         'jsonls',
