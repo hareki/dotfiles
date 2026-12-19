@@ -8,7 +8,6 @@ local ALT_KEYS = {
   'r', -- nvim: <A-r>, reload buffer
   's', -- nvim: <A-s>, format and save
   'w', -- nvim: <A-w>, close buffer
-  'a', -- nvim: <A-a>, claudecode.nvim toggle
   't', -- nvim: <A-t>, floating terminal
   'g', -- nvim: <A-g>, lazygit
   'space', -- zsh: completion

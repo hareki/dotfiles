@@ -27,6 +27,7 @@ settings live in the dotfiles instead of the Settings window.
 
 - ⌨️ <kbd>Cmd</kbd> keys send the <kbd>Alt</kbd> key the program in the pane binds: zsh gets no bytes for a <kbd>Cmd</kbd> key, and Neovim's terminal drops the modifier
 - 🪟 <kbd>Cmd-m</kbd>/<kbd>n</kbd>/<kbd>e</kbd>/<kbd>i</kbd> move across Rex panes and Neovim windows as one grid
+- 🤖 <kbd>Cmd-a</kbd> goes from Neovim to its Claude Code pane and back, each zoomed in turn
 - 🗂️ Prefix <kbd>Cmd-d</kbd> for splits, tabs, sessions and copy mode
 - ⚙️ The app settings recorded in `config/settings.lua`, and one action that applies them all
 - 🎨 Catppuccin Mocha, imported from a Ghostty theme file
@@ -104,9 +105,14 @@ and Neovim hands it back with `rex focus` from a window at its edge
 (`nvim/.config/nvim/lua/features/navigation/window-navigation/`). Any other pane moves Rex's focus
 right away.
 
+- **<kbd>Cmd-a</kbd>**: from Neovim to its Claude Code pane, and from that pane back to Neovim
+
+Neovim gets the key as <kbd>Alt-a</kbd> and zooms the pane claudecode.nvim started beside its own,
+starting one when there is none (`nvim/.config/nvim/lua/features/ai/claudecode-nvim/`). In that
+pane the key zooms the Neovim pane beside it (`features/coding-agent.lua`).
+
 The <kbd>Cmd</kbd> keys for the program in the pane, each sent as its <kbd>Alt</kbd> key:
 
-- **<kbd>Cmd-a</kbd>**: Claude Code in Neovim (claudecode.nvim)
 - **<kbd>Cmd-g</kbd>**: lazygit in Neovim
 - **<kbd>Cmd-t</kbd>**: Neovim's floating terminal
 - **<kbd>Cmd-w</kbd>**: close the Neovim buffer

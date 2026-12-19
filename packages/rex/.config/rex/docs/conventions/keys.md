@@ -31,11 +31,20 @@ Check that page before binding a key. A default may stay shadowed, since its act
 
 `cmd+m/n/e/i` is one grid across Rex panes and nvim windows. `navigate` (`features/pane-navigation.lua`) writes `\27` plus the letter (alt+m/n/e/i) when the pane's foreground process is in `NAVIGATES_ITSELF` (`process` returns `.foreground.name`, `nvim` even through the mise shim's exec), and nvim calls `rex focus <direction>` (the CLI acts on the session that holds the pane's `$REX_BLOCK`) from a window at its edge (`nvim/.config/nvim/lua/features/navigation/window-navigation/`).
 
+## Coding agent
+
+`cmd+a` goes from nvim to its Claude Code pane and back. `toggle_coding_agent` (`features/coding-agent.lua`) writes `\27a` (alt+a) to every pane but one that has `claude` as its own program (`process` returns `.child.name`). nvim maps the alt key to claudecode.nvim's focus, whose rex provider splits nvim's pane for Claude Code, or zooms the pane it started (`nvim/.config/nvim/lua/features/ai/claudecode-nvim/`).
+
+In that pane the action zooms the nearest pane with nvim in the foreground: it walks the tab's layout (`rex.session.view`) up from the pane, and takes the first one across the innermost split that has any. No block carries who started it, so the layout is all that names that nvim. A `claude` typed at a prompt has its shell as the pane's program, and gets the alt key like any other pane.
+
+`session.zoom_block` with a pane's id focuses that pane too. A focus first would end the other pane's zoom and show the split in between.
+
 ## Files outside this config
 
 These read the keys Rex sends, so change them with the binding:
 
 - `features/pane-navigation.lua` and nvim's `features/navigation/window-navigation/` ([Pane navigation](#pane-navigation))
+- `features/coding-agent.lua` and nvim's `features/ai/claudecode-nvim/` ([Coding agent](#coding-agent))
 - `features/key-forwarding.lua` and the programs that listen for its keys: nvim's keymaps, `zsh/.config/zsh/keymaps.zsh`, Claude Code
 
-nvim's `tests/entry-points.lua` reads these files and `features/resume-rules.lua`, and fails when nvim maps no key that a `nvim:` comment names or that `navigate` writes for nvim, or when nvim reports a command other than the one the resume rule trusts.
+nvim's `tests/entry-points.lua` reads these files and `features/resume-rules.lua`, and fails when nvim maps no key that a `nvim:` comment names or that `navigate` or `toggle_coding_agent` writes for nvim, or when nvim reports a command other than the one the resume rule trusts.
