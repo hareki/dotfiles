@@ -1,3 +1,6 @@
+-- Temporary: APIs Neovim nightly deprecated that plugins still call. Drop an entry once they stop
+local MUTED_DEPRECATIONS = { 'vim.uri_from_bufnr', 'vim.uri_from_fname' }
+
 return {
   UI.catppuccin.integration('noice'),
   UI.catppuccin(function(palette)
@@ -86,6 +89,19 @@ return {
           opts = {
             skip = true,
           },
+        },
+
+        -- Mute Neovim's deprecation warning for the APIs above; any other one still surfaces. Neovim
+        -- echoes only a session's first, so the later ones show only in :checkhealth vim.deprecated
+        {
+          filter = {
+            event = 'msg_show',
+            cond = function(message)
+              local name = message:content():match('^(%S+) is deprecated%.')
+              return vim.list_contains(MUTED_DEPRECATIONS, name)
+            end,
+          },
+          opts = { skip = true },
         },
 
         -- Rewrite the native E21 and its Lua-wrapped E5108 (+ traceback) as one concise message
