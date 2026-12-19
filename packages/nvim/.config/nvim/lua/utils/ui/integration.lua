@@ -48,24 +48,33 @@ local M = {
 }
 
 local GROUP = 'StatusLineIntegration'
+local NVIM_GROUP = 'StatusLineIntegrationNvim'
 
---- The host label's highlight group, for catppuccin's custom_highlights; none standalone
+--- The host label's highlight groups, for catppuccin's custom_highlights; none standalone
 --- @param palette utils.ui.catppuccin-nvim.Palette
 --- @return table<string, vim.api.keyset.highlight> groups
 function M.highlights(palette)
   if not M.host then
     return {}
   end
-  return { [GROUP] = { fg = palette[M.host.color] } }
+  return {
+    [GROUP] = { fg = palette[M.host.color] },
+    [NVIM_GROUP] = { fg = palette.sky },
+  }
 end
 
---- The 'statusline' showing the host's label; nil standalone
+--- The 'statusline' showing the host's label, opened by an nvim icon when the host runs in nvim's
+--- terminal; nil standalone
 --- @return string? statusline
 function M.statusline()
   if not M.host then
     return nil
   end
-  return string.format(' %%#%s#%s %s', GROUP, M.host.icon, M.host.label)
+  -- nvim hands its terminal's jobs the address of its server in $NVIM
+  local nvim = (vim.env.NVIM or '') ~= ''
+      and string.format('%%#%s#%s  ', NVIM_GROUP, icons.misc.NEOVIM)
+    or ''
+  return string.format(' %s%%#%s#%s %s', nvim, GROUP, M.host.icon, M.host.label)
 end
 
 return M

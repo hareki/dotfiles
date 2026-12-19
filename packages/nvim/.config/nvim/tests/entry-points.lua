@@ -169,14 +169,19 @@ end)
 
 --- Boot a child nvim on this config the way a tool with that NVIM_INTEGRATION starts it
 --- @param integration string
+--- @param in_nvim_terminal? boolean Whether the tool runs in nvim's terminal, which sets $NVIM
 --- @return string statusline Its 'statusline' option once the config has loaded
 --- @return string stderr
-local function boot_as(integration)
+local function boot_as(integration, in_nvim_terminal)
   local print_statusline = 'lua io.stdout:write(vim.o.statusline) os.exit(0)'
+  -- vim.system hands an `env` table's job this nvim's $NVIM, unless the environment is whole
+  local env = vim.fn.environ()
+  env.NVIM_INTEGRATION = integration
+  env.NVIM = in_nvim_terminal and vim.v.servername or nil
   local result = vim
     .system(
       { vim.v.progpath, '--headless', '-i', 'NONE', '-c', print_statusline },
-      { env = { NVIM_INTEGRATION = integration }, timeout = 30000 }
+      { env = env, clear_env = true, timeout = 30000 }
     )
     :wait()
   t.eq(result.code, 0, string.format('NVIM_INTEGRATION=%s: %s', integration, result.stderr))
@@ -200,6 +205,14 @@ t.test("every NVIM_INTEGRATION a tool sets boots nvim into that host's label", f
     end
     t.ok(sets, path .. ' sets no NVIM_INTEGRATION')
   end
+end)
+
+t.test("in nvim's terminal, an nvim icon opens the host's label", function()
+  local nvim_icon = '%#StatusLineIntegrationNvim#' .. Conf.icons.misc.NEOVIM .. '  '
+  local inside = boot_as('git', true)
+  t.ok(vim.startswith(inside, ' ' .. nvim_icon .. '%#StatusLineIntegration#'), inside)
+  local outside = boot_as('git')
+  t.ok(not outside:find('StatusLineIntegrationNvim', 1, true), outside)
 end)
 
 t.test('an NVIM_INTEGRATION no host answers to aborts the boot, naming the ones that do', function()
