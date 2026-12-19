@@ -205,6 +205,11 @@ esac
 # neither, i.e. exactly the default display name this line deliberately hides.
 [ -z "$session_name" ] && session_name="new session"
 
+# IDE connection: claudecode.nvim starts Claude with its server's port in CLAUDE_CODE_SSE_PORT
+# and holds that port's lock file only while the server runs
+if [ -n "$CLAUDE_CODE_SSE_PORT" ] && [ -f "$HOME/.claude/ide/$CLAUDE_CODE_SSE_PORT.lock" ]; then
+  printf "${sky}%s${reset} " ' '
+fi
 printf "${model_color}%s${reset}" "$model"
 [ -n "$effort" ] && printf " ${effort_color}%s${reset}" "$effort"
 
