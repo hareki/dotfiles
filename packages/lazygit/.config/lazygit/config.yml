@@ -38,6 +38,8 @@ gui:
       - '#a6adc8'
     optionsTextColor:
       - '#89b4fa'
+    waitingStatusColor:
+      - '#f9e2af'
     selectedLineBgColor:
       - '#313244'
     # selectedLineBgColor stays dark for text to read on it, which hides the two-column diff selection bar
