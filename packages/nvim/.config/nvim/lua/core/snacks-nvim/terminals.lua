@@ -34,6 +34,10 @@ local TERMINAL_MODE = {
   end,
 }
 
+--- Buffer variable holding a panel's Rex pane title: a buffer's, as the panel's terminal outlives
+--- its window
+local PANE_TITLE_VAR = 'snacks_terminal_pane_title'
+
 --- Redirects that hide search matches in a terminal window: a group nothing defines draws as plain
 --- text, while every other window still shows the matches
 local SEARCH_HIDDEN_WINHL =
@@ -60,15 +64,23 @@ end
 --- mode. No border or title, and the statusline covered: its app's own icon tells it runs in nvim.
 --- A merge, not a Snacks style, which would lose `on_buf` to the claudecode.nvim fork's own
 --- @param overrides snacks.win.Config|{} The panel's own options (position, backdrop)
+--- @param pane_title? string The Rex pane's title while the panel shows (core.snacks-nvim.pane-title)
 --- @return snacks.win.Config
-function M.win_config(overrides)
+function M.win_config(overrides, pane_title)
   return vim.tbl_extend(
     'force',
     UI.layout.full_fn(),
-    { border = 'none', zindex = Conf.zindex.PANEL },
+    { border = 'none', zindex = Conf.zindex.PANEL, b = { [PANE_TITLE_VAR] = pane_title } },
     TERMINAL_MODE,
     overrides
   )
+end
+
+--- The Rex pane's title the panel `terminal` was given, if any
+--- @param terminal snacks.win
+--- @return string?
+function M.pane_title(terminal)
+  return vim.b[terminal.buf][PANE_TITLE_VAR]
 end
 
 --- Whether `terminal` is up as a full-screen panel; `valid()` alone misses the agent's hidden float

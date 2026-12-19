@@ -1,20 +1,19 @@
-local panel = require('features.ai.claudecode-nvim.panel')
+local terminals = require('core.snacks-nvim.terminals')
 
---- The Rex pane's title while the agent panel shows, unless the pane has a name of its own. Hidden,
---- the panel clears the title, and the pane goes back to the name Rex makes up for nvim
---- @class features.ai.claudecode-nvim.pane-title
+--- The Rex pane's title while a full-screen panel shows: the one the panel gives (see
+--- terminals.win_config), unless the pane has a name of its own. With no panel up the title clears,
+--- and the pane goes back to the name Rex makes up for nvim
+--- @class core.snacks-nvim.pane-title
 local M = {}
 
-local TITLE = 'Claude Code'
-
---- @class features.ai.claudecode-nvim.pane-title.State
---- @field visible boolean The panel's visibility as the last sync found it
---- @field titled boolean Whether the pane shows the panel's title
+--- @class core.snacks-nvim.pane-title.State
+--- @field title string? The title of the panel up as the last sync found it
+--- @field titled boolean Whether the pane shows a panel's title
 --- @field sync_id integer Counts the syncs, so a CLI answer that comes after a newer one is dropped
 
---- @type features.ai.claudecode-nvim.pane-title.State
+--- @type core.snacks-nvim.pane-title.State
 local state = {
-  visible = false,
+  title = nil,
   titled = false,
   sync_id = 0,
 }
@@ -33,11 +32,11 @@ local function has_default_label(block)
   return block.label == 'shell' or block.label == 'Block ' .. block.block_id:sub(-8)
 end
 
---- Clear the panel's title off the pane. Not the title from before: the shell set that one, and Rex
+--- Clear a panel's title off the pane. Not the title from before: the shell set that one, and Rex
 --- shows a name of its own over a shell's title, but not over the same text coming from nvim
 --- @return nil
 function M.release()
-  state.visible = false
+  state.title = nil
   state.sync_id = state.sync_id + 1
   if state.titled then
     send_title('')
@@ -45,8 +44,8 @@ function M.release()
   end
 end
 
---- Title the pane after the panel when it has just shown, and clear the title when it has just
---- hidden. Does nothing outside a Rex pane
+--- Title the pane after the full-screen panel that has just shown, and clear the title once none
+--- is up. Does nothing outside a Rex pane
 --- @return nil
 function M.sync()
   local block = vim.env.REX_BLOCK
@@ -54,17 +53,24 @@ function M.sync()
     return
   end
 
-  local visible = panel.visible()
-  if visible == state.visible then
+  local panel = terminals.visible()
+  local title = panel and terminals.pane_title(panel)
+  if title == state.title then
     return
   end
-  if not visible then
+  if not title then
     M.release()
     return
   end
 
-  state.visible = true
+  state.title = title
   state.sync_id = state.sync_id + 1
+  -- One panel straight after another: the pane took the first title for having no name of its own
+  if state.titled then
+    send_title(title)
+    return
+  end
+
   local sync_id = state.sync_id
   vim.system(
     { 'rex', 'block', 'inspect', block, '--json' },
@@ -77,7 +83,7 @@ function M.sync()
       local ok, inspected = pcall(vim.json.decode, result.stdout)
       if ok and has_default_label(inspected.block) then
         state.titled = true
-        send_title(TITLE)
+        send_title(title)
       end
     end)
   )

@@ -105,4 +105,4 @@ Renaming or moving one of these modules or keys breaks a tool outside nvim. `tes
 
 ### Snacks terminals
 
-`core/snacks-nvim/terminals.lua` manages the Snacks terminals: the floating terminal, the **full-screen panels**, and when each one hides. It sits in `core` because no single domain owns it.
+`core/snacks-nvim/terminals.lua` manages the Snacks terminals: the floating terminal, the **full-screen panels**, and when each one hides. It sits in `core` because no single domain owns it. Beside it, `core/snacks-nvim/pane-title.lua` gives the Rex pane the title of the panel up, which each panel names where it builds its window config.

@@ -1,5 +1,7 @@
 --- @module 'core.snacks-nvim.terminals'
 local terminals = Defer.on_exported_call('core.snacks-nvim.terminals')
+--- @module 'core.snacks-nvim.pane-title'
+local pane_title = Defer.on_exported_call('core.snacks-nvim.pane-title')
 
 -- Base spec: feature config lives in `snacks-nvim` fragments (docs/conventions/split-plugins.md)
 return {
@@ -42,6 +44,33 @@ return {
           for _, win in ipairs(vim.fn.win_findbuf(first.buf)) do
             terminals.sync_search_highlight(win)
           end
+        end,
+      })
+
+      -- The Rex pane takes the title of the full-screen panel up. Set up on the first terminal too,
+      -- as no panel is up before one
+      local title_group =
+        vim.api.nvim_create_augroup('core.snacks-nvim.pane-title', { clear = true })
+      vim.api.nvim_create_autocmd('TermOpen', {
+        group = title_group,
+        once = true,
+        callback = function()
+          -- Showing or hiding a panel moves focus, but a panel closing unfocused (its app exited)
+          -- does not
+          vim.api.nvim_create_autocmd({ 'WinEnter', 'WinClosed' }, {
+            group = title_group,
+            callback = function()
+              -- Snacks knows a new panel's window only once opening it returns, after WinEnter
+              vim.schedule(pane_title.sync)
+            end,
+          })
+          vim.api.nvim_create_autocmd('VimLeavePre', {
+            group = title_group,
+            callback = pane_title.release,
+          })
+
+          -- The first panel entered its window before its terminal opened
+          vim.schedule(pane_title.sync)
         end,
       })
     end,
