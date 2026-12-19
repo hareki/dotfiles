@@ -12,5 +12,5 @@ Icons, colors and highlight groups, and how floats, pickers and windows are size
 
 Size floats through `UI.layout` (`utils/ui/layout.lua`, whose annotations document each helper), never hardcoded dimensions. A float sized to its content stays within the `inline_max_height`/`inline_max_width` caps, and only a cursor-anchored popup (`features/diagnostics/hl-at-cursor/utils.lua`) places itself, since `UI.layout` has no cursor-relative placement.
 
-- Prefer the function-valued helpers (`float_fn`, `picker_fn`, the caps) wherever the consumer accepts callables, so sizes follow terminal resizes
+- Prefer the function-valued helpers (`float_fn`, `full_fn`, `picker_fn`, the caps) wherever the consumer accepts callables, so sizes follow terminal resizes
 - A float's `zindex` comes from the `Conf.zindex` ladder (`config/zindex.lua`)

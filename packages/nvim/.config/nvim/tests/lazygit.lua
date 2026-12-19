@@ -61,7 +61,19 @@ t.test('<A-g> starts lazygit on the current file, in a full-screen panel', funct
   t.eq(started_with(), { '--file', path }, 'the arguments')
   t.eq(terminals.visible(), terminal, 'the full-screen panel up')
   t.eq(vim.api.nvim_get_current_win(), terminal.win, 'the window in focus')
-  t.eq(vim.api.nvim_win_get_config(terminal.win).title[1][1], ' Git Client ', 'the title')
+  local config = vim.api.nvim_win_get_config(terminal.win)
+  t.eq({
+    position = vim.api.nvim_win_get_position(terminal.win),
+    width = config.width,
+    height = config.height,
+    border = config.border,
+    title = config.title,
+  }, {
+    position = { 0, 0 },
+    width = vim.o.columns,
+    height = vim.o.lines,
+    border = 'none',
+  }, 'the window: the whole editor, statusline included, without a border or title')
 end)
 
 t.test('<A-g> again hides it, and once more shows that same lazygit', function()

@@ -13,7 +13,19 @@ t.test('<A-a> starts the agent in a full-screen panel', function()
   local terminal = t.ok(terminals.visible(), 'no full-screen panel up')
   t.eq(terminal.buf, panel.buf(), 'the panel up')
   t.eq(vim.api.nvim_get_current_win(), terminal.win, 'the window in focus')
-  t.eq(vim.api.nvim_win_get_config(terminal.win).title[1][1], ' Coding Agent ', 'the title')
+  local config = vim.api.nvim_win_get_config(terminal.win)
+  t.eq({
+    position = vim.api.nvim_win_get_position(terminal.win),
+    width = config.width,
+    height = config.height,
+    border = config.border,
+    title = config.title,
+  }, {
+    position = { 0, 0 },
+    width = vim.o.columns,
+    height = vim.o.lines,
+    border = 'none',
+  }, 'the window: the whole editor, statusline included, without a border or title')
 end)
 
 t.test('<A-a> again hides it, focus back on the code, and once more shows that Claude', function()

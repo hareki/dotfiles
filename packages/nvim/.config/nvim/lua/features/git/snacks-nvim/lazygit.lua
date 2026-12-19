@@ -69,7 +69,7 @@ function M.toggle()
   state.win = Snacks.lazygit({
     args = file and { '--file', file },
     -- Not in styles.lazygit, which would load core.snacks-nvim.terminals at startup
-    win = terminals.win_config({ backdrop = false, title = ' Git Client ' }),
+    win = terminals.win_config({ backdrop = false }),
   })
 end
 

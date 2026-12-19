@@ -110,10 +110,7 @@ return {
           provider = 'snacks',
           --- @module "snacks"
           --- @type snacks.win.Config | {}
-          snacks_win_opts = terminals.win_config({
-            title = ' Coding Agent ',
-            position = 'float',
-          }),
+          snacks_win_opts = terminals.win_config({ position = 'float' }),
         },
       }
     end,

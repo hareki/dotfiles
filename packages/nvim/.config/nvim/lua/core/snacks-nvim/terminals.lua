@@ -56,15 +56,16 @@ function M.sync_search_highlight(win)
   end)
 end
 
---- Window config of a full-screen panel: the `full` preset hide_others detects, in Terminal mode.
+--- Window config of a full-screen panel: the whole editor, which hide_others detects, in Terminal
+--- mode. No border or title, and the statusline covered: its app's own icon tells it runs in nvim.
 --- A merge, not a Snacks style, which would lose `on_buf` to the claudecode.nvim fork's own
---- @param overrides snacks.win.Config|{} The panel's own options (title, position, backdrop)
+--- @param overrides snacks.win.Config|{} The panel's own options (position, backdrop)
 --- @return snacks.win.Config
 function M.win_config(overrides)
   return vim.tbl_extend(
     'force',
-    UI.layout.float_fn('full'),
-    { border = 'rounded', zindex = Conf.zindex.PANEL },
+    UI.layout.full_fn(),
+    { border = 'none', zindex = Conf.zindex.PANEL },
     TERMINAL_MODE,
     overrides
   )
@@ -72,7 +73,7 @@ end
 
 --- Whether `terminal` is up as a full-screen panel; `valid()` alone misses the agent's hidden float
 --- @param terminal snacks.win
---- @param full utils.ui.layout.WinConfig Resolved `full` preset to compare against
+--- @param full utils.ui.layout.WinConfig The whole editor, to compare against
 --- @return boolean
 local function is_visible_panel(terminal, full)
   if not terminal:valid() then
@@ -90,7 +91,7 @@ end
 --- The full-screen panel that is up, every other window then being under it
 --- @return snacks.win?
 function M.visible()
-  local full = UI.layout.float('full')
+  local full = UI.layout.full()
   for _, terminal in ipairs(Snacks.terminal.list()) do
     if is_visible_panel(terminal, full) then
       return terminal
@@ -125,7 +126,7 @@ end
 --- toggling a panel: a no-op when that panel is already up, since nothing else can be.
 --- @param buf? integer Buffer of the panel about to be toggled; nil when it doesn't exist yet
 function M.hide_others(buf)
-  local full = UI.layout.float('full')
+  local full = UI.layout.full()
   for _, terminal in ipairs(Snacks.terminal.list()) do
     if terminal.buf ~= buf and is_visible_panel(terminal, full) then
       terminal:hide()
