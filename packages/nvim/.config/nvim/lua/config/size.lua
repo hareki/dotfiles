@@ -11,8 +11,8 @@ local M = {}
 
 M.float = {
   lg = {
-    WIDTH = 0.8,
-    HEIGHT = 0.8,
+    WIDTH = 0.75,
+    HEIGHT = 0.75,
     MIN_WIDTH = 90,
     MIN_HEIGHT = 15,
   },
