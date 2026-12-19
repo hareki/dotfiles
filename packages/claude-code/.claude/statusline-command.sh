@@ -5,7 +5,7 @@ input=$(</dev/stdin)
 # echo "$input" > /tmp/sl_debug.json # status line debug info
 
 green='\033[38;2;166;227;161m' #a6e3a1
-teal='\033[38;2;148;226;213m' #94e2d5
+sky='\033[38;2;137;220;235m' #89dceb
 yellow='\033[38;2;249;226;175m' #f9e2af
 peach='\033[38;2;250;179;135m' #fab387
 red='\033[38;2;243;139;168m' #f38ba8
@@ -186,7 +186,7 @@ fi
 
 # Reasoning effort: shown next to the model name, colored by intensity.
 case "$effort_level" in
-  low)       effort="Low";       effort_color="$teal" ;;
+  low)       effort="Low";       effort_color="$sky" ;;
   medium)    effort="Medium";    effort_color="$green" ;;
   high)      effort="High";      effort_color="$yellow" ;;
   xhigh)     effort="xHigh";     effort_color="$peach" ;;
@@ -220,5 +220,5 @@ printf "${subtext1}]${reset} "
 
 # printf " ${blue}%s${reset}" "${project_dir/#$HOME/\~}"
 [ -n "$branch" ] && printf " ${subtext1}%s${reset}" "$branch$dirty"
-[ -n "$sync" ] && printf "${teal}%s${reset}" "$sync"
+[ -n "$sync" ] && printf "${sky}%s${reset}" "$sync"
 printf " ${overlay1}%s${reset}" "$session_name"
