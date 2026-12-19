@@ -5,7 +5,7 @@
 #   led mise to an empty data dir, where a shim recursion spawned about 3,500 processes
 # - XDG_CONFIG_HOME, XDG_CACHE_HOME and XDG_STATE_HOME move into a private dir per run (no real
 #   undo, swap, log or compile caches); mise reads them too, so its dirs stay real, installs off
-# - Homebrew's nvim runs, not the mise shim, which blocks on an install under moved dirs
+# - mise's nvim install runs, not its shim, which blocks on an install under moved dirs
 # - NVIM_INTEGRATION (it swaps lualine for a label), NVIM (set in nvim's terminals), REX_BLOCK and
 #   OSC7577_TOKEN unset: with them, a boot moves the real pane focus and signs resume reports
 # - Every boot ends in os.exit, which skips VimLeavePre: no session save, no harpoon sync and no
@@ -36,8 +36,8 @@ export MISE_NOT_FOUND_AUTO_INSTALL=false MISE_EXEC_AUTO_INSTALL=false MISE_TASK_
 export VSCODE_DIFF_NO_AUTO_INSTALL=1
 
 if [ -z "${NVIM_BIN:-}" ]; then
-  if [ -x /opt/homebrew/bin/nvim ]; then
-    NVIM_BIN=/opt/homebrew/bin/nvim
+  if [ -x "$MISE_DATA_DIR/installs/neovim/nightly/bin/nvim" ]; then
+    NVIM_BIN=$MISE_DATA_DIR/installs/neovim/nightly/bin/nvim
   else
     NVIM_BIN=$(command -v nvim)
   fi

@@ -9,7 +9,7 @@ lazygit_nvim() {
 # lazygit_edit [+<line>] <path>...
 #
 # Inside nvim's terminal, one remote_edit call opens the paths in the host's last editing window
-# (--remote would pick the current one), through Homebrew's nvim: mise's shim costs ~60ms more.
+# (--remote would pick the current one), through mise's install: its shim costs ~60ms more.
 lazygit_edit() {
   local line=
   case $1 in
@@ -26,6 +26,6 @@ lazygit_edit() {
   for file in "$@"; do
     files="$files'${file//$quote/$quote$quote}',"
   done
-  exec /opt/homebrew/bin/nvim --server "$NVIM" --remote-expr \
+  exec "${MISE_DATA_DIR:-$HOME/.local/share/mise}/installs/neovim/nightly/bin/nvim" --server "$NVIM" --remote-expr \
     "v:lua.require'features.git.snacks-nvim.lazygit'.remote_edit(${line:-0}, [$files])"
 }

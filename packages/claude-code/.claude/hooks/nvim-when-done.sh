@@ -13,4 +13,4 @@
 # own started, or a background session's daemon, has the same $NVIM. Backgrounded with its
 # streams detached, like bell.sh's afplay: a busy nvim answers late, and Claude holds the turn
 # open until the hook exits
-/opt/homebrew/bin/nvim --headless --server "$NVIM" --remote-expr "v:lua.require'features.ai.claudecode-nvim.done'.mark('$CLAUDE_PID')" </dev/null >/dev/null 2>&1 &
+"${MISE_DATA_DIR:-$HOME/.local/share/mise}/installs/neovim/nightly/bin/nvim" --headless --server "$NVIM" --remote-expr "v:lua.require'features.ai.claudecode-nvim.done'.mark('$CLAUDE_PID')" </dev/null >/dev/null 2>&1 &

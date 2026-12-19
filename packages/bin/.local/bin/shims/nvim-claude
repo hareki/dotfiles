@@ -2,6 +2,6 @@
 # Claude Code's editor (VISUAL in claude-code/.claude/settings.json). It labels this nvim
 # with the Claude Code integration, where settings `env` would hand NVIM_INTEGRATION to every
 # process Claude starts. Claude adds `+<line>` only for a name matching \bnvim\b, and takes
-# any name containing "code" for VS Code. Homebrew's nvim, not mise's shim: the shim adds ~20ms
+# any name containing "code" for VS Code. mise's install, not its shim: the shim adds ~20ms
 # to every open, and a short edit starts too few tools for its toolset PATH to pay that back
-NVIM_INTEGRATION=claude-code exec /opt/homebrew/bin/nvim "$@"
+NVIM_INTEGRATION=claude-code exec "${MISE_DATA_DIR:-$HOME/.local/share/mise}/installs/neovim/nightly/bin/nvim" "$@"

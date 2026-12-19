@@ -66,9 +66,9 @@ serve() {
 
 serve
 
-# Cold path from here. It starts nvim, so mise's shim, ~75ms a start, comes off the path.
+# Cold path from here. It starts nvim, so mise's shim, ~75ms a start, gives way to its install.
 DIR=${0:A:h}
-path=(${path:#*/mise/shims})
+path=(${path:#*/mise/shims} ${MISE_DATA_DIR:-$HOME/.local/share/mise}/installs/neovim/nightly/bin)
 
 # Replace the socket only when nothing answered: unlinking a live daemon's socket orphans it and
 # races a client that just spawned one. Any answer means the daemon lives and this render failed.

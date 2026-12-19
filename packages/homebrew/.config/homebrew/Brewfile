@@ -22,7 +22,6 @@ brew "tealdeer"
 brew "git-delta"
 
 # Neovim
-brew "neovim"
 brew "ripgrep"
 brew "fd"
 brew "imagemagick"

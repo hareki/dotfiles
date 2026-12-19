@@ -16,4 +16,4 @@ transcript=${transcript//\'/\'\'}
 # nvim keeps the report only from its panel's Claude, which it knows by pid: a Claude the panel's
 # own started, or a background session's daemon, has the same $NVIM. Backgrounded with its streams
 # detached, like nvim-when-done.sh: Claude holds its start until the hook exits
-/opt/homebrew/bin/nvim --headless --server "$NVIM" --remote-expr "v:lua.require'features.ai.claudecode-nvim.session'.report('$session_id', '$transcript', '$CLAUDE_PID')" </dev/null >/dev/null 2>&1 &
+"${MISE_DATA_DIR:-$HOME/.local/share/mise}/installs/neovim/nightly/bin/nvim" --headless --server "$NVIM" --remote-expr "v:lua.require'features.ai.claudecode-nvim.session'.report('$session_id', '$transcript', '$CLAUDE_PID')" </dev/null >/dev/null 2>&1 &
