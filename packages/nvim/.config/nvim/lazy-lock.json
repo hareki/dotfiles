@@ -7,7 +7,7 @@
   "blink.cmp": { "branch": "main", "commit": "78336bc89ee5365633bcf754d93df01678b5c08f" },
   "blink.compat": { "branch": "main", "commit": "1454f14a8d855a578ceeba77c62538fa1459a67c" },
   "catppuccin": { "branch": "main", "commit": "df22a7035ee14966a4d3ed0af104d302d3c73a30" },
-  "claudecode.nvim": { "branch": "main", "commit": "0af358ee15ac595e53d0be74d12368f0becec63b" },
+  "claudecode.nvim": { "branch": "rex-agent-pane", "commit": "89939d0cfe70afd6a997c676fd4cf536a0085f61" },
   "cmp-cmdline-history": { "branch": "master", "commit": "003573b72d4635ce636234a826fa8c4ba2895ffe" },
   "codediff.nvim": { "branch": "main", "commit": "38689c75583b0d1d9d197ca01ffbf36ba564df0a" },
   "comment.nvim": { "branch": "master", "commit": "fc1b12360f04f3ef024c15df1538d55759decf85" },
