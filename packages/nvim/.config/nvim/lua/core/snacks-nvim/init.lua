@@ -57,12 +57,14 @@ return {
         group = title_group,
         once = true,
         callback = function()
-          -- Showing or hiding a panel moves focus, but a panel closing unfocused (its app exited)
-          -- does not
-          vim.api.nvim_create_autocmd({ 'WinEnter', 'WinClosed' }, {
+          -- Showing or hiding a panel moves focus, and closing one unfocused fires WinClosed. A
+          -- panel whose app exits fires neither: Snacks closes it inside its own TermClose
+          -- handler, which is not nested, so no autocmd fires from there
+          vim.api.nvim_create_autocmd({ 'WinEnter', 'WinClosed', 'TermClose' }, {
             group = title_group,
             callback = function()
-              -- Snacks knows a new panel's window only once opening it returns, after WinEnter
+              -- Snacks knows a new panel's window only once opening it returns, after WinEnter, and
+              -- its TermClose handler may run after this one
               vim.schedule(pane_title.sync)
             end,
           })

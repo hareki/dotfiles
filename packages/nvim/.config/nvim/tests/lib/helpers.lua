@@ -387,21 +387,32 @@ end
 --- takes the next count
 local panels = 0
 
---- A plain full-screen panel until the test ends, a new one on each call: a terminal running
---- `sleep`, in the window config every panel builds on
+--- A plain full-screen panel until the test ends, a new one on each call: a terminal whose app runs
+--- until a line is typed in it, in the window config every panel builds on
 --- @param pane_title? string The Rex pane's title while it shows (core.snacks-nvim.pane-title)
---- @return snacks.win
+--- @return snacks.win panel
+--- @return fun() exit End its app, as quitting Lazygit does, and wait for Snacks to close the panel
 function M.panel(pane_title)
   local terminals = require('core.snacks-nvim.terminals')
   panels = panels + 1
   local panel = Snacks.terminal.open(
-    { 'sleep', '1000' },
+    { 'sh', '-c', 'read -r _' },
     { count = panels, win = terminals.win_config({ position = 'float' }, pane_title) }
   )
+  local buf = M.ok(panel.buf, 'no plain panel buffer')
   M.cleanup(function()
     panel:close()
   end)
-  return panel
+
+  local function exit()
+    -- Typed: Snacks keeps the panel up when its app exits with any status but 0
+    vim.api.nvim_chan_send(vim.bo[buf].channel, '\r')
+    M.wait_for(function()
+      return not vim.api.nvim_buf_is_valid(buf)
+    end, 'Snacks to close the panel')
+  end
+
+  return panel, exit
 end
 
 --- Close a Snacks picker and wait for the teardown snacks schedules
