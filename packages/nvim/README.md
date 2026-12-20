@@ -172,7 +172,7 @@ Plugins marked **fork** run from a `hareki/*` fork of the linked repository.
 
 ### UI
 
-- Statusline with [lualine.nvim](https://github.com/nvim-lualine/lualine.nvim) and its own components (mode, branch, buffer status, macro, repo name); it names git, lazygit or Claude Code when one opens Neovim as its editor, and turns Normal mode sky inside another Neovim's terminal
+- Statusline with [lualine.nvim](https://github.com/nvim-lualine/lualine.nvim) and its own components (mode, branch, buffer status, macro, repo name); it names git, lazygit or Claude Code when one opens Neovim as its editor, and paints the mode pill sky in every mode inside another Neovim's terminal
 - Breadcrumbs with [dropbar.nvim](https://github.com/Bekaboo/dropbar.nvim) ([fork](https://github.com/hareki/dropbar.nvim))
 - Cmdline and messages with [noice.nvim](https://github.com/folke/noice.nvim) ([fork](https://github.com/hareki/noice.nvim)) and [nvim-notify](https://github.com/rcarriga/nvim-notify) ([fork](https://github.com/hareki/nvim-notify))
 - Folds with [nvim-ufo](https://github.com/kevinhwang91/nvim-ufo)

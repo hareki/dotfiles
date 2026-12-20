@@ -6,7 +6,7 @@
 # - XDG_CONFIG_HOME, XDG_CACHE_HOME and XDG_STATE_HOME move into a private dir per run (no real
 #   undo, swap, log or compile caches); mise reads them too, so its dirs stay real, installs off
 # - mise's nvim install runs, not its shim, which blocks on an install under moved dirs
-# - NVIM_INTEGRATION (the statusline names its host), NVIM (set in nvim's terminals, where Normal
+# - NVIM_INTEGRATION (the statusline names its host), NVIM (set in nvim's terminals, where every
 #   mode turns sky), REX_BLOCK and OSC7577_TOKEN unset: with them, a boot moves the real pane focus
 #   and signs resume reports
 # - Every boot ends in os.exit, which skips VimLeavePre: no session save, no harpoon sync and no

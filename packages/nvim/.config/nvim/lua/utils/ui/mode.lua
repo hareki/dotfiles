@@ -6,13 +6,20 @@ local M = {}
 --- Catppuccin palette key per mode, shared by lualine's mode pill and the CursorLineNr link
 --- @type table<utils.ui.mode.Name, string>
 M.colors = {
-  -- Sky marks an nvim inside another nvim's terminal, which hands its jobs its address in $NVIM
-  Normal = vim.env.NVIM and 'sky' or 'blue',
+  Normal = 'blue',
   Visual = 'mauve',
   Insert = 'green',
   Replace = 'red',
   Command = 'peach',
 }
+
+-- Sky in every mode marks an nvim inside another nvim's terminal, which hands its jobs its address
+-- in $NVIM
+if vim.env.NVIM then
+  for name in pairs(M.colors) do
+    M.colors[name] = 'sky'
+  end
+end
 
 -- `:help mode()` codes, matched in full first, then by their first character
 --- @type table<string, utils.ui.mode.Name>
