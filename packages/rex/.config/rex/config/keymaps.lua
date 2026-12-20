@@ -20,6 +20,8 @@ rex.bind('cmd+d>\\', 'pane.split', { direction = 'right' })
 rex.bind('cmd+d>z', 'pane.zoom')
 rex.bind('cmd+d>n', 'client.tab.new')
 rex.bind('cmd+d>shift+n', 'session.new')
+-- TODO: sync the active pane's custom name to the tab once Rex has a way to:
+-- https://discord.com/channels/1546797889009881158/1569758856836546683
 rex.bind('cmd+d>r', 'pane.rename')
 
 rex.bind('cmd+d>left', 'client.tab.move.backward')

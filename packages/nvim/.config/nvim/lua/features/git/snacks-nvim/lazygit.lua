@@ -69,6 +69,8 @@ function M.toggle()
   state.win = Snacks.lazygit({
     args = file and { '--file', file },
     -- Not in styles.lazygit, which would load core.snacks-nvim.terminals at startup
+    -- TODO: show a git icon on the Rex tab too once Rex lets a program set its icon:
+    -- https://discord.com/channels/1546797889009881158/1560621700255588372
     win = terminals.win_config({ backdrop = false }, 'Git Changes'),
   })
 end

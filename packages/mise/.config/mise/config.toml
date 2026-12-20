@@ -12,6 +12,8 @@ bun = 'latest'
 lua = '5.5.0'
 # Nightly, so an nvim running inside nvim's terminal keeps its undercurl colors (0.13 drops them).
 # The tag moves: `mise install --force neovim@nightly` pulls the latest
+# TODO: go back to Homebrew's stable neovim once 0.14 is out, or a 0.13.x that keeps the colors
+# (the fix: https://github.com/neovim/neovim/pull/43184)
 neovim = 'nightly'
 
 'npm:@colbymchenry/codegraph' = 'latest'

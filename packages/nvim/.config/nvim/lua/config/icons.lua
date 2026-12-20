@@ -65,6 +65,8 @@ local M = {
     Color = '',
     Constant = '',
     Constructor = '',
+    -- TODO: use `nf-cod-claude` once Maple Font v8 is stable (its Nerd Fonts 3.5.0 adds the glyph):
+    -- https://github.com/subframe7536/maple-font/releases
     Claude = '✻',
     Enum = '',
     EnumMember = '',
