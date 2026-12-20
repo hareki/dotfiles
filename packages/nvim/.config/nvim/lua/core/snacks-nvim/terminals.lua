@@ -47,17 +47,7 @@ local SEARCH_HIDDEN_WINHL =
 --- @param win integer
 function M.sync_search_highlight(win)
   local is_terminal = vim.bo[vim.api.nvim_win_get_buf(win)].buftype == 'terminal'
-  -- Setting 'winhighlight', even to its current value, redraws the whole window
-  if (vim.wo[win].winhighlight:find(SEARCH_HIDDEN_WINHL, 1, true) ~= nil) == is_terminal then
-    return
-  end
-
-  -- `+=` and `-=` keep the window's own redirects, like a Snacks float's
-  vim.api.nvim_win_call(win, function()
-    vim.cmd.setlocal(
-      string.format('winhighlight%s=%s', is_terminal and '+' or '-', SEARCH_HIDDEN_WINHL)
-    )
-  end)
+  UI.winhighlight.set(win, SEARCH_HIDDEN_WINHL, is_terminal)
 end
 
 --- Window config of a full-screen panel: the whole editor, which hide_others detects, in Terminal

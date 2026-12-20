@@ -18,8 +18,7 @@ local state = {
 -- each ending at column 0 of the line after it, plus a point mark per label line
 local conflict_ns = vim.api.nvim_create_namespace('git-conflict')
 
--- Window-local 'winhighlight' remaps only these groups; nvim_win_set_hl_ns would break other
--- plugins' winhighlight redirects (nvim-tree's own groups), rendering them with defaults
+-- Redirects on a window while its cursor is inside a conflict
 local CONFLICT_WINHL = table.concat({
   'DocumentHighlight:GitConflictDocumentHighlight',
   'GitSignsCurrentLineBlame:GitConflictBlame',
@@ -72,26 +71,12 @@ local function cleanup_buf(bufnr)
   state.autocmds[bufnr] = nil
 end
 
---- @param win integer
---- @param in_conflict boolean
-local function apply_window_winhl(win, in_conflict)
-  -- Setting 'winhighlight', even to its current value, redraws the whole window on every move here
-  if (vim.wo[win].winhighlight:find(CONFLICT_WINHL, 1, true) ~= nil) == in_conflict then
-    return
-  end
-
-  -- `+=` and `-=` keep a window's own redirects, like a Snacks float's (zen, a picker preview)
-  vim.api.nvim_win_call(win, function()
-    vim.cmd.setlocal(string.format('winhighlight%s=%s', in_conflict and '+' or '-', CONFLICT_WINHL))
-  end)
-end
-
 --- Put the conflict highlights on the current window or take them off by its cursor line, if
 --- `bufnr` is still current and set up: for a callback a tick after its event
 --- @param bufnr integer
 local function refresh_current_win(bufnr)
   if state.autocmds[bufnr] and vim.api.nvim_get_current_buf() == bufnr then
-    apply_window_winhl(vim.api.nvim_get_current_win(), cursor_in_conflict())
+    UI.winhighlight.set(vim.api.nvim_get_current_win(), CONFLICT_WINHL, cursor_in_conflict())
   end
 end
 
@@ -145,7 +130,7 @@ function M.setup()
             -- 'winhighlight' outlives a buffer swap in its window (nvim-tree, pickers), so clear it
             -- on BufLeave; BufEnter restores it in a refocused window that clear also hit
             local in_conflict = args.event ~= 'BufLeave' and cursor_in_conflict()
-            apply_window_winhl(vim.api.nvim_get_current_win(), in_conflict)
+            UI.winhighlight.set(vim.api.nvim_get_current_win(), CONFLICT_WINHL, in_conflict)
           end,
         }
       )
@@ -201,7 +186,7 @@ function M.setup()
       vim.diagnostic.enable(true, { bufnr = bufnr })
 
       for _, win in ipairs(vim.fn.win_findbuf(bufnr)) do
-        apply_window_winhl(win, false)
+        UI.winhighlight.set(win, CONFLICT_WINHL, false)
       end
     end,
   })

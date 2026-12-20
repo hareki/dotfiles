@@ -18,7 +18,6 @@ local UNMERGED_ICON = Conf.icons.git.UNMERGED
 local FILES = {
   'plain.txt',
   'cursor.txt',
-  'redirects.txt',
   'background.txt',
   'handover.txt',
   'deleted.txt',
@@ -27,7 +26,6 @@ local FILES = {
   'status.txt',
   'separators.txt',
   'separators-merge.txt',
-  'float.txt',
   'swap.txt',
 }
 local INSIDE_LINE = 3
@@ -296,36 +294,6 @@ t.test('the conflict highlights stay on across its ||||||| and ======= lines', f
     end
     resolve(buf)
   end
-end)
-
-t.test("the conflict highlights keep the window's own redirects", function()
-  local buf = edit('redirects.txt')
-  local win = vim.api.nvim_get_current_win()
-  vim.wo[win].winhighlight = 'Normal:NormalFloat'
-  t.cleanup(function()
-    vim.wo[win].winhighlight = ''
-  end)
-
-  detected(buf)
-  move_to(INSIDE_LINE)
-  t.eq(vim.wo[win].winhighlight, 'Normal:NormalFloat,' .. CONFLICT_WINHL, 'after a redirect')
-
-  vim.wo[win].winhighlight = vim.wo[win].winhighlight .. ',FloatBorder:Comment'
-  move_to(1)
-  t.eq(vim.wo[win].winhighlight, 'Normal:NormalFloat,FloatBorder:Comment', 'from between two')
-  resolve(buf)
-end)
-
-t.test('a float opened from a window with the conflict highlights starts without them', function()
-  local buf = edit('float.txt')
-  detected(buf)
-  move_to(INSIDE_LINE)
-  t.eq(vim.wo.winhighlight, CONFLICT_WINHL, 'the window it opens from')
-
-  -- A new window's buffer takes the window options' global values, copied from that window
-  local float = t.float()
-  t.eq(vim.wo[float].winhighlight, '', 'the float')
-  resolve(buf)
 end)
 
 t.test('a buffer Detected while another is current gets its highlights on entry', function()
