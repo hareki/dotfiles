@@ -1,5 +1,6 @@
--- Focus from the Snacks terminals: window moves at an edge or in a full-screen panel go to the next
--- Rex pane, the float hides once a normal window or its panel has focus, hide_others keeps one up
+-- The Snacks terminals: the window a full-screen panel gets, and focus from them (window moves at
+-- an edge or in a full-screen panel go to the next Rex pane, the float hides once a normal window
+-- or its panel has focus, hide_others keeps one up)
 
 local t = require('tests.lib.helpers')
 local terminals = require('core.snacks-nvim.terminals')
@@ -15,16 +16,6 @@ local function close_terminals_after()
       terminal:close()
     end
   end)
-end
-
---- @param count? integer Snacks keys its terminals on the command and count: one panel per count
---- @return snacks.win
-local function open_panel(count)
-  close_terminals_after()
-  return Snacks.terminal.open(
-    { 'sleep', '1000' },
-    { count = count, win = terminals.win_config({ position = 'float' }) }
-  )
 end
 
 --- Press `<A-t>`, with a shell that starts at once
@@ -70,6 +61,25 @@ local function spy_rex()
   return commands
 end
 
+t.test('a full-screen panel takes the whole editor, statusline included, in focus', function()
+  local panel = t.panel()
+
+  t.eq(vim.api.nvim_get_current_win(), panel.win, 'the window in focus')
+  local config = vim.api.nvim_win_get_config(panel.win)
+  t.eq({
+    position = vim.api.nvim_win_get_position(panel.win),
+    width = config.width,
+    height = config.height,
+    border = config.border,
+    title = config.title,
+  }, {
+    position = { 0, 0 },
+    width = vim.o.columns,
+    height = vim.o.lines,
+    border = 'none',
+  }, 'the window: the whole editor, statusline included, without a border or title')
+end)
+
 t.test('a move key goes to the window on that side', function()
   local left, right = split()
 
@@ -105,7 +115,7 @@ end)
 
 t.test('outside Rex, a move key keeps a full-screen panel focused', function()
   split()
-  local panel = open_panel()
+  local panel = t.panel()
   local commands = spy_rex()
 
   t.map_callback('t', '<A-m>')()
@@ -115,7 +125,7 @@ end)
 
 t.test('inside Rex, a move key takes a full-screen panel straight to the next pane', function()
   split()
-  local panel = open_panel()
+  local panel = t.panel()
   local commands = spy_rex()
   t.set(vim.env, 'REX_BLOCK', 'block:test')
 
@@ -167,7 +177,7 @@ end)
 
 t.test('over a full-screen panel, a move key lands on the panel and hides the terminal', function()
   split()
-  local panel = open_panel()
+  local panel = t.panel()
   local terminal = open_floating_terminal()
   local commands = spy_rex()
   t.set(vim.env, 'REX_BLOCK', 'block:test')
@@ -185,7 +195,7 @@ end)
 
 t.test('the floating terminal stays under a full-screen panel opened over it', function()
   local terminal = open_floating_terminal()
-  local panel = open_panel()
+  local panel = t.panel()
   t.settle()
   t.ok(terminal:valid(), 'the terminal still shows')
 
@@ -196,7 +206,7 @@ end)
 
 t.test('a full-screen panel stays when a normal window takes focus', function()
   local win = vim.api.nvim_get_current_win()
-  local panel = open_panel()
+  local panel = t.panel()
 
   vim.api.nvim_set_current_win(win)
   t.settle()
@@ -204,8 +214,8 @@ t.test('a full-screen panel stays when a normal window takes focus', function()
 end)
 
 t.test('hide_others hides every full-screen panel but the one about to toggle', function()
-  local first = open_panel(1)
-  local second = open_panel(2)
+  local first = t.panel(1)
+  local second = t.panel(2)
   t.ok(first:valid(), 'the first panel hid under the second')
 
   terminals.hide_others(second.buf)

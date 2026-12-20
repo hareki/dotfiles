@@ -334,6 +334,22 @@ function M.claude()
   return started, quit
 end
 
+--- A plain full-screen panel until the test ends: a terminal running `sleep`, in the window config
+--- every panel builds on
+--- @param count? integer Snacks keys its terminals on the command and count: one panel per count
+--- @return snacks.win
+function M.panel(count)
+  local terminals = require('core.snacks-nvim.terminals')
+  local panel = Snacks.terminal.open(
+    { 'sleep', '1000' },
+    { count = count, win = terminals.win_config({ position = 'float' }) }
+  )
+  M.cleanup(function()
+    panel:close()
+  end)
+  return panel
+end
+
 --- Close a Snacks picker and wait for the teardown snacks schedules
 --- @param picker snacks.Picker
 function M.close_picker(picker)
