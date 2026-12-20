@@ -383,15 +383,20 @@ function M.lazygit()
   return terminal, started_with
 end
 
---- A plain full-screen panel until the test ends: a terminal running `sleep`, in the window config
---- every panel builds on
---- @param count? integer Snacks keys its terminals on the command and count: one panel per count
+--- The plain panels opened so far: Snacks keys its terminals on the command and count, so each one
+--- takes the next count
+local panels = 0
+
+--- A plain full-screen panel until the test ends, a new one on each call: a terminal running
+--- `sleep`, in the window config every panel builds on
+--- @param pane_title? string The Rex pane's title while it shows (core.snacks-nvim.pane-title)
 --- @return snacks.win
-function M.panel(count)
+function M.panel(pane_title)
   local terminals = require('core.snacks-nvim.terminals')
+  panels = panels + 1
   local panel = Snacks.terminal.open(
     { 'sleep', '1000' },
-    { count = count, win = terminals.win_config({ position = 'float' }) }
+    { count = panels, win = terminals.win_config({ position = 'float' }, pane_title) }
   )
   M.cleanup(function()
     panel:close()

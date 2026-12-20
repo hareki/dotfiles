@@ -214,8 +214,8 @@ t.test('a full-screen panel stays when a normal window takes focus', function()
 end)
 
 t.test('hide_others hides every full-screen panel but the one about to toggle', function()
-  local first = t.panel(1)
-  local second = t.panel(2)
+  local first = t.panel()
+  local second = t.panel()
   t.ok(first:valid(), 'the first panel hid under the second')
 
   terminals.hide_others(second.buf)

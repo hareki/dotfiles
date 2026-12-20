@@ -1,9 +1,10 @@
--- core.snacks-nvim.pane-title: the Rex pane takes the title of the full-screen panel up (the
--- agent's, Lazygit's), and Rex's own name for it back once none is, unless the pane has a name of
--- its own
+-- core.snacks-nvim.pane-title: the Rex pane takes the title of the full-screen panel up, and Rex's
+-- own name for it back once none is, unless the pane has a name of its own. The rules run on plain
+-- panels; each real panel (Lazygit's, the agent's) checks its title and its own way of leaving
 
 local t = require('tests.lib.helpers')
 local pane_title = require('core.snacks-nvim.pane-title')
+local terminals = require('core.snacks-nvim.terminals')
 
 local BLOCK = 'block:01a22f7d-4a21-7bd3-b244-c3a2a81b81fb'
 
@@ -47,12 +48,11 @@ local function in_rex(label)
   return sent, calls
 end
 
---- Open the agent panel through <A-a>, on a stand-in Claude that runs until the test ends
---- @return fun() quit Quit its Claude (see t.claude())
-local function open_panel()
-  local _, quit = t.claude()
-  t.press('<A-a>')
-  return quit
+--- Show a plain panel titled `title` in place of the panel up, as each panel's toggle does
+--- @param title string
+local function show_in_place(title)
+  terminals.hide_others(nil)
+  t.panel(title)
 end
 
 --- @param list any[]
@@ -70,42 +70,29 @@ local function osc(title)
   return string.format('\27]2;%s\27\\', title)
 end
 
-t.test('an unnamed pane takes the title while the panel shows, cleared once it hides', function()
+t.test('an unnamed pane takes the title while a panel shows, cleared once none is up', function()
   local sent = in_rex('shell')
-  open_panel()
+  local panel = t.panel('Panel')
   wait_count(sent, 1, 'the title')
-  t.eq(sent[1], osc('Claude Code'))
+  t.eq(sent[1], osc('Panel'))
 
-  t.press('<A-a>')
+  panel:hide()
   wait_count(sent, 2, 'the title cleared')
   t.eq(sent[2], osc(''))
 
-  t.press('<A-a>')
+  panel:show()
   wait_count(sent, 3, 'the title again')
-  t.eq(sent[3], osc('Claude Code'))
-end)
-
-t.test("Lazygit's panel titles the pane after itself", function()
-  local sent = in_rex('shell')
-  t.lazygit()
-  t.press('<A-g>')
-  wait_count(sent, 1, 'the title')
-  t.eq(sent[1], osc('Git Changes'))
-
-  t.press('<A-g>')
-  wait_count(sent, 2, 'the title cleared')
-  t.eq(sent[2], osc(''))
+  t.eq(sent[3], osc('Panel'))
 end)
 
 t.test('a panel shown in place of another retitles the pane, asking Rex nothing more', function()
   local sent, calls = in_rex('shell')
-  t.lazygit()
-  open_panel()
-  wait_count(sent, 1, "the agent's title")
+  t.panel('First')
+  wait_count(sent, 1, "the first panel's title")
 
-  t.press('<A-g>')
-  wait_count(sent, 2, "Lazygit's title")
-  t.eq(sent[2], osc('Git Changes'))
+  show_in_place('Second')
+  wait_count(sent, 2, "the second panel's title")
+  t.eq(sent[2], osc('Second'))
   t.eq(#calls, 1, 'the label reads')
 end)
 
@@ -115,44 +102,43 @@ t.test('a panel shown in place of another before the CLI answers takes the title
   fake_rex(function(_, on_exit)
     pending[#pending + 1] = on_exit
   end)
-  t.lazygit()
-  open_panel()
-  wait_count(pending, 1, "the label read for the agent's panel")
+  t.panel('First')
+  wait_count(pending, 1, 'the label read for the first panel')
 
-  t.press('<A-g>')
-  wait_count(pending, 2, "the label read for Lazygit's panel")
+  show_in_place('Second')
+  wait_count(pending, 2, 'the label read for the second panel')
   pending[1](answer('shell'))
   pending[2](answer('shell'))
   wait_count(sent, 1, 'the title')
   t.settle()
 
-  t.eq(sent, { osc('Git Changes') })
+  t.eq(sent, { osc('Second') })
 end)
 
-t.test('the title clears when the panel closes while unfocused', function()
+t.test('the title clears when a panel closes while unfocused', function()
   local sent = in_rex('shell')
   local code_win = vim.api.nvim_get_current_win()
-  local quit = open_panel()
+  local panel = t.panel('Panel')
   wait_count(sent, 1, 'the title')
 
   vim.api.nvim_set_current_win(code_win)
   t.settle()
-  quit()
+  panel:close()
   wait_count(sent, 2, 'the title cleared')
   t.eq(sent[2], osc(''))
 end)
 
 t.test('a pane whose name was cleared counts as unnamed', function()
   local sent = in_rex('Block ' .. BLOCK:sub(-8))
-  open_panel()
+  t.panel('Panel')
   wait_count(sent, 1, 'the title')
 end)
 
 t.test('a named pane keeps its title', function()
   local sent, calls = in_rex('My Pane')
-  open_panel()
+  local panel = t.panel('Panel')
   wait_count(calls, 1, 'the label read')
-  t.press('<A-a>')
+  panel:hide()
   t.settle()
 
   t.eq(sent, {})
@@ -164,10 +150,10 @@ t.test('a panel hidden before the CLI answers leaves the title alone', function(
   fake_rex(function(_, on_exit)
     pending[#pending + 1] = on_exit
   end)
-  open_panel()
+  local panel = t.panel('Panel')
   wait_count(pending, 1, 'the label read')
 
-  t.press('<A-a>')
+  panel:hide()
   t.settle()
   pending[1](answer('shell'))
   t.settle()
@@ -178,9 +164,34 @@ end)
 t.test('outside a Rex pane nothing is asked or sent', function()
   local sent, calls = in_rex('shell')
   t.set(vim.env, 'REX_BLOCK', nil)
-  open_panel()
+  t.panel('Panel')
   t.settle()
 
   t.eq(calls, {})
   t.eq(sent, {})
+end)
+
+t.test("Lazygit's panel titles the pane after itself, cleared once <A-g> closes it", function()
+  local sent = in_rex('shell')
+  t.lazygit()
+  t.press('<A-g>')
+  wait_count(sent, 1, 'the title')
+  t.eq(sent[1], osc('Git Changes'))
+
+  t.press('<A-g>')
+  wait_count(sent, 2, 'the title cleared')
+  t.eq(sent[2], osc(''))
+end)
+
+-- Last: claudecode.nvim stays loaded for every test after the one that loads it
+t.test("the agent's panel titles the pane after itself, cleared once <A-a> hides it", function()
+  local sent = in_rex('shell')
+  t.claude()
+  t.press('<A-a>')
+  wait_count(sent, 1, 'the title')
+  t.eq(sent[1], osc('Claude Code'))
+
+  t.press('<A-a>')
+  wait_count(sent, 2, 'the title cleared')
+  t.eq(sent[2], osc(''))
 end)
