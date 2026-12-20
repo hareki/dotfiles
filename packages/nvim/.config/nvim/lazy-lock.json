@@ -2,7 +2,7 @@
   "ai-commit-msg.nvim": { "branch": "main", "commit": "a8eb67ca531da5965660d4cfcd7ded88d2d95af1" },
   "auto-session": { "branch": "main", "commit": "5c666c3d1e3680386bf25319512fabee95d5e260" },
   "blink-cmp-conventional-commits": { "branch": "main", "commit": "28f46593ef5e03ba7525bdf6075be0c56c6ceb55" },
-  "blink-cmp-dat-word": { "branch": "main", "commit": "0c58fe92bd94710c52a5cb3a89c63a47bc851733" },
+  "blink-cmp-dat-word": { "branch": "main", "commit": "32a5031eaeaf9b2d79497c33a1d5d530cdee6771" },
   "blink-ripgrep.nvim": { "branch": "main", "commit": "38b486f64ba8e0a1f0e07d608ff0051789cc5c76" },
   "blink.cmp": { "branch": "main", "commit": "78336bc89ee5365633bcf754d93df01678b5c08f" },
   "blink.compat": { "branch": "main", "commit": "1454f14a8d855a578ceeba77c62538fa1459a67c" },
