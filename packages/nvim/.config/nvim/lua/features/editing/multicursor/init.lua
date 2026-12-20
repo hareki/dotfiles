@@ -8,16 +8,11 @@ local utils = Defer.on_exported_call('features.editing.multicursor.utils')
 
 return {
   UI.catppuccin(function(palette)
-    local follow_fg = palette.green
-    local nofollow_fg = palette.red
-    local follow_bg = UI.color.blend_hex(palette.mantle, follow_fg)
-    local nofollow_bg = UI.color.blend_hex(palette.mantle, nofollow_fg)
-
     return {
       -- Relinked to the current buffer's 'follow' by utils.sync_color()
       MCursor = { link = 'MCursorNoFollow' },
-      MCursorFollow = { bg = follow_bg, fg = follow_fg },
-      MCursorNoFollow = { bg = nofollow_bg, fg = nofollow_fg },
+      MCursorFollow = { bg = palette.green, fg = palette.mantle },
+      MCursorNoFollow = { bg = palette.red, fg = palette.mantle },
     }
   end),
 
