@@ -2,6 +2,8 @@ local PREFIX = 'Coding Agent: '
 
 --- @module 'features.ai.claudecode-nvim.session'
 local session = Defer.on_exported_call('features.ai.claudecode-nvim.session')
+--- @module 'features.ai.claudecode-nvim.done'
+local done = Defer.on_exported_call('features.ai.claudecode-nvim.done')
 
 return {
   UI.which_key({
@@ -13,17 +15,16 @@ return {
     },
   }),
 
-  -- The panel's Claude session rides in the nvim session, so the next nvim here resumes it
+  -- The agent pane's Claude session rides in the nvim session, so the next nvim here resumes it
   {
     'auto-session',
     opts = {
       pre_restore_cmds = {
         function()
-          local panel = require('features.ai.claudecode-nvim.panel')
+          local pane = require('features.ai.claudecode-nvim.pane')
 
-          -- The restore wipes every buffer, and claudecode.nvim reports the Claude a wipe stops as
-          -- failed; its own close reports nothing
-          if panel.buf() then
+          -- The restored session brings a Claude session of its own, for a pane of its own
+          if pane.block() then
             vim.cmd.ClaudeCodeClose()
           end
         end,
@@ -36,18 +37,24 @@ return {
 
   {
     'hareki/claudecode.nvim',
+    -- Where the fork keeps what the agent pane needs (`rex_zoom`, `get_active_pane`), off its main
+    branch = 'rex-agent-pane',
     cmd = 'ClaudeCode',
+    init = function()
+      -- The way to the agent pane takes the terminal's focus off nvim, the one sign nvim gets that
+      -- the pane may show now
+      vim.api.nvim_create_autocmd('FocusLost', {
+        group = vim.api.nvim_create_augroup('features.ai.claudecode-nvim.finish-seen', {}),
+        callback = done.look,
+      })
+    end,
     keys = {
       {
+        -- Rex sends it for cmd+a, and takes nvim's pane back on the same key in the agent's
+        -- (rex's `features/coding-agent.lua`)
         '<A-a>',
-        function()
-          local terminals = require('core.snacks-nvim.terminals')
-          local panel = require('features.ai.claudecode-nvim.panel')
-
-          terminals.hide_others(panel.buf())
-          vim.cmd.ClaudeCode()
-        end,
-        desc = PREFIX .. 'Toggle',
+        '<cmd>ClaudeCodeFocus<cr>',
+        desc = PREFIX .. 'Go to Pane',
         mode = { 'n', 'x', 't', 'i' },
       },
       {
@@ -79,22 +86,17 @@ return {
       },
     },
 
-    opts = function()
-      local terminals = require('core.snacks-nvim.terminals')
-
-      return {
-        -- A function, so the start after an nvim session restore resumes the Claude session
-        terminal_cmd = session.command,
-        focus_after_send = true,
-        terminal = {
-          provider = 'snacks',
-          -- TODO: show Claude's icon on the Rex tab too once Rex lets a program set its icon:
-          -- https://discord.com/channels/1546797889009881158/1560621700255588372
-          --- @module "snacks"
-          --- @type snacks.win.Config | {}
-          snacks_win_opts = terminals.win_config({ position = 'float' }, 'Claude Code'),
-        },
-      }
-    end,
+    opts = {
+      -- A function, so the start after an nvim session restore resumes the Claude session
+      terminal_cmd = session.command,
+      focus_after_send = true,
+      -- The pane starts from Rex's environment, not nvim's: Claude's hooks find this nvim by it
+      env = { NVIM = vim.v.servername },
+      terminal = {
+        provider = 'rex',
+        -- The agent's pane and nvim's take turns filling the tab
+        provider_opts = { rex_zoom = true },
+      },
+    },
   },
 }

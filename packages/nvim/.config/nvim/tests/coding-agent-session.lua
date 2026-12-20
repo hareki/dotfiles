@@ -1,10 +1,10 @@
--- features.ai.claudecode-nvim.session: the panel's Claude session travels in the nvim session, and
--- a panel's first start after a restore resumes it; tests/entry-points.lua runs the hook itself
+-- features.ai.claudecode-nvim.session: the agent pane's Claude session travels in the nvim session,
+-- and a pane's first start after a restore resumes it; tests/entry-points.lua runs the hook itself
 
 local t = require('tests.lib.helpers')
 local auto_session = require('auto-session')
 local auto_session_config = require('auto-session.config')
-local panel = require('features.ai.claudecode-nvim.panel')
+local pane = require('features.ai.claudecode-nvim.pane')
 local session = require('features.ai.claudecode-nvim.session')
 
 local ID = '2f713e74-6c61-4eb1-9a81-8b3fa75cc447'
@@ -43,9 +43,9 @@ t.test('auto-session saves the session with the nvim session and restores it', f
   reset()
   private_sessions()
 
-  local started = t.claude()
+  local agent = t.claude()
   t.press('<A-a>')
-  session.report(ID, transcript(), started(1).pid)
+  session.report(ID, transcript(), agent.started(1).pid)
   t.ok(auto_session.save_session('with a Claude session'), 'saved')
   session.forget()
   t.ok(auto_session.save_session('without one'), 'saved')
@@ -58,21 +58,21 @@ t.test('auto-session saves the session with the nvim session and restores it', f
 
   t.ok(auto_session.restore_session('with a Claude session'), 'restored')
   t.press('<A-a>')
-  t.eq(started(2).args, RESUME, 'the restore closed the panel, and its next start resumes')
+  t.eq(agent.started(2).args, RESUME, 'the restore closed the pane, and its next start resumes')
 end)
 
-t.test('a restore closes the running panel without reporting its Claude as failed', function()
+t.test('a restore closes the running pane without reporting its Claude as failed', function()
   reset()
   private_sessions()
   t.ok(auto_session.save_session('another'), 'saved')
-  local started = t.claude()
+  local agent = t.claude()
   t.press('<A-a>')
-  started(1)
+  agent.started(1)
   local notices = t.notices()
 
   -- As the session picker restores
   t.ok(auto_session.autosave_and_restore('another'), 'restored')
-  t.eq(panel.buf(), nil, 'the panel is gone')
+  t.eq(pane.block(), nil, 'the pane is gone')
   -- claudecode.nvim schedules its notices
   t.settle()
   local errors = vim.tbl_filter(function(notice)
@@ -81,14 +81,14 @@ t.test('a restore closes the running panel without reporting its Claude as faile
   t.eq(errors, {})
 end)
 
-t.test('only the Claude of the panel is recorded', function()
+t.test('only the Claude of the pane is recorded', function()
   reset()
   session.report(ID, transcript(), tostring(vim.uv.os_getpid()))
-  t.eq(session.save(), nil, 'no panel yet')
+  t.eq(session.save(), nil, 'no pane yet')
 
-  local started = t.claude()
+  local agent = t.claude()
   t.press('<A-a>')
-  local pid = started(1).pid
+  local pid = agent.started(1).pid
   session.report(ID, transcript(), tostring(tonumber(pid) + 1))
   t.eq(session.save(), nil, 'a Claude with another pid')
 
@@ -97,62 +97,62 @@ t.test('only the Claude of the panel is recorded', function()
   t.eq(session.save(), nil, 'no pid')
 
   session.report(ID, transcript(), pid)
-  t.eq(vim.json.decode(t.ok(session.save())).id, ID, "the panel's own")
+  t.eq(vim.json.decode(t.ok(session.save())).id, ID, "the pane's own")
 end)
 
 t.test('a restored session is resumed by the first start only', function()
   reset()
-  local started, quit = t.claude()
+  local agent = t.claude()
   t.press('<A-a>')
-  session.report(ID, transcript(), started(1).pid)
-  quit()
+  session.report(ID, transcript(), agent.started(1).pid)
+  agent.quit()
   t.press('<A-a>')
-  t.eq(started(2).args, {}, 'a session of this nvim is not one to resume')
-  quit()
+  t.eq(agent.started(2).args, {}, 'a session of this nvim is not one to resume')
+  agent.quit()
 
   restore(session.save())
   t.press('<A-a>')
-  t.eq(started(3).args, RESUME, 'the first start')
-  quit()
+  t.eq(agent.started(3).args, RESUME, 'the first start')
+  agent.quit()
   t.press('<A-a>')
-  t.eq(started(4).args, {}, 'a start after it is fresh')
+  t.eq(agent.started(4).args, {}, 'a start after it is fresh')
   t.eq(vim.json.decode(t.ok(session.save())).id, ID, 'saved again before Claude has reported')
 end)
 
-t.test('a toggle of the running panel leaves the restored session to the next start', function()
+t.test('a press with the pane running leaves the restored session to the next start', function()
   reset()
-  local started, quit = t.claude()
+  local agent = t.claude()
   t.press('<A-a>')
-  started(1)
+  agent.started(1)
   restore(vim.json.encode({ id = ID, transcript = transcript() }))
 
-  -- claudecode.nvim asks for its command on a toggle too
+  -- claudecode.nvim asks for its command on every press
   t.press('<A-a>')
   t.press('<A-a>')
-  quit()
+  agent.quit()
   t.press('<A-a>')
-  t.eq(started(2).args, RESUME, 'the next start')
+  t.eq(agent.started(2).args, RESUME, 'the next start')
 end)
 
-t.test('a restored session no panel took is saved again', function()
+t.test('a restored session no pane took is saved again', function()
   reset()
-  local started = t.claude()
+  local agent = t.claude()
   t.press('<A-a>')
-  session.report(ID, transcript(), started(1).pid)
+  session.report(ID, transcript(), agent.started(1).pid)
   local data = session.save()
 
   restore(data)
   t.eq(vim.json.decode(t.ok(session.save())).id, ID)
 end)
 
-t.test('a /clear moves the panel to the session Claude reports next', function()
+t.test('a /clear moves the pane to the session Claude reports next', function()
   reset()
   local other = '11111111-2222-3333-4444-555555555555'
   restore(vim.json.encode({ id = ID, transcript = transcript() }))
 
-  local started = t.claude()
+  local agent = t.claude()
   t.press('<A-a>')
-  local start = started(1)
+  local start = agent.started(1)
   t.eq(start.args, RESUME)
   session.report(other, transcript(), start.pid)
   t.eq(vim.json.decode(t.ok(session.save())).id, other)
@@ -163,21 +163,21 @@ t.test('a session that never got a prompt is not resumed', function()
   local missing = vim.fs.joinpath(vim.uv.cwd(), 'claude-projects', 'never-written.jsonl')
   restore(vim.json.encode({ id = ID, transcript = missing }))
 
-  local started = t.claude()
+  local agent = t.claude()
   t.press('<A-a>')
-  t.eq(started(1).args, {}, 'Claude has no conversation to resume')
+  t.eq(agent.started(1).args, {}, 'Claude has no conversation to resume')
   t.eq(session.save(), nil, 'and it is dropped')
 end)
 
 t.test('an nvim session without a Claude session leaves none of the one before', function()
   reset()
-  local started, quit = t.claude()
+  local agent = t.claude()
   t.press('<A-a>')
-  session.report(ID, transcript(), started(1).pid)
+  session.report(ID, transcript(), agent.started(1).pid)
 
   restore(nil)
-  quit()
+  agent.quit()
   t.eq(session.save(), nil)
   t.press('<A-a>')
-  t.eq(started(2).args, {})
+  t.eq(agent.started(2).args, {})
 end)

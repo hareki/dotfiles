@@ -58,8 +58,12 @@ _Avoid_: tooltip, overlay; popup for a float tied to no window (a picker, a pane
 The window a popup opened from.
 
 **Full-screen panel**:
-A float over the whole editor: lazygit and the coding agent.
+A float over the whole editor: lazygit.
 _Avoid_: modal, fullscreen terminal
+
+**Agent pane**:
+The Rex pane beside nvim's own that claudecode.nvim runs the coding agent in. It and nvim's pane take turns filling the tab.
+_Avoid_: agent panel, Claude terminal
 
 **Side panel**:
 A split docked beside the code at a fraction of the editor's width: the file tree out of its float, the diagnostics list, search and replace.

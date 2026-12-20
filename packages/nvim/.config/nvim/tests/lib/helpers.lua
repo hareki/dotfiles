@@ -283,55 +283,122 @@ function M.child()
   return chan
 end
 
---- A stand-in Claude for the agent panel until the test ends: a `claude` first on the PATH that
---- records each start and runs until a line is typed in it, as `/exit` ends Claude. <A-a> starts it
---- in the panel, loading claudecode.nvim on the first press; the panel's Claude is stopped when the
---- test ends
---- @return fun(nth: integer): { pid: string, args: string[] } started Its `nth` start in the test,
---- once it has started: the pid its hooks report ($CLAUDE_PID) and the arguments
---- @return fun() quit Quit the panel's Claude, and wait for claudecode.nvim to close the panel
+--- @class tests.lib.helpers.Agent
+--- @field started fun(nth: integer): { pid: string, nvim: string, args: string[] } The stand-in's `nth` start in the test, once it has started: the pid its hooks report ($CLAUDE_PID), the $NVIM they reach nvim by, and the arguments
+--- @field quit fun() Quit the pane's Claude, and wait for Rex to close its pane
+--- @field leave fun() Zoom nvim's pane over the agent's, as cmd+a in the agent's pane does (rex's `features/coding-agent.lua`)
+--- @field rex fun(args: string[], input?: string): table Ask the test's Rex server, for its JSON
+--- @field editor string The block standing in for nvim's own
+
+--- A stand-in Claude for the agent pane until the test ends, on a Rex server of the test's own.
+--- nvim's block there is a pane running `cat`, and a `claude` first on the PATH records each start
+--- and runs until a line is typed in it, as `/exit` ends Claude. <A-a> starts it in a pane beside
+--- that block, loading claudecode.nvim on the first press. The pane's Claude and the server are
+--- stopped when the test ends
+--- @return tests.lib.helpers.Agent
 function M.claude()
-  local panel = require('features.ai.claudecode-nvim.panel')
+  local pane = require('features.ai.claudecode-nvim.pane')
   local bin = vim.fs.joinpath(vim.uv.cwd(), 'claude-bin')
   local log = vim.fs.joinpath(vim.uv.cwd(), 'claude-starts')
   if not vim.uv.fs_stat(bin) then
     vim.fn.mkdir(bin, 'p')
     vim.fn.writefile({
       '#!/bin/sh',
-      string.format('printf "%%s %%s\\n" "$$" "$*" >> %s', vim.fn.shellescape(log)),
+      string.format('printf "%%s\\t%%s\\t%%s\\n" "$$" "$NVIM" "$*" >> %s', vim.fn.shellescape(log)),
       'read -r _',
     }, vim.fs.joinpath(bin, 'claude'))
     vim.fn.setfperm(vim.fs.joinpath(bin, 'claude'), 'rwxr-xr-x')
   end
 
-  M.set(vim.env, 'PATH', bin .. ':' .. vim.env.PATH)
+  -- Under /tmp: a socket path holds about a hundred characters, and $TMPDIR takes half of them
+  local dir = assert(vim.uv.fs_mkdtemp('/tmp/nvim-tests-rex.XXXXXX'))
+  local server = string.format('unix://%s/rex.sock', dir)
+  vim.fn.mkdir(vim.fs.joinpath(dir, 'home'))
+  -- Its panes start from its environment: a scratch one, where no shell startup file of the
+  -- user's runs. No config and no saved sessions, so it holds only the panes the test starts
+  local daemon = vim.system({
+    vim.fn.exepath('rex'),
+    'server',
+    'run',
+    '--listen',
+    server,
+    '--state-dir',
+    vim.fs.joinpath(dir, 'state'),
+    '--restore=false',
+    '--config',
+    '/dev/null',
+  }, {
+    clear_env = true,
+    env = {
+      HOME = vim.fs.joinpath(dir, 'home'),
+      USER = vim.env.USER,
+      LOGNAME = vim.env.USER,
+      SHELL = '/bin/zsh',
+      LANG = 'en_US.UTF-8',
+      PATH = '/usr/bin:/bin:/usr/sbin:/sbin',
+      TMPDIR = dir .. '/',
+    },
+  })
   M.cleanup(function()
-    if panel.buf() then
-      vim.cmd.ClaudeCodeClose()
-    end
+    daemon:kill('sigterm')
+    daemon:wait(2000)
+    vim.fn.delete(dir, 'rf')
     vim.fn.delete(log)
   end)
+  M.wait_for(function()
+    return vim.uv.fs_stat(vim.fs.joinpath(dir, 'rex.sock')) ~= nil
+  end, 'the Rex server to listen', 5000)
 
-  local function started(nth)
-    local line = M.await(function()
-      local lines = vim.uv.fs_stat(log) and vim.fn.readfile(log) or {}
-      return lines[nth]
-    end, string.format('start %d of the stand-in claude', nth))
-    local fields = vim.split(line, ' ', { trimempty = true })
-    return { pid = table.remove(fields, 1), args = fields }
+  local function rex(args, input)
+    local command = vim.list_extend({ 'rex', '--autostart=false', '-S', server }, args)
+    local result = vim.system(command, { text = true, stdin = input }):wait(5000)
+    M.eq(result.code, 0, string.format('rex %s: %s', table.concat(args, ' '), result.stderr))
+    return result.stdout ~= '' and vim.json.decode(result.stdout) or {}
   end
 
-  local function quit()
-    local buf = M.ok(panel.buf(), 'no agent panel to quit')
-    -- Typed, not a wipe: the stand-in reads it and exits before claudecode.nvim wipes the buffer,
-    -- while a terminal wiped with input pending hangs the next vim.wait
-    vim.api.nvim_chan_send(vim.bo[buf].channel, '\r')
-    M.wait_for(function()
-      return not vim.api.nvim_buf_is_valid(buf)
-    end, 'claudecode.nvim to close the panel')
-  end
+  local created = rex({ 'new', 'nvim', '--json', '--shell=none', '--', '/bin/cat' })
+  local editor = created.initial_windows[1].block_ids[1]
 
-  return started, quit
+  M.set(vim.env, 'PATH', bin .. ':' .. vim.env.PATH)
+  -- What a pane of that server would give nvim: the plugin and the config ask Rex through them
+  M.set(vim.env, 'REX_SERVER', server)
+  M.set(vim.env, 'REX_BLOCK', editor)
+  M.set(vim.env, 'REX_SESSION', nil)
+  -- The last one registered, so the server still answers the close
+  M.cleanup(function()
+    if pane.block() then
+      vim.cmd.ClaudeCodeClose()
+    end
+  end)
+
+  --- @type tests.lib.helpers.Agent
+  return {
+    rex = rex,
+    editor = editor,
+    started = function(nth)
+      local line = M.await(function()
+        local lines = vim.uv.fs_stat(log) and vim.fn.readfile(log) or {}
+        return lines[nth]
+      end, string.format('start %d of the stand-in claude', nth))
+      local pid, nvim, args = unpack(vim.split(line, '\t'))
+      return { pid = pid, nvim = nvim, args = vim.split(args, ' ', { trimempty = true }) }
+    end,
+    quit = function()
+      local block = M.ok(pane.block(), 'no agent pane to quit')
+      -- The stand-in reads the line and exits, and Rex closes the pane of a program that ended
+      rex({ 'send', '-b', block }, '\r')
+      M.wait_for(function()
+        return not pane.running()
+      end, 'Rex to close the agent pane')
+      -- claudecode.nvim goes by what it last knew of the pane until the event loop turns, and a
+      -- press right after this would still be in that turn
+      vim.wait(1)
+    end,
+    leave = function()
+      local zoom = vim.json.encode({ block_id = editor, zoom = true })
+      rex({ 'api', 'call', '-s', editor, 'session.zoom_block', zoom })
+    end,
+  }
 end
 
 --- Close a Snacks picker and wait for the teardown snacks schedules

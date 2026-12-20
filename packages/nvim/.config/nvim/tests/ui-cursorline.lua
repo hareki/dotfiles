@@ -167,7 +167,7 @@ t.test(
   function()
     local c = child()
 
-    -- As the coding agent's panel: the floating terminal takes the mode over from it
+    -- As a full-screen panel: the floating terminal takes the mode over from it
     c.lua([[vim.cmd('vsplit | terminal')]])
     c.input('i')
     c.wait('t')

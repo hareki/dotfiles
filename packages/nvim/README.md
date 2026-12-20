@@ -35,7 +35,7 @@ that stay rebased on upstream.
 - 🚀 Starts in ~28ms with no file, \~47ms on a small Lua file, \~140ms on a TypeScript file (`:Lazy profile`)
 - 🪟 One floating layout for the Snacks picker, the file tree and their previews
 - ⌨️ <kbd>Tab</kbd> moves focus between a list and its preview, <kbd>Ctrl-t</kbd> docks a float as a side panel
-- 🤖 Claude Code in a full-screen terminal, next-edit predictions and AI completion items
+- 🤖 Claude Code in a Rex pane of its own that takes turns with Neovim's filling the tab, next-edit predictions and AI completion items
 - 🧠 TypeScript errors rendered as readable Markdown in the diagnostic hover
 - 🎨 Catppuccin Mocha everywhere, with one color per mode on the statusline and the cursor line number
 - 🍴 26 plugin forks, each a few commits on top of upstream

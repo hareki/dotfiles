@@ -8,7 +8,7 @@ local M = {}
 --- @type snacks.win.Config
 local TERMINAL_MODE = {
   keys = {
-    -- Snacks' double <Esc> exit swallows the second press (Claude's rewind, Lazygit's popups), and
+    -- Snacks' double <Esc> exit swallows the second press (Lazygit's popups), and
     -- the global <Esc><Esc> would hold each one for 'timeoutlen'; `expr` sends this rhs as keys
     term_normal = { '<Esc>', '<Esc>', mode = 't', expr = true, desc = 'Send Escape' },
   },
@@ -61,8 +61,7 @@ function M.sync_search_highlight(win)
 end
 
 --- Window config of a full-screen panel: the whole editor, which hide_others detects, in Terminal
---- mode. No border or title, and the statusline covered: its app's own icon tells it runs in nvim.
---- A merge, not a Snacks style, which would lose `on_buf` to the claudecode.nvim fork's own
+--- mode. No border or title, and the statusline covered: its app's own icon tells it runs in nvim
 --- @param overrides snacks.win.Config|{} The panel's own options (position, backdrop)
 --- @param pane_title? string The Rex pane's title while the panel shows (core.snacks-nvim.pane-title)
 --- @return snacks.win.Config
@@ -83,7 +82,7 @@ function M.pane_title(terminal)
   return vim.b[terminal.buf][PANE_TITLE_VAR]
 end
 
---- Whether `terminal` is up as a full-screen panel; `valid()` alone misses the agent's hidden float
+--- Whether `terminal` is up as a full-screen panel; `valid()` alone misses a float hidden in place
 --- @param terminal snacks.win
 --- @param full utils.ui.layout.WinConfig The whole editor, to compare against
 --- @return boolean

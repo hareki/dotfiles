@@ -1,6 +1,6 @@
-local panel = require('features.ai.claudecode-nvim.panel')
+local pane = require('features.ai.claudecode-nvim.pane')
 
---- The panel's Claude session, saved with the nvim session so the next nvim here resumes it
+--- The agent pane's Claude session, saved with the nvim session so the next nvim here resumes it
 --- Entry point: the SessionStart hook calls `report()` (`--remote-expr`): path and name stay stable
 --- @class features.ai.claudecode-nvim.session
 local M = {}
@@ -12,8 +12,8 @@ local CLAUDE = 'claude'
 --- @field transcript string The conversation's file. Claude writes it with the first prompt, and resumes nothing without it
 
 --- @class features.ai.claudecode-nvim.session.State
---- @field session? features.ai.claudecode-nvim.session.Session The last one the panel ran, here or in the nvim whose session was restored
---- @field restored boolean Whether `session` came with a restored nvim session and no panel has started since
+--- @field session? features.ai.claudecode-nvim.session.Session The last one the pane ran, here or in the nvim whose session was restored
+--- @field restored boolean Whether `session` came with a restored nvim session and no pane has started since
 
 --- @type features.ai.claudecode-nvim.session.State
 local state = {
@@ -21,12 +21,12 @@ local state = {
   restored = false,
 }
 
---- Record the session the panel's Claude runs; a `/clear` or a `/resume` reports again
+--- Record the session the pane's Claude runs; a `/clear` or a `/resume` reports again
 --- @param id string
 --- @param transcript string
 --- @param pid string The reporting Claude's
 function M.report(id, transcript, pid)
-  if not panel.runs(pid) then
+  if not pane.runs(pid) then
     return
   end
 
@@ -58,15 +58,14 @@ end
 --- Only the first start after a restore resumes the restored session
 --- @return string
 function M.command()
-  if panel.buf() then
+  local session = state.restored and state.session
+  -- A running pane leaves the restored session to the next start. Rex is asked, and only while
+  -- a session waits: claudecode.nvim may not have seen yet that its pane closed by itself
+  if not session or pane.running() then
     return CLAUDE
   end
 
-  local session = state.restored and state.session
   state.restored = false
-  if not session then
-    return CLAUDE
-  end
 
   -- A session that never got a prompt
   if not vim.uv.fs_stat(session.transcript) then

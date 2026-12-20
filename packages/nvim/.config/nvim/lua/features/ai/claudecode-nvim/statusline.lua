@@ -2,7 +2,7 @@
 --- @class features.ai.claudecode-nvim.statusline
 local M = {}
 
---- @return boolean unseen Whether the agent finished with its panel out of sight
+--- @return boolean unseen Whether the agent finished with its pane out of sight
 function M.cond()
   local done = require('features.ai.claudecode-nvim.done')
   return done.unseen()

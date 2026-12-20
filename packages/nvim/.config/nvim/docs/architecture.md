@@ -82,7 +82,7 @@ Tools elsewhere in the dotfiles reach into nvim through an **entry point**, in f
 - **`--remote-expr`**: a shell script calls a module's function in a running nvim
 - **Reading the file**: a tool loads a `config/` module straight off disk
 - **The environment**: a tool that opens nvim as its editor sets `NVIM_INTEGRATION`, which boots nvim in **integration** mode. The values it accepts are the hosts in `utils/ui/integration.lua`.
-- **Keys**: Rex, the terminal nvim runs in, turns some of its own keys into keys nvim maps. The Rex config's `features/key-forwarding.lua` names that key in each `-- nvim:` comment, and its `navigate` action (`features/pane-navigation.lua`) hands a pane move to nvim as an alt key.
+- **Keys**: Rex, the terminal nvim runs in, turns some of its own keys into keys nvim maps. The Rex config's `features/key-forwarding.lua` names that key in each `-- nvim:` comment, and its `navigate` action (`features/pane-navigation.lua`) hands a pane move to nvim as an alt key. Its `toggle_coding_agent` action (`features/coding-agent.lua`) sends cmd+a as alt+a from every pane but the **agent pane**, where it zooms nvim's pane again.
 
 Rex also starts a bare `nvim` again after a server restart, but only while the command `core/auto-session/rex-resume.lua` reports is the one the Rex config's `features/resume-rules.lua` trusts.
 

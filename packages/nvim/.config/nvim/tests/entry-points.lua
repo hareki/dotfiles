@@ -16,6 +16,7 @@ local packages = vim.fs.dirname(
 local LAZYGIT_EDIT = 'lazygit/.config/lazygit/shell-functions.sh'
 
 local REX_KEYS = 'rex/.config/rex/features/key-forwarding.lua'
+local REX_AGENT = 'rex/.config/rex/features/coding-agent.lua'
 local REX_NAVIGATION = 'rex/.config/rex/features/pane-navigation.lua'
 local REX_RESUME = 'rex/.config/rex/features/resume-rules.lua'
 
@@ -317,17 +318,18 @@ end
 
 t.test('every key the Rex config sends nvim lands on a map here', function()
   -- Rex sends an alt key to whatever runs in the pane, so only its comment says nvim reads it
-  local sent = 0
-  for line in vim.gsplit(read(REX_KEYS), '\n') do
-    local reader = line:match('%-%- nvim: (.*)')
-    if reader then
-      sent = sent + 1
-      local key =
-        t.ok(reader:match('^<[^>]+>'), string.format('%s names no key: %s', REX_KEYS, line))
-      t.ok(mapped(key), string.format('%s sends %s, which no map here takes', REX_KEYS, key))
+  for _, path in ipairs({ REX_KEYS, REX_AGENT }) do
+    local sent = 0
+    for line in vim.gsplit(read(path), '\n') do
+      local reader = line:match('%-%- nvim: (.*)')
+      if reader then
+        sent = sent + 1
+        local key = t.ok(reader:match('^<[^>]+>'), string.format('%s names no key: %s', path, line))
+        t.ok(mapped(key), string.format('%s sends %s, which no map here takes', path, key))
+      end
     end
+    t.ok(sent > 0, path .. ' sends nvim no key')
   end
-  t.ok(sent > 0, REX_KEYS .. ' sends nvim no key')
 end)
 
 t.test("the Rex config's pane moves reach nvim as alt keys it maps", function()
@@ -361,6 +363,69 @@ t.test("the Rex config's pane moves reach nvim as alt keys it maps", function()
   end
   t.ok(#added.binds > 0, REX_NAVIGATION .. ' binds no key')
 end)
+
+t.test(
+  "the Rex config's coding agent key reaches nvim as an alt key, and nvim's pane from the agent's",
+  function()
+    local added, rex = rex_load(REX_AGENT)
+    -- A tab as Rex describes it: nvim's pane split for the agent's, which was split again for a
+    -- shell that runs a Claude of its own
+    local layout = {
+      split = {
+        before = { block_id = 'nvim' },
+        after = { split = { before = { block_id = 'agent' }, after = { block_id = 'shell' } } },
+      },
+    }
+    local processes = {
+      nvim = { child = { name = 'zsh' }, foreground = { name = 'nvim' } },
+      agent = { child = { name = 'claude' }, foreground = { name = 'claude' } },
+      shell = { child = { name = 'zsh' }, foreground = { name = 'claude' } },
+    }
+    --- @type string, string?, table?
+    local focused, written, zoomed
+    rex.block = {
+      call = function(_, method, args)
+        if method == 'process' then
+          return processes[args.block_id or focused]
+        end
+        written = args.data
+      end,
+    }
+    rex.session = {
+      view = function()
+        return { windows = { { layers = { { layout = layout } } } } }
+      end,
+      zoom_block = function(args)
+        zoomed = args
+      end,
+    }
+
+    t.eq(#added.binds, 1, REX_AGENT .. ' binds one key')
+    local bind = added.binds[1]
+    local action = t.ok(added.actions[bind.action], bind.key .. ' runs no action of its file')
+    --- @param block string The pane in focus
+    local function press(block)
+      focused, written, zoomed = block, nil, nil
+      action.run({ block_id = block }, {})
+    end
+
+    for _, block in ipairs({ 'nvim', 'shell' }) do
+      press(block)
+      -- nvim reads an escape and a letter as that letter with alt
+      local letter = t.ok(
+        written and written:match('^\27(%a)$'),
+        string.format('%s hands the %s pane no alt key: %q', bind.key, block, tostring(written))
+      )
+      local key = string.format('<M-%s>', letter)
+      t.ok(mapped(key), string.format('%s sends %s, which no map here takes', bind.key, key))
+      t.eq(zoomed, nil, string.format('no zoom from the %s pane', block))
+    end
+
+    press('agent')
+    t.eq(zoomed, { block_id = 'nvim', zoom = true }, "the pane zoomed from the agent's")
+    t.eq(written, nil, "no key for the agent's pane")
+  end
+)
 
 t.test("the Rex config's resume rule trusts the command nvim reports", function()
   local rule = t.ok(
