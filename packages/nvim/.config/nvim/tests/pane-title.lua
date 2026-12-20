@@ -115,31 +115,27 @@ t.test('a panel shown in place of another before the CLI answers takes the title
   t.eq(sent, { osc('Second') })
 end)
 
-t.test('the title clears when a panel closes while unfocused', function()
-  local sent = in_rex('shell')
-  local code_win = vim.api.nvim_get_current_win()
-  local panel = t.panel('Panel')
-  wait_count(sent, 1, 'the title')
+for _, case in ipairs({
+  { name = 'the title clears when a panel closes while unfocused', app_exits = false },
+  { name = "the title clears when a panel's app exits while the code has focus", app_exits = true },
+}) do
+  t.test(case.name, function()
+    local sent = in_rex('shell')
+    local code_win = vim.api.nvim_get_current_win()
+    local panel, exit = t.panel('Panel')
+    wait_count(sent, 1, 'the title')
 
-  vim.api.nvim_set_current_win(code_win)
-  t.settle()
-  panel:close()
-  wait_count(sent, 2, 'the title cleared')
-  t.eq(sent[2], osc(''))
-end)
-
-t.test("the title clears when a panel's app exits while the code has focus", function()
-  local sent = in_rex('shell')
-  local code_win = vim.api.nvim_get_current_win()
-  local _, exit = t.panel('Panel')
-  wait_count(sent, 1, 'the title')
-
-  vim.api.nvim_set_current_win(code_win)
-  t.settle()
-  exit()
-  wait_count(sent, 2, 'the title cleared')
-  t.eq(sent[2], osc(''))
-end)
+    vim.api.nvim_set_current_win(code_win)
+    t.settle()
+    if case.app_exits then
+      exit()
+    else
+      panel:close()
+    end
+    wait_count(sent, 2, 'the title cleared')
+    t.eq(sent[2], osc(''))
+  end)
+end
 
 t.test('a pane whose name was cleared counts as unnamed', function()
   local sent = in_rex('Block ' .. BLOCK:sub(-8))

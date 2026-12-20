@@ -1,6 +1,6 @@
--- The Snacks terminals: the window a full-screen panel gets, and focus from them (window moves at
--- an edge or in a full-screen panel go to the next Rex pane, the float hides once a normal window
--- or its panel has focus, hide_others keeps one up)
+-- core.snacks-nvim.terminals: the window a full-screen panel gets, and focus from the Snacks
+-- terminals (window moves at an edge or in a full-screen panel go to the next Rex pane, the float
+-- hides once a normal window or its panel has focus, hide_others keeps one up)
 
 local t = require('tests.lib.helpers')
 local terminals = require('core.snacks-nvim.terminals')
@@ -9,19 +9,14 @@ local lazy = require('lazy')
 -- The move keys are lazy.nvim's stubs until the feature loads
 lazy.load({ plugins = { 'window-navigation' } })
 
---- Close the terminals the running test opened when it ends
-local function close_terminals_after()
+--- Press `<A-t>`, with a shell that starts at once, and close the terminals when the test ends
+--- @return snacks.win
+local function open_floating_terminal()
   t.cleanup(function()
     for _, terminal in ipairs(Snacks.terminal.list()) do
       terminal:close()
     end
   end)
-end
-
---- Press `<A-t>`, with a shell that starts at once
---- @return snacks.win
-local function open_floating_terminal()
-  close_terminals_after()
   t.set(vim.o, 'shell', '/bin/sh')
   t.map_callback('n', '<A-t>')()
 

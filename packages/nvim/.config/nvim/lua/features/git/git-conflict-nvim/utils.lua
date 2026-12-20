@@ -18,7 +18,6 @@ local state = {
 -- each ending at column 0 of the line after it, plus a point mark per label line
 local conflict_ns = vim.api.nvim_create_namespace('git-conflict')
 
--- Redirects on a window while its cursor is inside a conflict
 local CONFLICT_WINHL = table.concat({
   'DocumentHighlight:GitConflictDocumentHighlight',
   'GitSignsCurrentLineBlame:GitConflictBlame',

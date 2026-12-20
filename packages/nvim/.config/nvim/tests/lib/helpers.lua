@@ -296,6 +296,17 @@ function M.child()
   }
 end
 
+--- End the stand-in app in the panel terminal `buf` by typing the line it exits on, and wait for
+--- the panel to close. Typed: Snacks keeps a panel up when its app exits with any status but 0,
+--- and a terminal wiped with input pending hangs the next vim.wait
+--- @param buf integer
+local function exit_app(buf)
+  vim.api.nvim_chan_send(vim.bo[buf].channel, '\r')
+  M.wait_for(function()
+    return not vim.api.nvim_buf_is_valid(buf)
+  end, 'the panel to close')
+end
+
 --- A stand-in Claude for the agent panel until the test ends: a `claude` first on the PATH that
 --- records each start and runs until a line is typed in it, as `/exit` ends Claude. <A-a> starts it
 --- in the panel, loading claudecode.nvim on the first press; the panel's Claude is stopped when the
@@ -335,13 +346,7 @@ function M.claude()
   end
 
   local function quit()
-    local buf = M.ok(panel.buf(), 'no agent panel to quit')
-    -- Typed, not a wipe: the stand-in reads it and exits before claudecode.nvim wipes the buffer,
-    -- while a terminal wiped with input pending hangs the next vim.wait
-    vim.api.nvim_chan_send(vim.bo[buf].channel, '\r')
-    M.wait_for(function()
-      return not vim.api.nvim_buf_is_valid(buf)
-    end, 'claudecode.nvim to close the panel')
+    exit_app(M.ok(panel.buf(), 'no agent panel to quit'))
   end
 
   return started, quit
@@ -396,9 +401,9 @@ function M.lazygit()
   return terminal, started_with
 end
 
---- The plain panels opened so far: Snacks keys its terminals on the command and count, so each one
---- takes the next count
-local panels = 0
+--- How many plain panels have opened so far: Snacks keys its terminals on the command and count, so
+--- each one takes the next count
+local panel_count = 0
 
 --- A plain full-screen panel until the test ends, a new one on each call: a terminal whose app runs
 --- until a line is typed in it, in the window config every panel builds on
@@ -407,25 +412,19 @@ local panels = 0
 --- @return fun() exit End its app, as quitting Lazygit does, and wait for Snacks to close the panel
 function M.panel(pane_title)
   local terminals = require('core.snacks-nvim.terminals')
-  panels = panels + 1
+  panel_count = panel_count + 1
   local panel = Snacks.terminal.open(
     { 'sh', '-c', 'read -r _' },
-    { count = panels, win = terminals.win_config({ position = 'float' }, pane_title) }
+    { count = panel_count, win = terminals.win_config({ position = 'float' }, pane_title) }
   )
   local buf = M.ok(panel.buf, 'no plain panel buffer')
   M.cleanup(function()
     panel:close()
   end)
 
-  local function exit()
-    -- Typed: Snacks keeps the panel up when its app exits with any status but 0
-    vim.api.nvim_chan_send(vim.bo[buf].channel, '\r')
-    M.wait_for(function()
-      return not vim.api.nvim_buf_is_valid(buf)
-    end, 'Snacks to close the panel')
+  return panel, function()
+    exit_app(buf)
   end
-
-  return panel, exit
 end
 
 --- Close a Snacks picker and wait for the teardown snacks schedules
