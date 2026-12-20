@@ -11,8 +11,8 @@
 </h4>
 
 <div align="center"><p>
-    <a href="https://github.com/neovim/neovim/releases/tag/stable">
-      <img alt="Neovim 0.12+" src="https://img.shields.io/badge/Neovim-0.12%2B-a6e3a1?style=for-the-badge&logo=neovim&logoColor=D9E0EE&labelColor=302D41" />
+    <a href="https://github.com/neovim/neovim/releases/tag/nightly">
+      <img alt="Neovim 0.13+" src="https://img.shields.io/badge/Neovim-0.13%2B-a6e3a1?style=for-the-badge&logo=neovim&logoColor=D9E0EE&labelColor=302D41" />
     </a>
     <a href="#-what-is-it">
       <img alt="Startup ~28ms" src="https://img.shields.io/badge/startup-~28ms-89b4fa?style=for-the-badge&logo=lua&logoColor=D9E0EE&labelColor=302D41" />
@@ -98,7 +98,7 @@ graphics protocol. <kbd>g</kbd><kbd>i</kbd> shows any image path under the curso
 
 ## ⚡️ Requirements
 
-- **[Neovim](https://neovim.io/) 0.12+**, for the native `vim.lsp.enable()` API
+- **[Neovim](https://neovim.io/) 0.13+**, for its native multiple cursors
 - **[Git](https://git-scm.com/)**, used by gitsigns.nvim, lazygit and blink-ripgrep's gitgrep backend
 - **[Nerd Font](https://www.nerdfonts.com/)**: every icon is a Nerd Font glyph
 - **[Rex](https://www.superlogical.com/rex)** or another terminal with the kitty graphics protocol, for images
