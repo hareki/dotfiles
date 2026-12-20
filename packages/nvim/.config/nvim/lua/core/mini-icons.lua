@@ -1,3 +1,4 @@
+-- [[ Icons for files, filetypes and LSP kinds, standing in for nvim-web-devicons ]]
 return {
   UI.catppuccin.integration('mini'),
   UI.catppuccin(function(palette)

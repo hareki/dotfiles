@@ -1,3 +1,5 @@
+-- [[ Lazygit in a full-screen panel, and the git branches picker ]]
+
 --- @module 'features.git.snacks-nvim.lazygit'
 local lazygit = Defer.on_exported_call('features.git.snacks-nvim.lazygit')
 

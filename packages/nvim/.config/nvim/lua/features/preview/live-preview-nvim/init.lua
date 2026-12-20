@@ -1,3 +1,5 @@
+-- [[ Previews Markdown, HTML, AsciiDoc and SVG files in the browser as they change ]]
+
 local PREFIX = 'Live Preview: '
 
 return {

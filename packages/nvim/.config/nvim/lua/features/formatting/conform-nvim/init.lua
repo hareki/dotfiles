@@ -1,3 +1,4 @@
+-- [[ Runs formatters, as the first step of the style enforcer that formats, fixes and saves ]]
 return {
   'stevearc/conform.nvim',
   cmd = 'ConformInfo',

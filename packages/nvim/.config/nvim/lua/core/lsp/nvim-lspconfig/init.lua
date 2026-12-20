@@ -1,3 +1,4 @@
+-- [[ Default configs for language servers; the servers list picks the ones that start ]]
 return {
   UI.which_key({
     -- The maps utils/typescript.lua gives vtsls buffers

@@ -1,6 +1,9 @@
+-- [[ Toggles comments on lines and motions (gc, gb) ]]
 return {
   'hareki/comment.nvim',
-  dependencies = { 'JoosepAlviste/nvim-ts-context-commentstring' },
+  dependencies = {
+    'JoosepAlviste/nvim-ts-context-commentstring', -- Comment string of the language at the cursor
+  },
   keys = {
     { 'gc', mode = { 'n', 'x' }, desc = 'Toggle Comment Linewise' },
     { 'gb', mode = { 'n', 'x' }, desc = 'Toggle Comment Blockwise' },

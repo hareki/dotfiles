@@ -1,3 +1,4 @@
+-- [[ Code action picker that previews each action's diff ]]
 return {
   'rachartier/tiny-code-action.nvim',
   opts = function()

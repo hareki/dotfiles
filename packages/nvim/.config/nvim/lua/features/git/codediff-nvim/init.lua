@@ -1,3 +1,4 @@
+-- [[ Side-by-side diff view with VS Code's diff algorithm, a file explorer and file history ]]
 return {
   UI.catppuccin(function(palette)
     return {

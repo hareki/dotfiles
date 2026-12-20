@@ -1,3 +1,4 @@
+-- [[ Pins files to numbered slots, each a key away ]]
 return {
   UI.which_key({
     specs = { '<leader>H', group = 'Pin File' },
@@ -7,7 +8,7 @@ return {
   {
     'ThePrimeagen/harpoon',
     branch = 'harpoon2',
-    dependencies = { 'nvim-lua/plenary.nvim' },
+    dependencies = { 'nvim-lua/plenary.nvim' }, -- Lua utility library
     keys = function()
       local keys = {
         {

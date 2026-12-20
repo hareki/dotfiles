@@ -1,3 +1,4 @@
+-- [[ Shows the index of each search match and the total count beside it ]]
 return {
   UI.catppuccin(function(palette)
     local near_pill_bg = UI.color.blend_hex(palette.base, palette.yellow)

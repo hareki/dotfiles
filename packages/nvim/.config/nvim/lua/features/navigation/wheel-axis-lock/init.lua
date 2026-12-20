@@ -1,4 +1,4 @@
--- Lock each trackpad swipe to one axis, as browsers do: terminals report every bit of drift
+-- [[ Locks each trackpad swipe to one axis, as browsers do: terminals report every bit of drift ]]
 return {
   'wheel-axis-lock',
   virtual = true,

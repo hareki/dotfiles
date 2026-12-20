@@ -1,3 +1,4 @@
+-- [[ Gives lua_ls the Neovim API and the types of the plugins a Lua file requires ]]
 return {
   'folke/lazydev.nvim',
   ft = 'lua',

@@ -1,3 +1,5 @@
+-- [[ Makes w, e and b stop at the subwords of camelCase and snake_case names ]]
+
 local PREFIX = 'Spider: '
 
 --- @module 'spider'

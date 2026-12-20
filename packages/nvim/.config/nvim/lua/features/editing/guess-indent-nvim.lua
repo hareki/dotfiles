@@ -1,5 +1,6 @@
+-- [[ Detects tabstop and shiftwidth from the file's indentation ]]
 return {
-  'NMAC427/guess-indent.nvim', -- Detect tabstop and shiftwidth automatically
+  'NMAC427/guess-indent.nvim',
   event = { 'BufReadPost', 'BufNewFile' },
   opts = {},
 }

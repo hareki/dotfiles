@@ -1,4 +1,4 @@
--- A popup of the highlight groups, captures, extmarks and matches at the cursor
+-- [[ Popup of the highlight groups, captures, extmarks and matches at the cursor ]]
 return {
   'hl-at-cursor',
   virtual = true,

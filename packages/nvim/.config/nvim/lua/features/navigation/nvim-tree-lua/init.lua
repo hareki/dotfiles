@@ -1,3 +1,5 @@
+-- [[ File tree ]]
+
 local UI_NAME = 'File Tree'
 
 --- @module 'nvim-tree.api'
@@ -35,9 +37,9 @@ return {
   }),
 
   {
-    'hareki/nvim-tree-preview.lua',
+    'hareki/nvim-tree-preview.lua', -- Previews the file under the tree's cursor in a float
     dependencies = {
-      'nvim-lua/plenary.nvim',
+      'nvim-lua/plenary.nvim', -- Lua utility library
     },
 
     opts = function()

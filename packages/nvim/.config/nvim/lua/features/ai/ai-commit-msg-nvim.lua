@@ -1,3 +1,4 @@
+-- [[ Drafts the commit message from the staged diff with an AI model ]]
 return {
   'hareki/ai-commit-msg.nvim',
   ft = 'gitcommit',

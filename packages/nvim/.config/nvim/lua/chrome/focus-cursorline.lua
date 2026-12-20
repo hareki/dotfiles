@@ -1,4 +1,4 @@
--- The cursor line follows the focused window (UI.cursorline); the others keep only its number
+-- [[ Moves the cursor line to the focused window (UI.cursorline); others keep only its number ]]
 return {
   'focus-cursorline',
   virtual = true,

@@ -1,3 +1,4 @@
+-- [[ Closes brackets and quotes as they are typed ]]
 return {
   'windwp/nvim-autopairs',
   event = 'InsertEnter',

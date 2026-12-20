@@ -1,3 +1,4 @@
+-- [[ Highlights merge conflicts, and resolves each by picking ours, theirs, both or neither ]]
 return {
   UI.catppuccin(function(palette, extension)
     return {

@@ -1,3 +1,5 @@
+-- [[ Adds, deletes and replaces surrounding brackets, quotes and tags ]]
+
 local KEY_PREFIX = 'l'
 
 return {

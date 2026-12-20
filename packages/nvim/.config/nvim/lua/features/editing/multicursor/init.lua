@@ -1,10 +1,11 @@
+-- [[ Neovim's own cursors on the keys multicursor.nvim had ]]
+-- 'follow' stands in for its enabled cursors, the ones moving with the main cursor
+
 local PREFIX = 'Multicursor: '
 
 --- @module 'features.editing.multicursor.utils'
 local utils = Defer.on_exported_call('features.editing.multicursor.utils')
 
--- Neovim's own cursors on the keys multicursor.nvim had. 'follow' stands in for its enabled
--- cursors, the ones moving with the main cursor
 return {
   UI.catppuccin(function(palette)
     local follow_fg = palette.green

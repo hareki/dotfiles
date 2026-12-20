@@ -1,3 +1,5 @@
+-- [[ Side panel listing the results a picker sends it with <C-t> ]]
+
 -- Pseudo-languages trouble looks a parser up for, which none will ever exist for
 local PARSERLESS_LANGUAGES = { 'text' }
 

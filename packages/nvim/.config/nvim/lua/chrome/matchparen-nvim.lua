@@ -1,4 +1,4 @@
--- Allows overwriting the highlight group for the matching parentheses
+-- [[ Allows overwriting the highlight group for the matching parentheses ]]
 return {
   'monkoose/matchparen.nvim',
   event = 'VeryLazy',

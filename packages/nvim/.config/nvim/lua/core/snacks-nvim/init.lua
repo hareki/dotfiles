@@ -1,9 +1,11 @@
+-- [[ Collection of small modules: pickers, terminals, image previews and more ]]
+-- Loaded here; set up per feature in `snacks-nvim` fragments (docs/conventions/split-plugins.md)
+
 --- @module 'core.snacks-nvim.terminals'
 local terminals = Defer.on_exported_call('core.snacks-nvim.terminals')
 --- @module 'core.snacks-nvim.pane-title'
 local pane_title = Defer.on_exported_call('core.snacks-nvim.pane-title')
 
--- Base spec: feature config lives in `snacks-nvim` fragments (docs/conventions/split-plugins.md)
 return {
   UI.catppuccin.integration('snacks'),
 

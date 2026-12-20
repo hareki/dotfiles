@@ -6,6 +6,8 @@ The base fragment sits in the tier that owns loading (`core/snacks-nvim/`) and a
 
 Every other fragment names the plugin bare (`'snacks.nvim'`) and holds only its feature's `keys`, `opts` (including the module's `styles.<module>` entry) and helpers.
 
+A fragment's [description](./plugin-specs.md#description) names the modules it sets up (`-- [[ Lazygit in a full-screen panel, and the git branches picker ]]`); the base fragment's says what the plugin is, with a line below it pointing at the fragments.
+
 - A plugin with a spec of its own that plugs one piece into a snacks module adds it from that spec file, as a `'snacks.nvim'` opts fragment beside its own spec (trouble.nvim's picker action and its `<C-t>` keys; `rg "'snacks.nvim'" lua` lists these too).
 - A new module's config joins the fragment of the domain it serves, picker keymaps included (`<leader>fgb` lives in the git fragment).
 - Helpers stay with the domain that owns them, and other domains require them from there (harpoon's picker uses the search fragment's buffers source). `core/snacks-nvim/terminals.lua` holds the one helper no single domain owns, the Snacks terminals (the floating terminal and the full-screen panels).

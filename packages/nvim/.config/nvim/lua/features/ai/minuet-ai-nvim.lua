@@ -1,3 +1,4 @@
+-- [[ AI completion source for blink.cmp ]]
 return {
   UI.catppuccin(function(palette)
     return {

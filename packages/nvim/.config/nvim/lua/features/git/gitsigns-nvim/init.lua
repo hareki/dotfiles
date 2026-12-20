@@ -1,3 +1,4 @@
+-- [[ Git change signs in the gutter, with hunk staging, resetting, preview and blame ]]
 return {
   UI.catppuccin.integration('gitsigns'),
   UI.catppuccin(function(_, ext)

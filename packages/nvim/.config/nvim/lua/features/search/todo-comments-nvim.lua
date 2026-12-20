@@ -1,3 +1,5 @@
+-- [[ Highlights TODO, FIXME and HACK comments, with jumps and a picker over them ]]
+
 --- @class snacks.picker
 --- @field todo_comments fun(opts?: snacks.picker.todo.Config | {}): snacks.Picker
 
@@ -44,7 +46,7 @@ return {
     cmd = 'TodoTrouble',
     event = 'VeryLazy',
 
-    dependencies = { 'nvim-lua/plenary.nvim' },
+    dependencies = { 'nvim-lua/plenary.nvim' }, -- Lua utility library
 
     keys = {
       { ']t', todo_comments.jump_next, desc = 'Next Todo Comment' },

@@ -1,3 +1,5 @@
+-- [[ Popup of the line's diagnostics, opened on every diagnostic jump ]]
+
 --- @module 'utils.popup'
 local popup = Defer.on_exported_call('utils.popup')
 

@@ -1,4 +1,4 @@
--- Neovim's own diagnostics: how they display, and the jumps between them
+-- [[ Neovim's own diagnostics: how they display, and the jumps between them ]]
 return {
   'vim-diagnostic',
   virtual = true,

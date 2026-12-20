@@ -1,3 +1,4 @@
+-- [[ Folds by tree-sitter, falling back to indent, with a line count on each closed fold ]]
 return {
   UI.catppuccin.integration('ufo'),
   UI.catppuccin(function(palette)
@@ -16,7 +17,7 @@ return {
   {
     'kevinhwang91/nvim-ufo',
     event = 'BufReadPost', -- Prevent built-in folding flashing
-    dependencies = { 'kevinhwang91/promise-async' },
+    dependencies = { 'kevinhwang91/promise-async' }, -- Promise library nvim-ufo runs on
     init = function()
       vim.o.foldlevel = 99
       vim.o.foldlevelstart = 99

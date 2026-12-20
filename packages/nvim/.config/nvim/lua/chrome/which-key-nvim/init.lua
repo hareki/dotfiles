@@ -1,3 +1,5 @@
+-- [[ Popup listing the keys that can follow the prefix just typed ]]
+
 local DELAY = 350
 local TIMEOUT_LEN = 250
 local DELAY_O = DELAY - TIMEOUT_LEN

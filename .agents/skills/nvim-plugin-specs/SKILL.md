@@ -1,6 +1,6 @@
 ---
 name: nvim-plugin-specs
-description: Plugin specs in this Neovim config, covering where a lazy.nvim spec or native feature (`virtual = true`) is filed, named and shaped, and which spec owns an option, key, autocmd or helper. Use when adding, moving or editing a spec, or registering catppuccin highlights or which-key specs from one.
+description: Plugin specs in this Neovim config, covering where a lazy.nvim spec or native feature (`virtual = true`) is filed, named, described and shaped, and which spec owns an option, key, autocmd or helper. Use when adding, moving or editing a spec, or registering catppuccin highlights or which-key specs from one.
 paths:
   - "packages/nvim/.config/nvim/**"
 ---

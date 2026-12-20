@@ -1,3 +1,5 @@
+-- [[ Buffer closing that keeps the window, scratch buffers, and the registers and undo pickers ]]
+
 --- @module 'snacks.bufdelete'
 local bufdelete = Defer.on_exported_call('snacks.bufdelete')
 --- @module 'snacks.picker'

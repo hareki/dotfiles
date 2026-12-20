@@ -1,3 +1,4 @@
+-- [[ Completion engine ]]
 return {
   UI.catppuccin.integration('blink_cmp'),
   UI.catppuccin(function(palette)
@@ -13,7 +14,7 @@ return {
   end, 'blink.cmp'),
 
   {
-    'saghen/blink.compat',
+    'saghen/blink.compat', -- Runs nvim-cmp sources in blink.cmp
     opts = {},
   },
   {
@@ -21,11 +22,11 @@ return {
     version = '*', -- Use a release tag to download pre-built binaries
     event = { 'InsertEnter', 'CmdlineEnter' },
     dependencies = {
-      'dmitmel/cmp-cmdline-history',
+      'dmitmel/cmp-cmdline-history', -- Source of cmdline history, run through blink.compat
 
-      'xieyonn/blink-cmp-dat-word',
-      'hareki/blink-ripgrep.nvim',
-      'disrupted/blink-cmp-conventional-commits',
+      'xieyonn/blink-cmp-dat-word', -- Source of dictionary words
+      'hareki/blink-ripgrep.nvim', -- Source of the words in the project's files
+      'disrupted/blink-cmp-conventional-commits', -- Source of conventional commit types
     },
 
     opts = function()

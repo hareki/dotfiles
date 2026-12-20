@@ -1,7 +1,9 @@
+-- [[ Extends the a/i textobjects with functions, classes, calls, the whole buffer and more ]]
 return {
   'hareki/mini.ai',
   event = 'VeryLazy',
   dependencies = {
+    -- Tree-sitter queries for the function, class, tag and block textobjects
     { 'nvim-treesitter/nvim-treesitter-textobjects', branch = 'main' },
   },
   opts = function()

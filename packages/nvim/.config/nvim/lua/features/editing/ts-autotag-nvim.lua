@@ -1,3 +1,5 @@
+-- [[ Closes and renames paired HTML and JSX tags ]]
+
 local filetypes = Conf.filetypes.WITH_TAGS
 
 return {

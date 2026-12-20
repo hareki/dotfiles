@@ -1,4 +1,4 @@
--- One color per mode (UI.mode), on the cursor line number as on lualine's mode pill
+-- [[ One color per mode (UI.mode), on the cursor line number as on lualine's mode pill ]]
 return {
   UI.catppuccin(UI.mode.highlights),
 

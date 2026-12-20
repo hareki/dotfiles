@@ -1,3 +1,4 @@
+-- [[ Renders Markdown in the buffer: headings, lists, tables and code blocks ]]
 return {
   UI.catppuccin.integration('render_markdown'),
   UI.catppuccin(function(palette)

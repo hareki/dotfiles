@@ -1,4 +1,4 @@
--- Markdown buffers wrap their lines, and jump between sections in Visual mode too
+-- [[ Wraps lines in Markdown buffers, and keeps their [[ and ]] section jumps in Visual mode too ]]
 return {
   'markdown-defaults',
   virtual = true,

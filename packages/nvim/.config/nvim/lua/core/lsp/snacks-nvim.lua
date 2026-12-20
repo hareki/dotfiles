@@ -1,3 +1,4 @@
+-- [[ Highlights the references to the symbol under the cursor (Snacks.words) ]]
 return {
   'snacks.nvim',
   opts = {

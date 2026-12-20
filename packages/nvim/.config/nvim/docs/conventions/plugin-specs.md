@@ -1,6 +1,6 @@
 # Plugin specs
 
-Where a lazy.nvim spec or a native feature is filed, what it is named and how it is shaped, and which spec owns an option, key, autocmd or helper.
+Where a lazy.nvim spec or a native feature is filed, what it is named, how it is described and shaped, and which spec owns an option, key, autocmd or helper.
 
 A plugin that takes **fragments** from other files (snacks.nvim, which-key.nvim through `UI.which_key`, catppuccin through `UI.catppuccin`) also follows [split-plugins.md](./split-plugins.md), which overrides some of the rules here.
 
@@ -13,6 +13,15 @@ A plugin that takes **fragments** from other files (snacks.nvim, which-key.nvim 
 - Hooks (`on_attach`, `render`), key actions, autocmd callbacks and the `opts`/`config`/`init`/`keys` functions lazy.nvim consumes stay inline in the spec, so the high-level setup reads in one file; only named function declarations (`local function ...`) move to `utils.lua`. A `lua/utils/` module with a single plugin consumer moves into that plugin's `utils.lua`.
 - A helper file serving a single concern is named for it (`chrome/snacks-nvim/zen.lua`, `features/git/snacks-nvim/lazygit.lua`); `utils.lua` names one plugin's assorted helpers. Larger plugins split `utils.lua` by concern (`features/search/snacks-nvim/` keeps one module per picker source under `sources/`, `features/formatting/conform-nvim/` the style enforcer under `style-enforcer/`).
 - The statusline piece a feature shows is its `statusline.lua` (`features/navigation/harpoon/statusline.lua`), which `chrome/lualine-nvim/init.lua` only places; `chrome/lualine-nvim/components/` keeps the pieces no feature owns.
+
+## Description
+
+Every spec file opens with a `-- [[ ... ]]` comment saying what its plugin or native feature is or does, so a name that rings no bell needs no lookup: `-- [[ Scrollbar ]]`, `-- [[ Allows overwriting the highlight group for the matching parentheses ]]`.
+
+- It sits on line 1, directly above `return` when the file starts there, otherwise followed by a blank line.
+- It starts with a noun for what the plugin is (`Statusline`, `Notification engine`) or a third-person verb for what it does (`Closes brackets and quotes as they are typed`), with no leading article and no closing period.
+- It fits one line of 100 columns, brackets included. A fact it can't hold goes on plain comment lines right below it, such as the keys Rex sends in `features/navigation/window-navigation/init.lua`.
+- Any other plugin the file names, as a dependency or a second spec, takes the same kind of description without the brackets, as a trailing comment on its name, or on the line above when that passes 100 columns (`features/completion/blink-cmp/init.lua`). A plugin with a spec file of its own is described there instead.
 
 ## Ownership
 

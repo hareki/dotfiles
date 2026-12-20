@@ -1,3 +1,5 @@
+-- [[ Pickers: what they all share (layouts, actions, keys), and the file, text and buffer ones ]]
+
 local layouts = require('features.search.snacks-nvim.layouts')
 -- Required, not deferred: the opts below take their source tables at startup
 local buffers = require('features.search.snacks-nvim.sources.buffers')

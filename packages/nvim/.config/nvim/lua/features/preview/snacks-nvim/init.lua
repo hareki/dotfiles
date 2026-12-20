@@ -1,3 +1,5 @@
+-- [[ Image previews (inline, on hover, in pickers), and a page for audio files ]]
+
 --- @module 'features.preview.snacks-nvim.audio-page'
 local audio_page = Defer.on_exported_call('features.preview.snacks-nvim.audio-page')
 

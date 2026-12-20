@@ -1,3 +1,5 @@
+-- [[ Colors hex, rgb, hsl and oklch codes with the color they name ]]
+
 local FILETYPES = Conf.filetypes.merge(
   Conf.filetypes.CSS,
   Conf.filetypes.JS,

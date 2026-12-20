@@ -1,3 +1,5 @@
+-- [[ Jumps to any visible spot by its characters and a label; also drives f, t, F and T ]]
+
 local PREFIX = 'Flash: '
 
 --- @module 'flash'

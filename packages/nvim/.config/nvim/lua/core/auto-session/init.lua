@@ -1,3 +1,4 @@
+-- [[ Saves the session per directory on exit, and restores it on start ]]
 return {
   UI.which_key({
     rules = { plugin = 'auto-session', icon = Conf.icons.tools.SESSION, color = 'green' },

@@ -1,3 +1,5 @@
+-- [[ Notification engine ]]
+
 local PREFIX = 'Notification: '
 
 return {

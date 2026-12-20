@@ -1,3 +1,4 @@
+-- [[ Plugin manager ]]
 return {
   UI.catppuccin(function(palette)
     return {

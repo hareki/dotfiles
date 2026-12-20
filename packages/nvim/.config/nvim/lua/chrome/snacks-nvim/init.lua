@@ -1,3 +1,5 @@
+-- [[ Zen mode, and the floats behind vim.ui.input and vim.ui.select ]]
+
 --- @module 'chrome.snacks-nvim.zen'
 local zen = Defer.on_exported_call('chrome.snacks-nvim.zen')
 

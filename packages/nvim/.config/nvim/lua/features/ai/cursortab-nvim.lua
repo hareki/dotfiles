@@ -1,3 +1,4 @@
+-- [[ AI next-edit predictions, in the style of Cursor's Tab ]]
 return {
   UI.catppuccin(function(palette, extension)
     local blended_yellow_bg = UI.color.blend_hex(palette.base, palette.yellow)

@@ -1,3 +1,4 @@
+-- [[ Breadcrumbs in the winbar: the file's path, then the symbols around the cursor ]]
 return {
   UI.catppuccin.integration('dropbar'), -- color_mode = false comes from catppuccin's defaults
   -- The other DropBarKind* groups come from the integration above

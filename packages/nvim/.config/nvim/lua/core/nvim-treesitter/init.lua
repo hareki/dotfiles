@@ -1,3 +1,4 @@
+-- [[ Installs tree-sitter parsers and queries, and starts highlighting where a parser exists ]]
 return {
   'nvim-treesitter/nvim-treesitter',
   branch = 'main',

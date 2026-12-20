@@ -1,3 +1,5 @@
+-- [[ Yank history, cycled after a put or picked from a list ]]
+
 --- @class snacks.picker
 --- @field yanky fun(opts?: snacks.picker.Config | {}): snacks.Picker
 

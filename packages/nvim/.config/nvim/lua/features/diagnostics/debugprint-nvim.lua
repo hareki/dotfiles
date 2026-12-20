@@ -1,3 +1,5 @@
+-- [[ Inserts debug print statements, then finds, comments out or deletes them all at once ]]
+
 local PREFIX = 'Debug Prints: '
 
 --- @module 'debugprint'

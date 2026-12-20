@@ -1,3 +1,5 @@
+-- [[ Runs Claude Code in a full-screen panel, connected to nvim as its IDE ]]
+
 local PREFIX = 'Coding Agent: '
 
 --- @module 'features.ai.claudecode-nvim.session'
