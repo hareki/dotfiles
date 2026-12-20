@@ -24,7 +24,7 @@ return {
     dependencies = {
       'dmitmel/cmp-cmdline-history', -- Source of cmdline history, run through blink.compat
 
-      'xieyonn/blink-cmp-dat-word', -- Source of dictionary words
+      'hareki/blink-cmp-dat-word', -- Source of dictionary words
       'hareki/blink-ripgrep.nvim', -- Source of the words in the project's files
       'disrupted/blink-cmp-conventional-commits', -- Source of conventional commit types
     },

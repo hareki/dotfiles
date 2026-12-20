@@ -38,7 +38,7 @@ that stay rebased on upstream.
 - 🤖 Claude Code in a full-screen terminal, next-edit predictions and AI completion items
 - 🧠 TypeScript errors rendered as readable Markdown in the diagnostic hover
 - 🎨 Catppuccin Mocha everywhere, with one color per mode on the statusline and the cursor line number
-- 🍴 26 plugin forks, each a few commits on top of upstream
+- 🍴 27 plugin forks, each a few commits on top of upstream
 
 ## 🤔 What is it?
 
@@ -183,7 +183,7 @@ Plugins marked **fork** run from a `hareki/*` fork of the linked repository.
 
 ### Editing
 
-- Completion with [blink.cmp](https://github.com/saghen/blink.cmp), plus [blink-ripgrep.nvim](https://github.com/mikavilpas/blink-ripgrep.nvim) ([fork](https://github.com/hareki/blink-ripgrep.nvim)), [blink-cmp-conventional-commits](https://github.com/disrupted/blink-cmp-conventional-commits), [blink-cmp-dat-word](https://github.com/xieyonn/blink-cmp-dat-word) and [cmp-cmdline-history](https://github.com/dmitmel/cmp-cmdline-history) through [blink.compat](https://github.com/saghen/blink.compat)
+- Completion with [blink.cmp](https://github.com/saghen/blink.cmp), plus [blink-ripgrep.nvim](https://github.com/mikavilpas/blink-ripgrep.nvim) ([fork](https://github.com/hareki/blink-ripgrep.nvim)), [blink-cmp-conventional-commits](https://github.com/disrupted/blink-cmp-conventional-commits), [blink-cmp-dat-word](https://github.com/xieyonn/blink-cmp-dat-word) ([fork](https://github.com/hareki/blink-cmp-dat-word)) and [cmp-cmdline-history](https://github.com/dmitmel/cmp-cmdline-history) through [blink.compat](https://github.com/saghen/blink.compat)
 - Comments with [Comment.nvim](https://github.com/numToStr/Comment.nvim) ([fork](https://github.com/hareki/comment.nvim))
 - Text objects and surrounds with [mini.ai](https://github.com/nvim-mini/mini.ai) ([fork](https://github.com/hareki/mini.ai)) and [mini.surround](https://github.com/nvim-mini/mini.surround) ([fork](https://github.com/hareki/mini.surround))
 - Jumps with [flash.nvim](https://github.com/folke/flash.nvim), subword motions with [nvim-spider](https://github.com/chrisgrieser/nvim-spider)
