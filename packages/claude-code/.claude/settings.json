@@ -109,17 +109,21 @@
   "viewMode": "default",
   "maxProseWidth": 100,
   "modelSettings": {
-    "claude-opus-5-5": {
-      "effortLevel": "xhigh",
-      "autoCompactWindow": "auto"
-    },
-    "claude-sonnet-5-5": {
-      "effortLevel": "medium",
-      "autoCompactWindow": "auto"
-    },
     "claude-fable-5-2": {
       "effortLevel": "xhigh",
-      "autoCompactWindow": "auto"
+      "autoCompactWindow": 670000
+    },
+    "claude-opus-5-5": {
+      "effortLevel": "xhigh",
+      "autoCompactWindow": 670000
+    },
+    "claude-sonnet-5-5": {
+      "effortLevel": "high",
+      "autoCompactWindow": 670000
+    },
+    "claude-haiku-5-5": {
+      "effortLevel": "medium",
+      "autoCompactWindow": 670000
     }
   },
   "tui": "fullscreen",
