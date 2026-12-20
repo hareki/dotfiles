@@ -19,6 +19,7 @@ return {
     opts = function()
       return {
         floating = true,
+        autohide = { enable = true },
         winblend = 0,
         excluded_filetypes = {
           'bigfile',
