@@ -1,6 +1,5 @@
--- features.git.snacks-nvim.lazygit's <A-g> toggle and edit entry point, with a stand-in lazygit
--- logging its arguments: the one instance it keeps, the file it preselects, the full-screen panel
--- it hides first and the window an edit from it lands in
+-- features.git.snacks-nvim.lazygit's <A-g> toggle and edit entry point, on a logging stand-in: the
+-- one instance it keeps, the file it preselects, the panel it hides first and where an edit lands
 
 local t = require('tests.lib.helpers')
 local terminals = require('core.snacks-nvim.terminals')
@@ -74,8 +73,7 @@ t.test("lazygit's edit lands in the window the panel opened from, not nvim's top
 
   t.press('<A-g>')
   local terminal = t.ok(lazygit_terminal(), 'no lazygit terminal')
-  -- A float that came and went over the panel, as the floating terminal toggled there does, leaves
-  -- no previous window, so closing the panel lands on the top-left one
+  -- A float that came and went over the panel leaves no previous window: closing lands top-left
   local float = t.float(true)
   vim.api.nvim_set_current_win(terminal.win)
   vim.api.nvim_win_close(float, true)

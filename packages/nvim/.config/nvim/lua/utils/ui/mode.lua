@@ -13,8 +13,7 @@ M.colors = {
   Command = 'peach',
 }
 
--- Sky in every mode marks an nvim inside another nvim's terminal, which hands its jobs its address
--- in $NVIM
+-- Sky in every mode marks an nvim in another nvim's terminal, which hands its jobs $NVIM
 if vim.env.NVIM then
   for name in pairs(M.colors) do
     M.colors[name] = 'sky'

@@ -215,9 +215,8 @@ local function open_from_history(record)
   return confirm(pick_from_history(record), record)
 end
 
---- The highlight spans painted on `buf` outside render-markdown, as { row, col, end_row, end_col,
---- group }, from any namespace: what the user sees, not which module painted it. Marks without a
---- group are left out: Neovim 0.13 keeps each treesitter conceal as an extmark
+--- Highlight spans on `buf` outside render-markdown, from any namespace, as { row, col, end_row,
+--- end_col, group }. Marks without a group are left out: 0.13 keeps each treesitter conceal as one
 --- @param buf integer
 --- @return table[]
 local function highlights(buf)

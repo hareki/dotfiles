@@ -325,9 +325,8 @@ function M.child()
   }
 end
 
---- End the stand-in app in the panel terminal `buf` by typing the line it exits on, and wait for
---- the panel to close. Typed: Snacks keeps a panel up when its app exits with any status but 0,
---- and a terminal wiped with input pending hangs the next vim.wait
+--- End the stand-in app in panel terminal `buf` by typing its exit line, and wait for the panel to
+--- close. Snacks keeps a panel up on a failed exit, and a wipe with input pending hangs vim.wait
 --- @param buf integer
 local function exit_app(buf)
   vim.api.nvim_chan_send(vim.bo[buf].channel, '\r')
@@ -337,9 +336,7 @@ local function exit_app(buf)
 end
 
 --- A stand-in Claude for the agent panel until the test ends: a `claude` first on the PATH that
---- records each start and runs until a line is typed in it, as `/exit` ends Claude. <A-a> starts it
---- in the panel, loading claudecode.nvim on the first press; the panel's Claude is stopped when the
---- test ends
+--- records each start and runs until a line is typed in it, as `/exit` ends Claude
 --- @return fun(nth: integer): { pid: string, args: string[] } started Its `nth` start in the test,
 --- once it has started: the pid its hooks report ($CLAUDE_PID) and the arguments
 --- @return fun() quit Quit the panel's Claude, and wait for claudecode.nvim to close the panel
@@ -381,7 +378,7 @@ function M.claude()
 end
 
 --- A stand-in Lazygit until the test ends: a `lazygit` first on the PATH that records the arguments
---- it starts with and runs until the test ends, when its terminal closes. <A-g> starts it in its panel
+--- it starts with and runs until the test ends, when its terminal closes
 --- @return fun(): snacks.win? terminal The terminal running it, while one is
 --- @return fun(): string[] started_with The arguments it started with, once it has
 function M.lazygit()
@@ -428,8 +425,7 @@ function M.lazygit()
   return terminal, started_with
 end
 
---- How many plain panels have opened so far: Snacks keys its terminals on the command and count, so
---- each one takes the next count
+--- Plain panels opened so far: Snacks keys terminals on command and count, so each takes the next
 local panel_count = 0
 
 --- A plain full-screen panel until the test ends, a new one on each call: a terminal whose app runs

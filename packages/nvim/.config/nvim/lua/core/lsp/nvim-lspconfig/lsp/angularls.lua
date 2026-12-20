@@ -59,8 +59,7 @@ return {
         probe_str,
       }
 
-      -- An empty --angularCoreVersion fails every semver gate (disabling @if/@for, @let, ...), so
-      -- omit it and let the server detect the version
+      -- An empty --angularCoreVersion fails every semver gate (@if/@for, @let): omit it instead
       local core_version = get_angular_core_version(root_dir)
       if core_version then
         vim.list_extend(cmd, { '--angularCoreVersion', core_version })

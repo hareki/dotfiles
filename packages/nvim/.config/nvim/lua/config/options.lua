@@ -55,7 +55,6 @@ opt.splitbelow = true
 -- Ask to save instead of failing on unsaved changes (like `:q`)
 opt.confirm = true
 
--- A blinking block in every mode: Rex blinks the cursor only when a program asks, and an empty
--- value sends nvim's cursor reset, a steady block (`\e[2 q`) under Rex's TERM=xterm-256color.
+-- Rex blinks only when a program asks, and '' sends nvim's reset: a steady block under Rex's TERM
 -- TODO: set back to '' once Rex can force the blink: https://discord.com/channels/1546797889009881158/1567382345114190024
 opt.guicursor = 'a:block-blinkon500-blinkoff500'

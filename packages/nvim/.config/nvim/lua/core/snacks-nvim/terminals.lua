@@ -34,8 +34,7 @@ local TERMINAL_MODE = {
   end,
 }
 
---- Buffer variable holding a panel's Rex pane title: a buffer's, as the panel's terminal outlives
---- its window
+--- Buffer variable for a panel's Rex pane title, as the panel's terminal outlives its window
 local PANE_TITLE_VAR = 'snacks_terminal_pane_title'
 
 --- Redirects that hide search matches in a terminal window: a group nothing defines draws as plain
@@ -50,8 +49,7 @@ function M.sync_search_highlight(win)
   UI.winhighlight.set(win, SEARCH_HIDDEN_WINHL, is_terminal)
 end
 
---- Window config of a full-screen panel: the whole editor, which hide_others detects, in Terminal
---- mode. No border or title, and the statusline covered: its app's own icon tells it runs in nvim.
+--- Window config of a full-screen panel, which hide_others knows by its covering the whole editor.
 --- A merge, not a Snacks style, which would lose `on_buf` to the claudecode.nvim fork's own
 --- @param overrides snacks.win.Config|{} The panel's own options (backdrop)
 --- @param pane_title? string The Rex pane's title while the panel shows (core.snacks-nvim.pane-title)

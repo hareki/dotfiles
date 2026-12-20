@@ -1,6 +1,5 @@
--- core.snacks-nvim.pane-title: the Rex pane takes the title of the full-screen panel up, and Rex's
--- own name for it back once none is, unless the pane has a name of its own. The rules run on plain
--- panels; each real panel (Lazygit's, the agent's) checks its title and its own way of leaving
+-- core.snacks-nvim.pane-title on plain panels: the Rex pane takes the panel's title, and Rex's name
+-- back once none is up, unless named. Lazygit's and the agent's panels test their title and exit
 
 local t = require('tests.lib.helpers')
 local pane_title = require('core.snacks-nvim.pane-title')

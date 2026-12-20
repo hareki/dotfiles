@@ -1,8 +1,5 @@
---- A set of 'winhighlight' redirects that comes and goes on a window, beside the window's own.
---- Not a highlight namespace per window (nvim_win_set_hl_ns), which switches the window's
---- 'winhighlight' off and renders other plugins' redirects (nvim-tree's own groups) with defaults,
---- nor Snacks.util.winhl or vim.opt_local:append, which rebuild the option in `pairs` order and so
---- reorder the window's own redirects
+--- 'winhighlight' redirects that come and go on a window, beside its own. Not nvim_win_set_hl_ns,
+--- which turns 'winhighlight' off, nor Snacks.util.winhl or opt_local:append, which reorder them
 --- @class utils.ui.winhighlight
 local M = {}
 

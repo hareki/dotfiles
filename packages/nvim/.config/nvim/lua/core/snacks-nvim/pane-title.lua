@@ -1,8 +1,7 @@
 local terminals = require('core.snacks-nvim.terminals')
 
---- The Rex pane's title while a full-screen panel shows: the one the panel gives (see
---- terminals.win_config), unless the pane has a name of its own. With no panel up the title clears,
---- and the pane goes back to the name Rex makes up for nvim
+--- The Rex pane takes the title a full-screen panel gives (terminals.win_config) while it shows,
+--- unless the pane has a name of its own; with no panel up, Rex's own name for nvim comes back
 --- @class core.snacks-nvim.pane-title
 local M = {}
 
@@ -24,8 +23,7 @@ local function send_title(title)
   vim.api.nvim_ui_send(string.format('\27]2;%s\27\\', title))
 end
 
---- Whether the pane's label is one Rex gave it: `shell` for a new pane, `Block <id tail>` once a
---- rename to nothing has cleared a name
+--- Whether Rex named the pane: `shell` when new, `Block <id tail>` after a rename to nothing
 --- @param block { block_id: string, label: string }
 --- @return boolean
 local function has_default_label(block)

@@ -104,8 +104,7 @@ t.test('<CR> in the preview jumps from the list it previews, with another list o
   local buf = t.file('flagged.lua', { 'local flagged = 1' })
   vim.diagnostic.set(ns, buf, { { lnum = 0, col = 0, message = 'flagged' } })
 
-  -- Pinned, this list jumps into the window it was opened from, not the split the grep list below
-  -- jumps into
+  -- Pinned, it jumps into the window it was opened from, not a split as the grep list below does
   vim.cmd.Trouble({ args = { 'diagnostics', 'pinned=true' } })
   local diagnostics_win = t.await_trouble()
   t.cleanup(function()

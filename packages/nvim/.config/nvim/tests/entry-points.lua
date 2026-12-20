@@ -1,12 +1,10 @@
 -- Entry points (docs/architecture.md), each checked the way its caller does: lazygit's edit
--- command, Claude's Stop and SessionStart hooks, NVIM_INTEGRATION, and the keys and resume rule of
--- the Rex config
+-- command, Claude's Stop and SessionStart hooks, NVIM_INTEGRATION, and Rex's keys and resume rule
 
 local t = require('tests.lib.helpers')
 local rex_resume = require('core.auto-session.rex-resume')
 
--- The dotfiles repo holds this config at packages/nvim/.config/nvim, beside the lazygit, zsh,
--- claude-code and rex packages
+-- This config is packages/nvim/.config/nvim, beside the lazygit, zsh, claude-code and rex packages
 local packages = vim.fs.dirname(
   vim.fs.dirname(
     vim.fs.dirname(assert(vim.uv.fs_realpath(vim.env.NVIM_TEST_CONFIG)) --[[@as string]])

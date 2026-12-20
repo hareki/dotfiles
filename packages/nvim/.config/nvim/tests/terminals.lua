@@ -1,6 +1,5 @@
--- core.snacks-nvim.terminals: the window a full-screen panel gets, and focus from the Snacks
--- terminals (window moves at an edge or in a full-screen panel go to the next Rex pane, the float
--- hides once a normal window or its panel has focus, hide_others keeps one up)
+-- core.snacks-nvim.terminals: a panel's window; moves at an edge or in a panel go to the next Rex
+-- pane, the float hides once a normal window or its panel has focus, hide_others keeps one up
 
 local t = require('tests.lib.helpers')
 local terminals = require('core.snacks-nvim.terminals')

@@ -6,18 +6,16 @@
 # - XDG_CONFIG_HOME, XDG_CACHE_HOME and XDG_STATE_HOME move into a private dir per run (no real
 #   undo, swap, log or compile caches); mise reads them too, so its dirs stay real, installs off
 # - mise's nvim install runs, not its shim, which blocks on an install under moved dirs
-# - NVIM_INTEGRATION (the statusline names its host), NVIM (set in nvim's terminals, where every
-#   mode turns sky), REX_BLOCK and OSC7577_TOKEN unset: with them, a boot moves the real pane focus
-#   and signs resume reports
+# - NVIM_INTEGRATION (names a host), NVIM (set in nvim's terminals, turns every mode sky), REX_BLOCK
+#   and OSC7577_TOKEN unset: with them, a boot moves the real pane focus and signs resume reports
 # - Every boot ends in os.exit, which skips VimLeavePre: no session save, no harpoon sync and no
 #   LSP shutdown, which is why tests/lib/startup.lua stubs vim.lsp.start
 # - Each boot runs in a cwd of its own, so the files one writes stay out of the next one's pickers;
 #   harpoon still writes a list for every cwd it boots in, which nvim_test_cleanup deletes
 # - Never dump the environment (`ps -E`): it holds API keys
 #
-# CLAUDE_CONFIG_DIR moves into the private dir as well: claudecode.nvim writes its IDE lock file
-# under it, and os.exit would leave one in the real ~/.claude/ide, which every live Claude Code
-# reads
+# CLAUDE_CONFIG_DIR moves into the private dir too: claudecode.nvim's IDE lock file goes under it,
+# and os.exit would leave one in the real ~/.claude/ide, which every live Claude Code reads
 
 : "${MISE_DATA_DIR:=${XDG_DATA_HOME:-$HOME/.local/share}/mise}"
 : "${MISE_CONFIG_DIR:=${XDG_CONFIG_HOME:-$HOME/.config}/mise}"

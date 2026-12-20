@@ -39,7 +39,7 @@ local function resolve_host()
   return host
 end
 
---- The mode nvim runs in as a tool's editor, where the statusline names the tool instead of the repo
+--- The mode nvim runs in as a tool's editor, where the statusline names the tool, not the repo
 --- @class utils.ui.integration
 --- @field host? utils.ui.integration.Host The tool that opened this nvim, if any
 local M = {

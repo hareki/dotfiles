@@ -1,7 +1,5 @@
--- The startup a UI session gets, finished in a headless nvim once VimEnter has passed. Every nvim a
--- test runs in runs this file through dofile(), so a rule added here reaches them all: the boot of a
--- test file (tests/lib/boot.lua) runs the test payload after it, while an nvim a test starts runs it
--- alone, since it inherits $NVIM_TEST_PAYLOAD and a whole boot would run the test file again
+-- The startup a UI session gets, finished headless after VimEnter, by every nvim a test runs in: a
+-- child nvim runs it alone, as a whole boot would run the $NVIM_TEST_PAYLOAD it inherits again
 
 --- @return integer? client_id
 local function start_no_server()

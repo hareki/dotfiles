@@ -1,6 +1,5 @@
--- tests.lib.helpers: what a test acquires through the helpers is undone when it ends, so the second
--- test here finds none of what the first one leaves open, a child nvim included; and what a child
--- nvim is
+-- tests.lib.helpers: what a test acquires through them is undone when it ends, so the second test
+-- here finds none of what the first leaves open (a child nvim included), and what a child nvim is
 
 local t = require('tests.lib.helpers')
 
@@ -59,9 +58,8 @@ t.test('the next test finds none of it', function()
 end)
 
 t.test('a child nvim has fired VeryLazy, and starts no language server or test file', function()
-  -- No public option lists a client whose server has yet to answer, so the child is asked through
-  -- get_clients()'s internal `_uninitialized`. A server that never answers fails this test should
-  -- a later nvim drop it, instead of leaving the child's check blind
+  -- get_clients() lists a client still awaiting its server only with the internal `_uninitialized`
+  -- If a later nvim drops it, the server below that never answers fails this test
   local unanswered = t.ok(
     t.lsp_start(
       { name = 'unanswered', cmd = { 'sleep', '30' }, root_dir = vim.uv.cwd() },

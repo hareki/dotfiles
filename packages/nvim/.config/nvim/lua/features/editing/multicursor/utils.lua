@@ -1,8 +1,5 @@
---- Neovim's own cursors (`:help multicursor`), driven the way multicursor.nvim was: the main cursor
---- leaves a cursor behind as it moves
----
---- The keys that move the main cursor do nothing while `v:cascading`: with 'follow' on, Neovim
---- replays them at every cursor, which would move those too
+--- Neovim's own cursors (`:help multicursor`) on multicursor.nvim's keys. Moves of the main cursor
+--- do nothing while `v:cascading`: 'follow' replays them at every cursor, which they'd move too
 --- @class features.editing.multicursor.utils
 local M = {}
 
@@ -64,7 +61,7 @@ local function selection_match(mode)
 end
 
 --- Move the main cursor [count] matches on, of the word under it or of the Visual selection, which
---- the main cursor and every other one then select. A blockwise selection is no run of text to match
+--- every cursor then selects. A blockwise selection is no run of text to match
 --- @param direction 1|-1
 --- @param add boolean Leave a cursor on each match the main cursor moves from
 function M.match(direction, add)
@@ -137,15 +134,15 @@ local function delete_under_main()
   end
 end
 
---- Drop the main cursor, as multicursor.nvim's deleteCursor: the main cursor takes the next
---- cursor's place, which it removes. A cursor the main one stands on (after ]C or Q) goes first,
---- or the drop would only swap the two, and ]C would jump to the last session's once none is left
+--- Drop the main cursor, as multicursor.nvim's deleteCursor: it takes the next cursor's place. A
+--- cursor it stands on (after ]C or Q) goes first, or the drop would only swap the two
 function M.delete_cursor()
   if vim.v.cascading then
     return
   end
 
   delete_under_main()
+  -- ]C would jump to the last session's once none is left
   if has_cursors(0) then
     vim.cmd.normal({ ']C', bang = true })
     delete_under_main()

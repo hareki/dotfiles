@@ -1,6 +1,5 @@
--- features.git.git-conflict-nvim.utils: what GitConflictDetected and GitConflictResolved set up
--- and undo on a buffer, as the git-conflict.nvim fork fires them on a real merge's conflicts, and
--- what the statusline reads
+-- features.git.git-conflict-nvim.utils: what GitConflictDetected and GitConflictResolved set up and
+-- undo on a buffer, as the fork fires them on real merge conflicts, and what the statusline reads
 
 local t = require('tests.lib.helpers')
 local codediff_utils = require('features.git.codediff-nvim.utils')
@@ -12,9 +11,8 @@ local CONFLICT_WINHL =
   'DocumentHighlight:GitConflictDocumentHighlight,GitSignsCurrentLineBlame:GitConflictBlame'
 local UNMERGED_ICON = Conf.icons.git.UNMERGED
 
--- A file per test, each left conflicted by one merge in zdiff3, the style the dotfiles' git config
--- sets: line 1 is 'before', lines 2 to 8 the conflict (<<<<<<<, ours, |||||||, base, =======,
--- theirs, >>>>>>>), line 9 'after'
+-- A file per test, conflicted by a zdiff3 merge (the dotfiles' style): line 1 'before', 9 'after',
+-- and lines 2 to 8 the conflict (<<<<<<<, ours, |||||||, base, =======, theirs, >>>>>>>)
 local FILES = {
   'plain.txt',
   'cursor.txt',
@@ -245,9 +243,8 @@ t.test('swapped back in, a conflicted buffer gets its highlights with no CursorM
   child.lua('vim.api.nvim_win_set_cursor(0, { ..., 0 })', INSIDE_LINE)
   await_highlights('the highlights inside the conflict')
 
-  -- nvim enters a buffer with the cursor on line 1 and restores it after BufEnter; the main loop
-  -- then fires CursorMoved only if it lands off where the last one fired, here the same line and
-  -- column in the other buffer
+  -- nvim enters a buffer on line 1 and restores the cursor after BufEnter, firing CursorMoved only
+  -- if it lands off where the last one fired: here the same line and column in the other buffer
   child.lua(
     [[
       vim.cmd.enew()
