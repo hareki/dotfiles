@@ -6,7 +6,8 @@ local M = {}
 --- Catppuccin palette key per mode, shared by lualine's mode pill and the CursorLineNr link
 --- @type table<utils.ui.mode.Name, string>
 M.colors = {
-  Normal = 'blue',
+  -- Sky marks an nvim inside another nvim's terminal, which hands its jobs its address in $NVIM
+  Normal = vim.env.NVIM and 'sky' or 'blue',
   Visual = 'mauve',
   Insert = 'green',
   Replace = 'red',

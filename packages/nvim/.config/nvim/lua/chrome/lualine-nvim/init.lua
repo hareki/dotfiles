@@ -1,8 +1,6 @@
 return {
   'nvim-lualine/lualine.nvim',
 
-  enabled = not UI.integration.host, -- An integration shows its host's label instead
-
   event = 'VeryLazy',
 
   init = function()
@@ -33,7 +31,11 @@ return {
     local buffer_status = require('chrome.lualine-nvim.components.buffer-status')
     local macro = require('chrome.lualine-nvim.components.macro')
     local mode = require('chrome.lualine-nvim.components.mode')
-    local repo_name = require('chrome.lualine-nvim.components.repo-name')
+
+    local host = UI.integration.host
+    -- A tool's editor names that tool where the repo name sits
+    local origin = host and require('chrome.lualine-nvim.components.host')
+      or require('chrome.lualine-nvim.components.repo-name')
 
     -- A feature's piece sits with the feature; the sections below only place it
     local harpoon = require('features.navigation.harpoon.statusline')
@@ -79,7 +81,9 @@ return {
             color = mode.color,
           },
 
-          wrap(harpoon, 'primary-left'),
+          -- A tool's editor leaves the pins out: reading them loads harpoon, which starts a pin
+          -- list file for the cwd, and the other pieces load nothing
+          host and {} or wrap(harpoon, 'primary-left'),
 
           create_wrapper({
             comp = 'diff',
@@ -121,7 +125,7 @@ return {
           }),
 
           wrap(tab, 'primary-right'),
-          wrap(repo_name, 'primary-right', { margin = { left = 0, right = 0 } })
+          wrap(origin, 'primary-right', { margin = { left = 0, right = 0 } })
         ),
       },
     }

@@ -172,7 +172,7 @@ Plugins marked **fork** run from a `hareki/*` fork of the linked repository.
 
 ### UI
 
-- Statusline with [lualine.nvim](https://github.com/nvim-lualine/lualine.nvim) and its own components (mode, branch, buffer status, macro, repo name)
+- Statusline with [lualine.nvim](https://github.com/nvim-lualine/lualine.nvim) and its own components (mode, branch, buffer status, macro, repo name); it names git, lazygit or Claude Code when one opens Neovim as its editor, and turns Normal mode sky inside another Neovim's terminal
 - Breadcrumbs with [dropbar.nvim](https://github.com/Bekaboo/dropbar.nvim) ([fork](https://github.com/hareki/dropbar.nvim))
 - Cmdline and messages with [noice.nvim](https://github.com/folke/noice.nvim) ([fork](https://github.com/hareki/noice.nvim)) and [nvim-notify](https://github.com/rcarriga/nvim-notify) ([fork](https://github.com/hareki/nvim-notify))
 - Folds with [nvim-ufo](https://github.com/kevinhwang91/nvim-ufo)
@@ -227,7 +227,6 @@ Plugins marked **fork** run from a `hareki/*` fork of the linked repository.
 - **focus-cursorline**: the cursor line follows the focused window, the others keep only its number
 - **wheel-axis-lock**: locks each trackpad swipe to one axis, as browsers do
 - **hl-at-cursor**: a float of the highlight groups, captures and extmarks under the cursor
-- **integration-statusline**: replaces lualine with a label when git, lazygit or Claude Code opens Neovim as its editor
 
 ## 📂 File Structure
 

@@ -167,28 +167,81 @@ t.test("Claude Code's SessionStart hook reports its session here", function()
   })
 end)
 
+-- What boot_as's child prints once lualine has drawn, a tick after its refresh. Headless nvim fires
+-- no UIEnter, so it fires VeryLazy itself, as tests/lib/boot.lua does; an aborted boot has no UI
+-- global, which leaves an error on stderr and no statusline
+local REPORT_STATUSLINE = [[
+vim.api.nvim_create_autocmd('VimEnter', {
+  once = true,
+  callback = vim.schedule_wrap(function()
+    local ok, err = pcall(function()
+      vim.api.nvim_exec_autocmds('User', { pattern = 'VeryLazy', modeline = false })
+      UI.statusline.refresh()
+      local line
+      vim.wait(2000, function()
+        line = vim.api.nvim_eval_statusline(vim.o.statusline, { highlights = true })
+        return line.str:find('normal', 1, true) ~= nil
+      end, 10)
+
+      local function fg_of(text)
+        local at = line.str:find(text, 1, true)
+        local group
+        for _, highlight in ipairs(line.highlights) do
+          if highlight.start < at then
+            group = highlight.group
+          end
+        end
+        return string.format('#%06x', vim.api.nvim_get_hl(0, { name = group, link = false }).fg)
+      end
+
+      local host = UI.integration.host
+      io.stdout:write(vim.json.encode({
+        text = line.str,
+        host = host,
+        host_fg = host and fg_of(host.label),
+        normal_fg = fg_of('normal'),
+        pins_loaded = package.loaded['harpoon'] ~= nil,
+      }))
+    end)
+    if not ok then
+      io.stderr:write(err)
+    end
+    os.exit(0)
+  end),
+})
+]]
+
+--- @class tests.entry-points.Statusline
+--- @field text string
+--- @field host? utils.ui.integration.Host The child's own
+--- @field host_fg? string The color its label is painted in, as the palette writes it
+--- @field normal_fg string The color the mode's name is painted in
+--- @field pins_loaded boolean Whether the draw loaded harpoon
+
 --- Boot a child nvim on this config the way a tool with that NVIM_INTEGRATION starts it
 --- @param integration string
 --- @param in_nvim_terminal? boolean Whether the tool runs in nvim's terminal, which sets $NVIM
---- @return string statusline Its 'statusline' option once the config has loaded
+--- @return tests.entry-points.Statusline? statusline The one it draws, nil when the boot aborts
 --- @return string stderr
 local function boot_as(integration, in_nvim_terminal)
-  local print_statusline = 'lua io.stdout:write(vim.o.statusline) os.exit(0)'
+  local script = vim.fs.joinpath(assert(vim.uv.cwd()), 'report-statusline.lua')
+  vim.fn.writefile(vim.split(REPORT_STATUSLINE, '\n'), script)
   -- vim.system hands an `env` table's job this nvim's $NVIM, unless the environment is whole
   local env = vim.fn.environ()
   env.NVIM_INTEGRATION = integration
   env.NVIM = in_nvim_terminal and vim.v.servername or nil
   local result = vim
     .system(
-      { vim.v.progpath, '--headless', '-i', 'NONE', '-c', print_statusline },
+      { vim.v.progpath, '--headless', '-i', 'NONE', '-c', 'luafile ' .. vim.fn.fnameescape(script) },
       { env = env, clear_env = true, timeout = 30000 }
     )
     :wait()
   t.eq(result.code, 0, string.format('NVIM_INTEGRATION=%s: %s', integration, result.stderr))
-  return result.stdout, result.stderr
+  return result.stdout ~= '' and vim.json.decode(result.stdout) or nil, result.stderr
 end
 
-t.test("every NVIM_INTEGRATION a tool sets boots nvim into that host's label", function()
+t.test('every NVIM_INTEGRATION a tool sets boots a statusline naming its host', function()
+  local palette = UI.catppuccin.get_palette()
   local booted = {}
   for _, path in ipairs(INTEGRATION_CALLERS) do
     local sets = false
@@ -196,30 +249,35 @@ t.test("every NVIM_INTEGRATION a tool sets boots nvim into that host's label", f
       sets = true
       if not booted[integration] then
         booted[integration] = true
+        local what = string.format('%s sets %s', path, integration)
         local statusline, stderr = boot_as(integration)
+        statusline = t.ok(statusline, string.format('%s: no statusline, %s', what, stderr))
+        local host = t.ok(statusline.host, what .. ': no host')
         t.ok(
-          statusline:find('%#StatusLineIntegration#', 1, true),
-          string.format('%s sets %s: %q %s', path, integration, statusline, stderr)
+          statusline.text:find(vim.pesc(host.icon) .. '%s+' .. vim.pesc(host.label)),
+          string.format('%s: %q', what, statusline.text)
         )
+        t.eq(statusline.host_fg, palette[host.color], what .. ": the host's color")
+        t.eq(statusline.pins_loaded, false, what .. ': the draw loaded harpoon')
       end
     end
     t.ok(sets, path .. ' sets no NVIM_INTEGRATION')
   end
 end)
 
-t.test("in nvim's terminal, an nvim icon opens the host's label", function()
-  local nvim_icon = '%#StatusLineIntegrationNvim#' .. Conf.icons.misc.NEOVIM .. '  '
-  local inside = boot_as('git', true)
-  t.ok(vim.startswith(inside, ' ' .. nvim_icon .. '%#StatusLineIntegration#'), inside)
-  local outside = boot_as('git')
-  t.ok(not outside:find('StatusLineIntegrationNvim', 1, true), outside)
+t.test("in nvim's terminal, Normal mode turns sky", function()
+  local palette = UI.catppuccin.get_palette()
+  local inside = t.ok(boot_as('git', true), 'no statusline inside')
+  t.eq(inside.normal_fg, palette.sky)
+  local outside = t.ok(boot_as('git'), 'no statusline outside')
+  t.eq(outside.normal_fg, palette.blue)
 end)
 
 t.test('an NVIM_INTEGRATION no host answers to aborts the boot, naming the ones that do', function()
   local statusline, stderr = boot_as('no-such-tool')
   t.ok(stderr:find('Invalid NVIM_INTEGRATION "no-such-tool"', 1, true), stderr)
   t.ok(stderr:find('claude-code, git, lazygit', 1, true), stderr)
-  t.ok(not statusline:find('StatusLineIntegration', 1, true), 'no host label shows')
+  t.eq(statusline, nil, 'a statusline is drawn')
 end)
 
 --- Whether this nvim maps `key` in any mode

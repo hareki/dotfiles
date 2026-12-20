@@ -74,7 +74,7 @@ A file kept in harpoon's numbered list.
 _Avoid_: mark, bookmark
 
 **Integration**:
-The mode nvim runs in when another tool (lazygit, git, the coding agent) opens it as its editor: a label naming that tool stands in for the statusline.
+The mode nvim runs in when another tool (lazygit, git, the coding agent) opens it as its editor: the statusline names that tool where the repo name sits, and leaves the pins out.
 _Avoid_: embedded mode
 
 ### Verification

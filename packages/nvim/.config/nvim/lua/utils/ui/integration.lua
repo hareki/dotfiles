@@ -2,7 +2,7 @@ local icons = require('config.icons')
 
 --- @class utils.ui.integration.Host
 --- @field icon string
---- @field color string Catppuccin palette key for the label's foreground
+--- @field color string Catppuccin palette key for the host's statusline pill
 --- @field label string
 
 --- Entry point: git's `core.editor`, lazygit's edit commands and the `nvim-claude` shim set
@@ -39,42 +39,12 @@ local function resolve_host()
   return host
 end
 
---- The reduced mode nvim runs in as a tool's editor, the tool's label in place of lualine
+--- The mode nvim runs in as a tool's editor, where the statusline names the tool instead of the repo
 --- @class utils.ui.integration
 --- @field host? utils.ui.integration.Host The tool that opened this nvim, if any
 local M = {
   -- Resolved on load (config.globals) so an invalid value aborts the boot before anything else runs
   host = resolve_host(),
 }
-
-local GROUP = 'StatusLineIntegration'
-local NVIM_GROUP = 'StatusLineIntegrationNvim'
-
---- The host label's highlight groups, for catppuccin's custom_highlights; none standalone
---- @param palette utils.ui.catppuccin-nvim.Palette
---- @return table<string, vim.api.keyset.highlight> groups
-function M.highlights(palette)
-  if not M.host then
-    return {}
-  end
-  return {
-    [GROUP] = { fg = palette[M.host.color] },
-    [NVIM_GROUP] = { fg = palette.sky },
-  }
-end
-
---- The 'statusline' showing the host's label, opened by an nvim icon when the host runs in nvim's
---- terminal; nil standalone
---- @return string? statusline
-function M.statusline()
-  if not M.host then
-    return nil
-  end
-  -- nvim hands its terminal's jobs the address of its server in $NVIM
-  local nvim = (vim.env.NVIM or '') ~= ''
-      and string.format('%%#%s#%s  ', NVIM_GROUP, icons.misc.NEOVIM)
-    or ''
-  return string.format(' %s%%#%s#%s %s', nvim, GROUP, M.host.icon, M.host.label)
-end
 
 return M
