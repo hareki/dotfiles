@@ -13,7 +13,7 @@ return {
   { 'interface.tab_behavior.fill', false },
   { 'interface.tabs.color', 'always' },
   { 'interface.tabs.shell_icon_theme', 'theme' },
-  { 'interface.tabs.count', 5 },
+  { 'interface.tabs.count', 4 },
   { 'interface.panes.density', 'comfortable' },
   { 'interface.panes.headers', 'always_show' },
   { 'interface.pane_padding.color', 'off' },
