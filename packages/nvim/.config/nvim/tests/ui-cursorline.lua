@@ -9,26 +9,18 @@ local t = require('tests.lib.helpers')
 --- @field line_shown boolean The cursor line's text is highlighted, not just its number
 --- @field terminal_lines_shown boolean[] The same, for every window on a terminal
 
---- @class tests.ui-cursorline.Child
---- @field lua fun(code: string): any Runs code in it, after what it has queued
---- @field input fun(keys: string) Types keys into it
+--- @class tests.ui-cursorline.Child: tests.lib.helpers.Child
 --- @field wait fun(mode: string): tests.ui-cursorline.State Waits for a mode; its answer comes after the callbacks the switch queued
 --- @field settled fun(): tests.ui-cursorline.State The state 200 ms on, for a line that must stay hidden in Terminal mode: by then only a timer could still show it
 
 --- A child nvim on this config (see t.child)
 --- @return tests.ui-cursorline.Child
 local function child()
-  local chan = t.child()
-
-  --- @param code string
-  --- @return any
-  local function lua(code)
-    return vim.rpcrequest(chan, 'nvim_exec_lua', code, {})
-  end
+  local c = t.child()
 
   --- @return tests.ui-cursorline.State
   local function state()
-    return lua([[
+    return c.lua([[
       local function line_shown(win)
         return vim.wo[win].cursorline and vim.wo[win].cursorlineopt ~= 'number'
       end
@@ -48,14 +40,12 @@ local function child()
   end
 
   -- The floating terminal runs 'shell', which would load the user's whole zsh config
-  lua([[vim.o.shell = '/bin/sh']])
+  c.lua([[vim.o.shell = '/bin/sh']])
 
   --- @type tests.ui-cursorline.Child
   return {
-    lua = lua,
-    input = function(keys)
-      vim.rpcrequest(chan, 'nvim_input', keys)
-    end,
+    lua = c.lua,
+    input = c.input,
     wait = function(mode)
       t.wait_for(function()
         return state().mode == mode

@@ -36,20 +36,18 @@ local STATE = [[
 --- @param lines string[]
 --- @return fun(keys: string): tests.multicursor.State keys Types keys into it, then reports on it
 local function child(lines)
-  local chan = t.child()
-  vim.rpcrequest(
-    chan,
-    'nvim_exec_lua',
+  local c = t.child()
+  c.lua(
     [[
       vim.api.nvim_set_current_buf(vim.api.nvim_create_buf(true, false))
       vim.api.nvim_buf_set_lines(0, 0, -1, false, ...)
     ]],
-    { lines }
+    lines
   )
 
   return function(keys)
-    vim.rpcrequest(chan, 'nvim_input', (keys:gsub('<leader>', vim.g.mapleader)))
-    return vim.rpcrequest(chan, 'nvim_exec_lua', STATE, {})
+    c.input(keys)
+    return c.lua(STATE)
   end
 end
 

@@ -259,9 +259,13 @@ function M.press(keys)
   vim.api.nvim_feedkeys(vim.keycode(keys), 'mx', false)
 end
 
+--- @class tests.lib.helpers.Child
+--- @field lua fun(code: string, ...): any Runs code in it, after what it has queued, with `...` as its arguments, and returns its result
+--- @field input fun(keys: string) Types keys into it, in map notation (`<leader>` too)
+
 --- A child nvim on this config, booted the way the tests' own is (VeryLazy fired), for what only
 --- its main loop does (Terminal mode, the keys cursors replay). It exits when the test ends
---- @return integer chan Its RPC channel
+--- @return tests.lib.helpers.Child
 function M.child()
   local chan = vim.fn.jobstart(
     { vim.v.progpath, '--embed', '--headless', '-i', 'NONE' },
@@ -280,7 +284,16 @@ function M.child()
     [[vim.api.nvim_exec_autocmds('User', { pattern = 'VeryLazy', modeline = false })]],
     {}
   )
-  return chan
+
+  --- @type tests.lib.helpers.Child
+  return {
+    lua = function(code, ...)
+      return vim.rpcrequest(chan, 'nvim_exec_lua', code, { ... })
+    end,
+    input = function(keys)
+      vim.rpcrequest(chan, 'nvim_input', (keys:gsub('<leader>', vim.g.mapleader)))
+    end,
+  }
 end
 
 --- A stand-in Claude for the agent panel until the test ends: a `claude` first on the PATH that

@@ -1,5 +1,6 @@
 -- tests.lib.helpers: what a test acquires through the helpers is undone when it ends, so the second
--- test here finds none of what the first one leaves open
+-- test here finds none of what the first one leaves open, a child nvim included; and what a child
+-- nvim is
 
 local t = require('tests.lib.helpers')
 
@@ -11,7 +12,7 @@ local subject = {
 }
 
 --- What the first test leaves for the second to look for
---- @type { tab?: integer, buf?: integer, file?: integer, float?: integer, picker?: snacks.Picker, trouble?: integer, cleaned: string[] }
+--- @type { tab?: integer, buf?: integer, file?: integer, float?: integer, picker?: snacks.Picker, trouble?: integer, child?: integer, cleaned: string[] }
 local left = { cleaned = {} }
 
 t.test('a test leaves open what it acquired', function()
@@ -36,6 +37,7 @@ t.test('a test leaves open what it acquired', function()
   left.picker = t.open_picker(function()
     Snacks.picker.keymaps()
   end, 'keymaps')
+  left.child = t.child().lua('return vim.fn.getpid()')
 
   t.eq(subject.call(), 'fake', 'the fake answers')
   t.eq(#calls, 1, 'the call is recorded')
@@ -52,5 +54,16 @@ t.test('the next test finds none of it', function()
   t.eq(vim.api.nvim_win_is_valid(left.float), false, 'the float')
   t.eq(left.picker.closed, true, 'the picker')
   t.eq(vim.api.nvim_win_is_valid(left.trouble), false, 'the Trouble list')
+  t.eq(vim.uv.kill(left.child, 0) == 0, false, 'the child nvim')
   t.eq(left.cleaned, { 'second', 'first' }, 'its own cleanups, the newest first')
+end)
+
+t.test('a child nvim has fired VeryLazy and takes keys', function()
+  local child = t.child()
+  t.eq(child.lua([[return package.loaded['config.keymaps'] ~= nil]]), true, 'VeryLazy has run')
+
+  child.input('ix<Esc>')
+  t.wait_for(function()
+    return child.lua('return vim.api.nvim_get_current_line()') == 'x'
+  end, 'the keys typed into the child')
 end)
