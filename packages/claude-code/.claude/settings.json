@@ -110,7 +110,7 @@
   "maxProseWidth": 100,
   "modelSettings": {
     "claude-opus-5-5": {
-      "effortLevel": "high",
+      "effortLevel": "xhigh",
       "autoCompactWindow": "auto"
     },
     "claude-sonnet-5-5": {
@@ -118,7 +118,7 @@
       "autoCompactWindow": "auto"
     },
     "claude-fable-5-2": {
-      "effortLevel": "high",
+      "effortLevel": "xhigh",
       "autoCompactWindow": "auto"
     }
   },
