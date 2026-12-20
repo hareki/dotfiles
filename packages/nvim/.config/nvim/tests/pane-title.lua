@@ -55,28 +55,6 @@ local function open_panel()
   return quit
 end
 
---- Put a stand-in lazygit first on the PATH, running until the test ends, when its panel closes
-local function stand_in_lazygit()
-  local bin = vim.fs.joinpath(vim.uv.cwd(), 'lazygit-bin')
-  vim.fn.mkdir(bin, 'p')
-  vim.fn.writefile({ '#!/bin/sh', 'exec sleep 1000' }, vim.fs.joinpath(bin, 'lazygit'))
-  vim.fn.setfperm(vim.fs.joinpath(bin, 'lazygit'), 'rwxr-xr-x')
-
-  t.set(vim.env, 'PATH', bin .. ':' .. vim.env.PATH)
-  t.cleanup(function()
-    for _, terminal in ipairs(Snacks.terminal.list()) do
-      if vim.b[terminal.buf].snacks_terminal.cmd[1] == 'lazygit' then
-        terminal:close()
-      end
-    end
-  end)
-end
-
---- Press <A-g>, in Terminal mode as a panel would be, or Normal mode from the code
-local function toggle_lazygit()
-  t.map_callback(vim.bo.buftype == 'terminal' and 't' or 'n', '<A-g>')()
-end
-
 --- @param list any[]
 --- @param count integer
 --- @param what string
@@ -109,23 +87,23 @@ end)
 
 t.test("Lazygit's panel titles the pane after itself", function()
   local sent = in_rex('shell')
-  stand_in_lazygit()
-  toggle_lazygit()
+  t.lazygit()
+  t.press('<A-g>')
   wait_count(sent, 1, 'the title')
   t.eq(sent[1], osc('Git Changes'))
 
-  toggle_lazygit()
+  t.press('<A-g>')
   wait_count(sent, 2, 'the title cleared')
   t.eq(sent[2], osc(''))
 end)
 
 t.test('a panel shown in place of another retitles the pane, asking Rex nothing more', function()
   local sent, calls = in_rex('shell')
-  stand_in_lazygit()
+  t.lazygit()
   open_panel()
   wait_count(sent, 1, "the agent's title")
 
-  toggle_lazygit()
+  t.press('<A-g>')
   wait_count(sent, 2, "Lazygit's title")
   t.eq(sent[2], osc('Git Changes'))
   t.eq(#calls, 1, 'the label reads')
@@ -137,11 +115,11 @@ t.test('a panel shown in place of another before the CLI answers takes the title
   fake_rex(function(_, on_exit)
     pending[#pending + 1] = on_exit
   end)
-  stand_in_lazygit()
+  t.lazygit()
   open_panel()
   wait_count(pending, 1, "the label read for the agent's panel")
 
-  toggle_lazygit()
+  t.press('<A-g>')
   wait_count(pending, 2, "the label read for Lazygit's panel")
   pending[1](answer('shell'))
   pending[2](answer('shell'))

@@ -334,6 +334,55 @@ function M.claude()
   return started, quit
 end
 
+--- A stand-in Lazygit until the test ends: a `lazygit` first on the PATH that records the arguments
+--- it starts with and runs until the test ends, when its terminal closes. <A-g> starts it in its panel
+--- @return fun(): snacks.win? terminal The terminal running it, while one is
+--- @return fun(): string[] started_with The arguments it started with, once it has
+function M.lazygit()
+  local bin = vim.fs.joinpath(vim.uv.cwd(), 'lazygit-bin')
+  local stand_in = vim.fs.joinpath(bin, 'lazygit')
+  -- One argument per line, renamed into place so that a read never finds half of them
+  local log = vim.fs.joinpath(vim.uv.cwd(), 'lazygit-args')
+  if not vim.uv.fs_stat(stand_in) then
+    vim.fn.mkdir(bin, 'p')
+    vim.fn.writefile({
+      '#!/bin/sh',
+      string.format('printf "%%s\\n" "$@" > %s', vim.fn.shellescape(log .. '.tmp')),
+      string.format('mv %s %s', vim.fn.shellescape(log .. '.tmp'), vim.fn.shellescape(log)),
+      'exec sleep 1000',
+    }, stand_in)
+    vim.fn.setfperm(stand_in, 'rwxr-xr-x')
+  end
+
+  local function terminal()
+    for _, candidate in ipairs(Snacks.terminal.list()) do
+      -- Nvim names it term://{cwd}//{pid}:{cmd}, the command resolved on the PATH
+      if vim.endswith(vim.api.nvim_buf_get_name(candidate.buf), ':' .. stand_in) then
+        return candidate
+      end
+    end
+  end
+
+  local function started_with()
+    return M.await(function()
+      return vim.uv.fs_stat(log) and vim.fn.readfile(log) or nil
+    end, 'the stand-in lazygit to start')
+  end
+
+  M.set(vim.env, 'PATH', bin .. ':' .. vim.env.PATH)
+  M.cleanup(function()
+    local running = terminal()
+    if running then
+      -- A start still under way would leave its arguments to the next test
+      started_with()
+      running:close()
+    end
+    vim.fn.delete(log)
+  end)
+
+  return terminal, started_with
+end
+
 --- A plain full-screen panel until the test ends: a terminal running `sleep`, in the window config
 --- every panel builds on
 --- @param count? integer Snacks keys its terminals on the command and count: one panel per count
