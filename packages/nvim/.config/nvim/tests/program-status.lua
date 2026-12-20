@@ -44,9 +44,7 @@ t.test('a report reaches the pane as the program wrote it', function()
   local sent = in_rex()
   run(osc('state=working:app=claude-code:msg=VGVzdA==') .. ' sleep 30')
 
-  t.wait_for(function()
-    return #sent == 1
-  end, 'the report')
+  t.wait_count(sent, 1, 'the report')
   t.eq(sent[1], '\27]7501;state=working:app=claude-code:msg=VGVzdA==\27\\')
 end)
 
@@ -65,14 +63,10 @@ end)
 t.test('a program that ends at work has its record cleared', function()
   local sent = in_rex()
   local buf = run(osc('state=working') .. ' sleep 30')
-  t.wait_for(function()
-    return #sent == 1
-  end, 'the report')
+  t.wait_count(sent, 1, 'the report')
 
   vim.api.nvim_buf_delete(buf, { force = true })
-  t.wait_for(function()
-    return #sent == 2
-  end, 'the clear')
+  t.wait_count(sent, 2, 'the clear')
   t.eq(sent[2], CLEAR)
 end)
 
@@ -102,14 +96,10 @@ t.test('the root record decides the clear, whatever a child record reported last
       .. osc('state=clear:id=task')
       .. ' sleep 30'
   )
-  t.wait_for(function()
-    return #sent == 3
-  end, 'the reports')
+  t.wait_count(sent, 3, 'the reports')
 
   vim.api.nvim_buf_delete(buf, { force = true })
-  t.wait_for(function()
-    return #sent == 4
-  end, 'the clear')
+  t.wait_count(sent, 4, 'the clear')
   t.eq(sent[4], CLEAR)
 
   local _, job = run(osc('state=done') .. osc('state=working:id=task'))

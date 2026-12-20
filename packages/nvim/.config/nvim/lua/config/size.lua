@@ -1,6 +1,6 @@
 --- @class config.size.Dimensions
---- @field MIN_HEIGHT? number
---- @field MIN_WIDTH? number
+--- @field MIN_HEIGHT number
+--- @field MIN_WIDTH number
 --- @field HEIGHT number
 --- @field WIDTH number
 

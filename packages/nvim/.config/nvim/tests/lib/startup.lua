@@ -15,13 +15,8 @@ vim.lsp.start = start_no_server
 -- Headless nvim fires no UIEnter, so lazy.nvim never fires VeryLazy (config.keymaps, ...)
 vim.api.nvim_exec_autocmds('User', { pattern = 'VeryLazy', modeline = false })
 
--- Until nvim-lspconfig's deferred enable has run (75 ms, after lazy.nvim's scheduled LazyLoad),
--- which only a loaded nvim-lspconfig has scheduled: a boot that aborted before lazy.nvim (an
--- invalid NVIM_INTEGRATION) has none coming. The cap covers a revision that never enables lua_ls
-local lazy_config = package.loaded['lazy.core.config']
-local lspconfig = lazy_config and lazy_config.plugins['nvim-lspconfig']
-if lspconfig and lspconfig._.loaded then
-  vim.wait(300, function()
-    return vim.lsp.is_enabled('lua_ls')
-  end, 10)
-end
+-- Until nvim-lspconfig's deferred enable has run (75 ms, after lazy.nvim's scheduled LazyLoad);
+-- the cap covers a revision that never enables lua_ls
+vim.wait(300, function()
+  return vim.lsp.is_enabled('lua_ls')
+end, 10)

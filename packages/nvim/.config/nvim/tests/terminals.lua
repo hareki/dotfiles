@@ -45,12 +45,8 @@ end
 --- Record the Rex commands sent until the test ends, running none
 --- @return string[][] commands
 local function spy_rex()
-  local system = vim.system
   local commands = {}
-  t.set(vim, 'system', function(cmd, ...)
-    if cmd[1] ~= 'rex' then
-      return system(cmd, ...)
-    end
+  t.fake_system('rex', function(cmd)
     commands[#commands + 1] = cmd
   end)
   return commands

@@ -82,7 +82,7 @@ end
 --- @param timeout_ms? integer
 local function wait(predicate, msg, timeout_ms)
   if not vim.wait(timeout_ms or 2000, predicate, 10) then
-    -- Blames the caller of wait_for() or await()
+    -- Blames the caller of wait_for(), wait_count() or await()
     error('timed out waiting for ' .. msg, 3)
   end
 end
@@ -93,6 +93,16 @@ end
 --- @param timeout_ms? integer Default 2000
 function M.wait_for(predicate, msg, timeout_ms)
   wait(predicate, msg, timeout_ms)
+end
+
+--- Run the event loop until `list` holds `count` entries
+--- @param list any[]
+--- @param count integer
+--- @param msg string What is awaited, for the failure
+function M.wait_count(list, count, msg)
+  wait(function()
+    return #list == count
+  end, msg)
 end
 
 --- Run the event loop until `get` returns a value, and return it
@@ -129,6 +139,19 @@ function M.spy(tbl, key, fake)
     return (fake or original)(...)
   end)
   return calls
+end
+
+--- Hand each vim.system call of the program `name` to `fake` until the test ends; others run
+--- @param name string
+--- @param fake fun(cmd: string[], opts?: vim.SystemOpts, on_exit: fun(out: vim.SystemCompleted))
+function M.fake_system(name, fake)
+  local system = vim.system
+  M.set(vim, 'system', function(cmd, opts, on_exit)
+    if cmd[1] ~= name then
+      return system(cmd, opts, on_exit)
+    end
+    return fake(cmd, opts, on_exit)
+  end)
 end
 
 --- Record the notices sent through vim.notify until the test ends, showing none
@@ -419,7 +442,7 @@ function M.panel(pane_title)
   panel_count = panel_count + 1
   local panel = Snacks.terminal.open(
     { 'sh', '-c', 'read -r _' },
-    { count = panel_count, win = terminals.win_config({ position = 'float' }, pane_title) }
+    { count = panel_count, win = terminals.win_config({}, pane_title) }
   )
   local buf = M.ok(panel.buf, 'no plain panel buffer')
   M.cleanup(function()

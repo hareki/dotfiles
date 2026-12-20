@@ -99,10 +99,9 @@ local function run(opts)
       result = ok
     end,
   }))
-  t.wait_for(function()
-    return result ~= nil
+  return t.await(function()
+    return result
   end, 'the end of the run')
-  return result
 end
 
 --- Start an in-process language server on buf, stopped when the test ends; it logs each request,

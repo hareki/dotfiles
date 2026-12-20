@@ -21,8 +21,8 @@ local function resolve_dimensions(dimensions)
   local width = vim.o.columns * dimensions.WIDTH
   local height = vim.o.lines * dimensions.HEIGHT
 
-  return math.floor(math.max(width, dimensions.MIN_WIDTH or 0)),
-    math.floor(math.max(height, dimensions.MIN_HEIGHT or 0))
+  return math.floor(math.max(width, dimensions.MIN_WIDTH)),
+    math.floor(math.max(height, dimensions.MIN_HEIGHT))
 end
 
 --- @param variant 'sm' | 'md'
@@ -97,12 +97,6 @@ function M.float_fn(size)
       return M.float(size).row
     end,
   }
-end
-
---- The whole editor, statusline and command line included, for a float without a border
---- @return utils.ui.layout.WinConfig config
-function M.full()
-  return { width = vim.o.columns, height = vim.o.lines, col = 0, row = 0 }
 end
 
 --- Like M.float_fn, for a snacks picker layout: 2 more cells, as its size counts inner borders

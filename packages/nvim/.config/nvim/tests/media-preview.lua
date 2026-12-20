@@ -20,11 +20,7 @@ local function fake_ffprobe()
   end)
 
   local probes = {}
-  local system = vim.system
-  t.set(vim, 'system', function(cmd, opts, on_exit)
-    if cmd[1] ~= 'ffprobe' then
-      return system(cmd, opts, on_exit)
-    end
+  t.fake_system('ffprobe', function(cmd, _, on_exit)
     probes[#probes + 1] = {
       cmd = cmd,
       reply = function(result)

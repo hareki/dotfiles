@@ -94,7 +94,7 @@ return {
           -- https://discord.com/channels/1546797889009881158/1560621700255588372
           --- @module "snacks"
           --- @type snacks.win.Config | {}
-          snacks_win_opts = terminals.win_config({ position = 'float' }, 'Claude Code'),
+          snacks_win_opts = terminals.win_config({}, 'Claude Code'),
         },
       }
     end,

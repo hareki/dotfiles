@@ -59,11 +59,9 @@ local function succeeds(cmd, what, env, stdin)
   vim.system(cmd, { env = env, stdin = stdin, timeout = 5000 }, function(completed)
     result = completed
   end)
-  t.wait_for(function()
-    return result ~= nil
+  local completed = t.await(function()
+    return result
   end, what, 6000)
-
-  local completed = assert(result)
   t.eq(completed.code, 0, string.format('%s: %s', what, completed.stderr))
 end
 
@@ -132,10 +130,9 @@ local function hook_call(hook, module, name, payload)
   )
 
   -- The hook leaves its request behind in the background
-  t.wait_for(function()
-    return #calls > 0
+  return t.await(function()
+    return calls[1]
   end, "the hook's call")
-  return calls[1]
 end
 
 t.test("Claude Code's Stop hook reports its finish here", function()

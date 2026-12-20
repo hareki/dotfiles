@@ -99,8 +99,8 @@ return {
           },
         },
 
-        -- Mute Neovim's deprecation warning for the APIs above; any other one still surfaces. Neovim
-        -- echoes only a session's first, so the later ones show only in :checkhealth vim.deprecated
+        -- Mute Neovim's deprecation warning for the APIs above. Neovim echoes only a session's
+        -- first, muted or not, so the later ones show only in :checkhealth vim.deprecated
         {
           filter = {
             event = 'msg_show',
