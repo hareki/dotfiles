@@ -58,10 +58,53 @@ t.test('the next test finds none of it', function()
   t.eq(left.cleaned, { 'second', 'first' }, 'its own cleanups, the newest first')
 end)
 
-t.test('a child nvim has fired VeryLazy and takes keys', function()
-  local child = t.child()
-  t.eq(child.lua([[return package.loaded['config.keymaps'] ~= nil]]), true, 'VeryLazy has run')
+t.test('a child nvim has fired VeryLazy, and starts no language server or test file', function()
+  -- No public option lists a client whose server has yet to answer, so the child is asked through
+  -- get_clients()'s internal `_uninitialized`. A server that never answers fails this test should
+  -- a later nvim drop it, instead of leaving the child's check blind
+  local unanswered = t.ok(
+    t.lsp_start(
+      { name = 'unanswered', cmd = { 'sleep', '30' }, root_dir = vim.uv.cwd() },
+      { attach = false }
+    )
+  )
+  t.cleanup(function()
+    local client = vim.lsp.get_client_by_id(unanswered)
+    if client then
+      client:stop(true)
+    end
+  end)
+  t.eq(
+    #vim.lsp.get_clients({ id = unanswered, _uninitialized = true }),
+    1,
+    'a client whose server has yet to answer, through `_uninitialized`'
+  )
 
+  local child = t.child()
+  local booted = child.lua(
+    [[
+      vim.cmd.edit(...)
+      return {
+        very_lazy = package.loaded['config.keymaps'] ~= nil,
+        lua_ls = vim.lsp.is_enabled('lua_ls'),
+        -- Those still starting too, which get_clients() leaves out until their server answers
+        clients = vim.tbl_map(function(client)
+          return client.name
+        end, vim.lsp.get_clients({ _uninitialized = true })),
+        -- What tests/lib/boot.lua and every test file load first
+        test_file = package.loaded['tests.lib.helpers'] ~= nil,
+      }
+    ]],
+    t.write('child.lua', { 'return {}' })
+  )
+  t.eq(booted.very_lazy, true, 'VeryLazy has run')
+  t.eq(booted.lua_ls, true, 'nvim-lspconfig has enabled lua_ls')
+  t.eq(booted.clients, {}, 'the language servers started on a Lua file')
+  t.eq(booted.test_file, false, 'a test file has run')
+end)
+
+t.test('a child nvim takes the keys typed into it', function()
+  local child = t.child()
   child.input('ix<Esc>')
   t.wait_for(function()
     return child.lua('return vim.api.nvim_get_current_line()') == 'x'

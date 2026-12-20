@@ -1,5 +1,6 @@
 -- One headless boot for run.sh, ab.sh and probe.sh (tests/lib/env.sh), from `-c` before VimEnter:
--- finish the startup a UI session gets, run $NVIM_TEST_PAYLOAD, exit with its status
+-- finish the startup a UI session gets (tests/lib/startup.lua), run $NVIM_TEST_PAYLOAD, exit with
+-- its status
 
 local source = debug.getinfo(1, 'S').source:sub(2)
 -- The config holding this harness, which for ab.sh's HEAD copy is not the config under test
@@ -14,22 +15,8 @@ local function out(text)
   io.stdout:flush()
 end
 
---- @return integer? client_id
-local function start_no_server()
-  return nil
-end
-
 local function main()
-  -- Kept off: os.exit skips VimLeavePre, so a started server would outlive the boot
-  vim.lsp.start = start_no_server
-
-  -- Headless nvim fires no UIEnter, so lazy.nvim never fires VeryLazy (config.keymaps, ...)
-  vim.api.nvim_exec_autocmds('User', { pattern = 'VeryLazy', modeline = false })
-  -- Until nvim-lspconfig's deferred enable has run (75 ms, after lazy.nvim's scheduled LazyLoad);
-  -- the cap covers a revision that never enables lua_ls
-  vim.wait(300, function()
-    return vim.lsp.is_enabled('lua_ls')
-  end, 10)
+  dofile(helpers.startup_file)
 
   local payload = assert(vim.env.NVIM_TEST_PAYLOAD, 'NVIM_TEST_PAYLOAD is unset')
   local ok, err = xpcall(dofile, debug.traceback, payload)

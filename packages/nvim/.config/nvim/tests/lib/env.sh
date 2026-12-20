@@ -10,7 +10,7 @@
 #   mode turns sky), REX_BLOCK and OSC7577_TOKEN unset: with them, a boot moves the real pane focus
 #   and signs resume reports
 # - Every boot ends in os.exit, which skips VimLeavePre: no session save, no harpoon sync and no
-#   LSP shutdown, which is why tests/lib/boot.lua stubs vim.lsp.start
+#   LSP shutdown, which is why tests/lib/startup.lua stubs vim.lsp.start
 # - Each boot runs in a cwd of its own, so the files one writes stay out of the next one's pickers;
 #   harpoon still writes a list for every cwd it boots in, which nvim_test_cleanup deletes
 # - Never dump the environment (`ps -E`): it holds API keys

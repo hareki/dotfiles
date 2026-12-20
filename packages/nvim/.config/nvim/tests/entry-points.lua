@@ -167,15 +167,15 @@ t.test("Claude Code's SessionStart hook reports its session here", function()
   })
 end)
 
--- What boot_as's child prints once lualine has drawn, a tick after its refresh. Headless nvim fires
--- no UIEnter, so it fires VeryLazy itself, as tests/lib/boot.lua does; an aborted boot has no UI
--- global, which leaves an error on stderr and no statusline
+-- What boot_as's child prints once lualine has drawn, a tick after its refresh. It finishes its
+-- startup as every test nvim does, through the file boot_as names in `startup` (t.startup_file); an
+-- aborted boot has no UI global, which leaves an error on stderr and no statusline
 local REPORT_STATUSLINE = [[
 vim.api.nvim_create_autocmd('VimEnter', {
   once = true,
   callback = vim.schedule_wrap(function()
     local ok, err = pcall(function()
-      vim.api.nvim_exec_autocmds('User', { pattern = 'VeryLazy', modeline = false })
+      dofile(startup)
       UI.statusline.refresh()
       local line
       vim.wait(2000, function()
@@ -225,7 +225,8 @@ vim.api.nvim_create_autocmd('VimEnter', {
 --- @return string stderr
 local function boot_as(integration, in_nvim_terminal)
   local script = vim.fs.joinpath(assert(vim.uv.cwd()), 'report-statusline.lua')
-  vim.fn.writefile(vim.split(REPORT_STATUSLINE, '\n'), script)
+  local source = string.format('local startup = %q\n', t.startup_file) .. REPORT_STATUSLINE
+  vim.fn.writefile(vim.split(source, '\n'), script)
   -- vim.system hands an `env` table's job this nvim's $NVIM, unless the environment is whole
   local env = vim.fn.environ()
   env.NVIM_INTEGRATION = integration

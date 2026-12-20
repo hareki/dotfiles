@@ -12,4 +12,4 @@ Every test runs in a headless nvim. Each script below gives its usage in its hea
 
 A test file registers its tests through `tests/lib/helpers.lua` and drives modules through the interface their callers use (`tests/popup.lua` is the model).
 
-What only nvim's main loop does (Terminal mode, the keys a cursor replays) runs in a child nvim from `t.child()`, which the test runs Lua in and types keys into.
+What only nvim's main loop does (Terminal mode, the keys a cursor replays) runs in a child nvim from `t.child()`, which the test runs Lua in and types keys into. Every nvim a test runs in, a child and a boot a test starts itself included, finishes its startup through `tests/lib/startup.lua`, so a rule for all of them goes there.

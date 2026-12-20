@@ -3,9 +3,14 @@
 --- @class tests.lib.helpers
 local M = {}
 
---- The real vim.lsp.start, which boot.lua replaces with a stub returning nil
+--- The real vim.lsp.start, which tests/lib/startup.lua replaces with a stub returning nil
 --- @type fun(config: vim.lsp.ClientConfig, opts?: table): integer?
 M.lsp_start = vim.lsp.start
+
+--- The path of tests/lib/startup.lua, which finishes the startup of every nvim a test runs in:
+--- dofile() it there once VimEnter has passed
+--- @type string
+M.startup_file = vim.fs.joinpath(vim.fs.dirname(debug.getinfo(1, 'S').source:sub(2)), 'startup.lua')
 
 --- Modules loaded by VimEnter, before VeryLazy: the startup path
 --- @type string[]
@@ -263,8 +268,8 @@ end
 --- @field lua fun(code: string, ...): any Runs code in it, after what it has queued, with `...` as its arguments, and returns its result
 --- @field input fun(keys: string) Types keys into it, in map notation (`<leader>` too)
 
---- A child nvim on this config, booted the way the tests' own is (VeryLazy fired), for what only
---- its main loop does (Terminal mode, the keys cursors replay). It exits when the test ends
+--- A child nvim on this config, booted the way the tests' own is (tests/lib/startup.lua), for what
+--- only its main loop does (Terminal mode, the keys cursors replay). It exits when the test ends
 --- @return tests.lib.helpers.Child
 function M.child()
   local chan = vim.fn.jobstart(
@@ -278,12 +283,7 @@ function M.child()
     vim.fn.jobwait({ chan }, 3000)
   end)
 
-  vim.rpcrequest(
-    chan,
-    'nvim_exec_lua',
-    [[vim.api.nvim_exec_autocmds('User', { pattern = 'VeryLazy', modeline = false })]],
-    {}
-  )
+  vim.rpcrequest(chan, 'nvim_exec_lua', 'dofile(...)', { M.startup_file })
 
   --- @type tests.lib.helpers.Child
   return {
