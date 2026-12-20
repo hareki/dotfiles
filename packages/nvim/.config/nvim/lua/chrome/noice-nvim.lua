@@ -1,8 +1,13 @@
 -- [[ Replaces the cmdline with a popup, and shows messages as notifications ]]
 
 -- TODO: drop an entry once no plugin in ~/.local/share/nvim/lazy calls it. Nightly warns on these
--- names, renamed in 0.13 to vim.uri.from_buf and from_fname, which plugins on 0.12 still lack
-local MUTED_DEPRECATIONS = { 'vim.uri_from_bufnr', 'vim.uri_from_fname' }
+-- names, replaced in 0.13 by vim.uri.from_buf, from_fname and vim.treesitter.get_captures(), which
+-- plugins on 0.12 still lack
+local MUTED_DEPRECATIONS = {
+  'vim.uri_from_bufnr',
+  'vim.uri_from_fname',
+  'vim.treesitter.get_captures_at_pos()',
+}
 
 return {
   UI.catppuccin.integration('noice'),
