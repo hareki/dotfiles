@@ -13,7 +13,7 @@ function M.center(width, height)
   return math.floor((vim.o.columns - width) / 2) - 1, math.floor((vim.o.lines - height) / 2) - 1
 end
 
---- Resolve a dimensions preset (screen fractions) into whole cells, with offsets and minimums
+--- Resolve a dimensions preset (screen fractions) into whole cells, with minimums
 --- @param dimensions config.size.Dimensions
 --- @return integer width Width in columns
 --- @return integer height Height in rows
@@ -103,25 +103,6 @@ end
 --- @return utils.ui.layout.WinConfig config
 function M.full()
   return { width = vim.o.columns, height = vim.o.lines, col = 0, row = 0 }
-end
-
---- Like M.full, but function-valued, so the float follows terminal resizes
---- @return utils.ui.layout.WinConfigFn config Window config resolved per call
-function M.full_fn()
-  return {
-    width = function()
-      return M.full().width
-    end,
-    height = function()
-      return M.full().height
-    end,
-    col = function()
-      return M.full().col
-    end,
-    row = function()
-      return M.full().row
-    end,
-  }
 end
 
 --- Like M.float_fn, for a snacks picker layout: 2 more cells, as its size counts inner borders

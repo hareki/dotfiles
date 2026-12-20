@@ -186,16 +186,22 @@ function M.write(name, lines)
   return path
 end
 
---- Write a file under the boot's cwd (see write()) and edit it, detecting its filetype
---- @param name string
---- @param lines string[]
+--- Edit the file at `path`, detecting its filetype, its buffer wiped when the test ends
+--- @param path string Absolute, or relative to the boot's cwd
 --- @return integer buf
-function M.file(name, lines)
-  local path = M.write(name, lines)
+function M.edit(path)
   vim.cmd.edit(vim.fn.fnameescape(path))
   local buf = vim.api.nvim_get_current_buf()
   wipe_after(buf)
   return buf
+end
+
+--- Write a file under the boot's cwd (see write()) and edit it (see edit())
+--- @param name string
+--- @param lines string[]
+--- @return integer buf
+function M.file(name, lines)
+  return M.edit(M.write(name, lines))
 end
 
 --- Open a new tab, closed with its windows when the test ends
@@ -319,13 +325,12 @@ function M.claude()
   local bin = vim.fs.joinpath(vim.uv.cwd(), 'claude-bin')
   local log = vim.fs.joinpath(vim.uv.cwd(), 'claude-starts')
   if not vim.uv.fs_stat(bin) then
-    vim.fn.mkdir(bin, 'p')
-    vim.fn.writefile({
+    local stand_in = M.write('claude-bin/claude', {
       '#!/bin/sh',
       string.format('printf "%%s %%s\\n" "$$" "$*" >> %s', vim.fn.shellescape(log)),
       'read -r _',
-    }, vim.fs.joinpath(bin, 'claude'))
-    vim.fn.setfperm(vim.fs.joinpath(bin, 'claude'), 'rwxr-xr-x')
+    })
+    vim.fn.setfperm(stand_in, 'rwxr-xr-x')
   end
 
   M.set(vim.env, 'PATH', bin .. ':' .. vim.env.PATH)
@@ -362,13 +367,12 @@ function M.lazygit()
   -- One argument per line, renamed into place so that a read never finds half of them
   local log = vim.fs.joinpath(vim.uv.cwd(), 'lazygit-args')
   if not vim.uv.fs_stat(stand_in) then
-    vim.fn.mkdir(bin, 'p')
-    vim.fn.writefile({
+    M.write('lazygit-bin/lazygit', {
       '#!/bin/sh',
       string.format('printf "%%s\\n" "$@" > %s', vim.fn.shellescape(log .. '.tmp')),
       string.format('mv %s %s', vim.fn.shellescape(log .. '.tmp'), vim.fn.shellescape(log)),
       'exec sleep 1000',
-    }, stand_in)
+    })
     vim.fn.setfperm(stand_in, 'rwxr-xr-x')
   end
 

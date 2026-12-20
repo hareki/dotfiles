@@ -73,11 +73,8 @@ t.test("lazygit's edit command opens its files in this nvim, on the line it name
     lines[i] = 'line ' .. i
   end
   -- Names that need care on the way: a quote for the expr, brackets and spaces for `:drop`
-  local path = vim.fs.joinpath(vim.uv.cwd(), "edited from lazygit's view.txt")
-  local other = vim.fs.joinpath(vim.uv.cwd(), 'another [one].txt')
-  for _, file in ipairs({ path, other }) do
-    vim.fn.writefile(lines, file)
-  end
+  local path = t.write("edited from lazygit's view.txt", lines)
+  local other = t.write('another [one].txt', lines)
   t.cleanup(function()
     for _, file in ipairs({ path, other }) do
       -- bufadd() finds the file's buffer, or makes one when the edit never opened it
@@ -168,9 +165,13 @@ t.test("Claude Code's SessionStart hook reports its session here", function()
 end)
 
 -- What boot_as's child prints once lualine has drawn, a tick after its refresh. It finishes its
--- startup as every test nvim does, through the file boot_as names in `startup` (t.startup_file); an
--- aborted boot has no UI global, which leaves an error on stderr and no statusline
+-- startup as every test nvim does, through the file boot_as names in `startup` (t.startup_file)
 local REPORT_STATUSLINE = [[
+-- An aborted boot defines no UI global and has left its error on stderr: exit before nvim holds
+-- that error up for a second ahead of its first screen update
+if not UI then
+  os.exit(0)
+end
 vim.api.nvim_create_autocmd('VimEnter', {
   once = true,
   callback = vim.schedule_wrap(function()
@@ -224,9 +225,8 @@ vim.api.nvim_create_autocmd('VimEnter', {
 --- @return tests.entry-points.Statusline? statusline The one it draws, nil when the boot aborts
 --- @return string stderr
 local function boot_as(integration, in_nvim_terminal)
-  local script = vim.fs.joinpath(assert(vim.uv.cwd()), 'report-statusline.lua')
   local source = string.format('local startup = %q\n', t.startup_file) .. REPORT_STATUSLINE
-  vim.fn.writefile(vim.split(source, '\n'), script)
+  local script = t.write('report-statusline.lua', vim.split(source, '\n'))
   -- vim.system hands an `env` table's job this nvim's $NVIM, unless the environment is whole
   local env = vim.fn.environ()
   env.NVIM_INTEGRATION = integration

@@ -42,7 +42,7 @@ end
 --- @param middle string Every file's middle line
 local function write_files(middle)
   for _, name in ipairs(FILES) do
-    vim.fn.writefile({ 'before', middle, 'after' }, vim.fs.joinpath(CWD, name))
+    t.write(name, { 'before', middle, 'after' })
   end
 end
 
@@ -64,20 +64,6 @@ git({ 'checkout', '--conflict=merge', '--', 'separators-merge.txt' })
 -- Its config runs utils.setup(); the plugin lists the unmerged files when a buffer is read
 lazy.load({ plugins = { 'git-conflict.nvim' } })
 local plugin = require('git-conflict')
-
---- Edit `name`, one of FILES, wiped when the test ends
---- @param name string
---- @return integer buf
-local function edit(name)
-  vim.cmd.edit(vim.fn.fnameescape(vim.fs.joinpath(CWD, name)))
-  local buf = vim.api.nvim_get_current_buf()
-  t.cleanup(function()
-    if vim.api.nvim_buf_is_valid(buf) then
-      vim.api.nvim_buf_delete(buf, { force = true })
-    end
-  end)
-  return buf
-end
 
 --- Redraw until `done` holds: the plugin parses a changed buffer when a window draws it (in a
 --- decoration provider), and fires Detected or Resolved on every parse
@@ -177,7 +163,7 @@ end
 
 t.test('Detected maps the conflict keys and pauses diagnostics; Resolved undoes both', function()
   t.eq(package.loaded['colorizer'], nil, 'colorizer loaded before the test')
-  local buf = edit('plain.txt')
+  local buf = t.edit('plain.txt')
   t.eq(git_conflict.is_conflicted(buf), false, 'conflicted before Detected')
 
   detected(buf)
@@ -195,7 +181,7 @@ t.test('Detected maps the conflict keys and pauses diagnostics; Resolved undoes 
 end)
 
 t.test('the conflict highlights follow the cursor in and out of the region', function()
-  local buf = edit('cursor.txt')
+  local buf = t.edit('cursor.txt')
   local win = vim.api.nvim_get_current_win()
   vim.api.nvim_win_set_cursor(win, { INSIDE_LINE, 0 })
 
@@ -276,7 +262,7 @@ end)
 
 t.test('the conflict highlights stay on across its ||||||| and ======= lines', function()
   for _, name in ipairs({ 'separators.txt', 'separators-merge.txt' }) do
-    local buf = edit(name)
+    local buf = t.edit(name)
     detected(buf)
     local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
     for line, text in ipairs(lines) do
@@ -292,7 +278,7 @@ t.test('the conflict highlights stay on across its ||||||| and ======= lines', f
 end)
 
 t.test('a buffer Detected while another is current gets its highlights on entry', function()
-  local buf = edit('background.txt')
+  local buf = t.edit('background.txt')
   local win = vim.api.nvim_get_current_win()
   vim.api.nvim_win_set_cursor(win, { INSIDE_LINE, 0 })
   split_other()
@@ -309,7 +295,7 @@ t.test('a buffer Detected while another is current gets its highlights on entry'
 end)
 
 t.test('Resolved deletes only the conflict maps, whatever state the buffer is in', function()
-  local buf = edit('handover.txt')
+  local buf = t.edit('handover.txt')
   detected(buf)
 
   -- codediff's merge view claims a key on the buffer, and in its tab the plugin's cond turns
@@ -344,7 +330,7 @@ end)
 t.test(
   ':bdelete between Detected and Resolved: diagnostics back on, a new Detected sets up',
   function()
-    local buf = edit('deleted.txt')
+    local buf = t.edit('deleted.txt')
     local path = vim.api.nvim_buf_get_name(buf)
     detected(buf)
 
@@ -367,7 +353,7 @@ t.test(
 )
 
 t.test('colorizer pauses in an attached buffer until Resolved, even when Detected twice', function()
-  local buf = edit('colors.lua')
+  local buf = t.edit('colors.lua')
   local colorizer = require('colorizer')
   t.wait_for(function()
     return colorizer.is_buffer_attached(buf)
@@ -388,7 +374,7 @@ end)
 t.test('with colorizer loaded, Resolved leaves a buffer it never served detached', function()
   t.ok(package.loaded['colorizer'], 'colorizer is not loaded')
   local colorizer = require('colorizer')
-  local buf = edit('uncolored.txt')
+  local buf = t.edit('uncolored.txt')
   t.eq(colorizer.is_buffer_attached(buf), false, 'attached before Detected')
 
   detected(buf)
@@ -397,7 +383,7 @@ t.test('with colorizer loaded, Resolved leaves a buffer it never served detached
 end)
 
 t.test('the statusline flags the current conflicted buffer, then counts it from another', function()
-  local buf = edit('status.txt')
+  local buf = t.edit('status.txt')
   await_statusline(UNMERGED_ICON, false, 'a statusline without the icon before Detected')
 
   detected(buf)

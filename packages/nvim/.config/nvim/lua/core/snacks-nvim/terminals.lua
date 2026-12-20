@@ -13,7 +13,7 @@ local TERMINAL_MODE = {
     term_normal = { '<Esc>', '<Esc>', mode = 't', expr = true, desc = 'Send Escape' },
   },
 
-  --- Clicks and scrolls the app can't take, like those on the border, still leave Terminal mode
+  --- Clicks and scrolls the app can't take still leave Terminal mode
   --- @param self snacks.win
   on_buf = function(self)
     -- `show()` recreates this group right before calling `on_buf`, so nothing piles up
@@ -57,13 +57,16 @@ end
 --- @param pane_title? string The Rex pane's title while the panel shows (core.snacks-nvim.pane-title)
 --- @return snacks.win.Config
 function M.win_config(overrides, pane_title)
-  return vim.tbl_extend(
-    'force',
-    UI.layout.full_fn(),
-    { border = 'none', zindex = Conf.zindex.PANEL, b = { [PANE_TITLE_VAR] = pane_title } },
-    TERMINAL_MODE,
-    overrides
-  )
+  return vim.tbl_extend('force', {
+    -- Snacks sizes a 0 to the whole editor, measured again on every show and resize
+    width = 0,
+    height = 0,
+    row = 0,
+    col = 0,
+    border = 'none',
+    zindex = Conf.zindex.PANEL,
+    b = { [PANE_TITLE_VAR] = pane_title },
+  }, TERMINAL_MODE, overrides)
 end
 
 --- The Rex pane's title the panel `terminal` was given, if any

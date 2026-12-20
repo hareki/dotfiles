@@ -18,7 +18,7 @@
       <img alt="Startup ~28ms" src="https://img.shields.io/badge/startup-~28ms-89b4fa?style=for-the-badge&logo=lua&logoColor=D9E0EE&labelColor=302D41" />
     </a>
     <a href="https://github.com/hareki/dotfiles/commits/main/packages/nvim">
-      <img alt="Last commit" src="https://img.shields.io/github/last-commit/hareki/dotfiles?path=nvim&style=for-the-badge&logo=starship&color=8bd5ca&logoColor=D9E0EE&labelColor=302D41" />
+      <img alt="Last commit" src="https://img.shields.io/github/last-commit/hareki/dotfiles?path=packages/nvim&style=for-the-badge&logo=starship&color=8bd5ca&logoColor=D9E0EE&labelColor=302D41" />
     </a>
     <a href="https://github.com/hareki/dotfiles/blob/main/LICENSE.md">
       <img alt="License" src="https://img.shields.io/github/license/hareki/dotfiles?style=for-the-badge&logo=starship&color=ee999f&logoColor=D9E0EE&labelColor=302D41" />

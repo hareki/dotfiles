@@ -12,7 +12,7 @@
 
 <div align="center"><p>
     <a href="https://github.com/hareki/dotfiles/commits/main/packages/rex">
-      <img alt="Last commit" src="https://img.shields.io/github/last-commit/hareki/dotfiles?path=rex&style=for-the-badge&logo=starship&color=8bd5ca&logoColor=D9E0EE&labelColor=302D41" />
+      <img alt="Last commit" src="https://img.shields.io/github/last-commit/hareki/dotfiles?path=packages/rex&style=for-the-badge&logo=starship&color=8bd5ca&logoColor=D9E0EE&labelColor=302D41" />
     </a>
     <a href="https://github.com/hareki/dotfiles/blob/main/LICENSE.md">
       <img alt="License" src="https://img.shields.io/github/license/hareki/dotfiles?style=for-the-badge&logo=starship&color=ee999f&logoColor=D9E0EE&labelColor=302D41" />
