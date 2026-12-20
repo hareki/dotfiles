@@ -225,14 +225,14 @@
       "updatedAt": "2026-12-05T02:10:37.145Z"
     },
     "setup-matt-pocock-skills": {
-      "commit": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3",
+      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "installedAt": "2026-06-01T12:44:10.770Z",
-      "skillFolderHash": "0b4c5caae7759a359178e2958ee89643864ab5c1",
+      "skillFolderHash": "6127a96e3b4cb8bdb3a5f088d3a549c20863c3e0",
       "skillPath": "skills/engineering/setup-matt-pocock-skills/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-17T00:34:52.282Z"
+      "updatedAt": "2026-12-20T02:47:31.764Z"
     },
     "skill-creator": {
       "installedAt": "2026-06-22T03:53:09.613Z",
