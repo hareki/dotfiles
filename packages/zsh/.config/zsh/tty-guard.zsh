@@ -19,3 +19,9 @@ _tty_guard_tick() {
 
 _tty_guard_pid=$sysparams[pid]
 sched +2 _tty_guard_tick
+
+# Rex blinks the cursor only while a program asks for it, and an exiting nvim leaves a steady
+# block (`\e[2 q`) that outlives it, so every prompt asks for the blinking block again.
+# Drop once Rex can force the blink: https://discord.com/channels/1546797889009881158/1567382345114190024
+_tty_guard_cursor() { printf '\e[1 q' }
+add-zsh-hook precmd _tty_guard_cursor

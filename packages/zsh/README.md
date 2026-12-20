@@ -107,7 +107,7 @@ The config lives in my [dotfiles](https://github.com/hareki/dotfiles), which
     ├── keymaps.zsh       key bindings
     ├── vi-mode.zsh       vi mode, OSC52 yank, clipboard paste
     ├── aliases.zsh       aliases
-    ├── tty-guard.zsh     repairs a tty left in cooked mode under zle
+    ├── tty-guard.zsh     repairs a tty left in cooked mode under zle, or with a steady cursor
     ├── compdefs/         completions, one per command family
     └── functions/        autoloaded functions, one per file
 </pre>
