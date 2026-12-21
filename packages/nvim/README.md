@@ -223,7 +223,7 @@ Plugins marked **fork** run from a `hareki/*` fork of the linked repository.
 
 ### Built on Neovim alone
 
-- **mode-colors**: the cursor line number takes the mode's color from lualine's mode pill
+- **mode-colors**: the cursor line number takes the mode's color, as lualine's mode pill does outside another Neovim's terminal
 - **focus-cursorline**: the cursor line follows the focused window, the others keep only its number
 - **wheel-axis-lock**: locks each trackpad swipe to one axis, as browsers do
 - **hl-at-cursor**: a float of the highlight groups, captures and extmarks under the cursor

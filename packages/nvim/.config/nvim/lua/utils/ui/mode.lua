@@ -13,13 +13,6 @@ M.colors = {
   Command = 'peach',
 }
 
--- Sky in every mode marks an nvim in another nvim's terminal, which hands its jobs $NVIM
-if vim.env.NVIM then
-  for name in pairs(M.colors) do
-    M.colors[name] = 'sky'
-  end
-end
-
 -- `:help mode()` codes, matched in full first, then by their first character
 --- @type table<string, utils.ui.mode.Name>
 local NAMES = {

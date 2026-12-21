@@ -190,12 +190,24 @@ vim.api.nvim_create_autocmd('VimEnter', {
         return string.format('#%06x', vim.api.nvim_get_hl(0, { name = group, link = false }).fg)
       end
 
+      local pill = require('chrome.lualine-nvim.components.mode')
+      local current_mode = UI.mode.name
+      local pill_fgs = {}
+      for name in pairs(UI.mode.colors) do
+        UI.mode.name = function()
+          return name
+        end
+        pill_fgs[name] = pill.color().fg
+      end
+      UI.mode.name = current_mode
+
       local host = UI.integration.host
       io.stdout:write(vim.json.encode({
         text = line.str,
         host = host,
         host_fg = host and fg_of(host.label),
         normal_fg = fg_of('normal'),
+        pill_fgs = pill_fgs,
         mode_colors = UI.mode.colors,
         pins_loaded = package.loaded['harpoon'] ~= nil,
       }))
@@ -213,7 +225,9 @@ vim.api.nvim_create_autocmd('VimEnter', {
 --- @field host? utils.ui.integration.Host The child's own
 --- @field host_fg? string The color its label is painted in, as the palette writes it
 --- @field normal_fg string The color the mode's name is painted in
---- @field mode_colors table<utils.ui.mode.Name, string> The palette key each mode paints the pill in
+--- @field pill_fgs table<utils.ui.mode.Name, string> The color each mode paints the mode pill in
+--- @field mode_colors table<utils.ui.mode.Name, string> The palette key each mode paints the cursor
+--- line number in
 --- @field pins_loaded boolean Whether the draw loaded harpoon
 
 --- Boot a child nvim on this config the way a tool with that NVIM_INTEGRATION starts it
@@ -263,16 +277,17 @@ t.test('every NVIM_INTEGRATION a tool sets boots a statusline naming its host', 
   end
 end)
 
-t.test("in nvim's terminal, every mode turns sky", function()
+t.test("in nvim's terminal, the mode pill turns sky in every mode", function()
   local palette = UI.catppuccin.get_palette()
   local inside = t.ok(boot_as('git', true), 'no statusline inside')
   t.eq(inside.normal_fg, palette.sky)
-  for name, color in pairs(inside.mode_colors) do
-    t.eq(color, 'sky', name .. ' mode inside')
+  for name, fg in pairs(inside.pill_fgs) do
+    t.eq(fg, palette.sky, name .. ' mode inside')
   end
+  t.eq(inside.mode_colors.Insert, 'green', 'the cursor line number in Insert mode inside')
   local outside = t.ok(boot_as('git'), 'no statusline outside')
   t.eq(outside.normal_fg, palette.blue)
-  t.eq(outside.mode_colors.Insert, 'green', 'Insert mode outside')
+  t.eq(outside.pill_fgs.Insert, palette.green, 'Insert mode outside')
 end)
 
 t.test('an NVIM_INTEGRATION no host answers to aborts the boot, naming the ones that do', function()
