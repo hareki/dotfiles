@@ -147,7 +147,7 @@ stow -R -t ~ nvim
 
 ### AI agents
 
-- **claude-code**: Claude Code's settings, keybindings, hooks, status line, theme and output styles
+- **claude-code**: Claude Code's settings, keybindings, hooks, status line and theme
 - **agents**: the instructions and skills every agent shares. `claude-code/.claude/CLAUDE.md` and `skills/` link here
 
 ### macOS

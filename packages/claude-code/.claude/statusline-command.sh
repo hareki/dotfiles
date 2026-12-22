@@ -103,11 +103,7 @@ shared_wins() {
   # unknown time loses to a timed one, so a session holding a figure from before a reset
   # can't override it. Between two of the same time or both unknown, the higher wins: usage
   # otherwise only grows.
-  if [ -n "$3" ] && [ -n "$6" ]; then
-    [ "$6" -ne "$3" ] && { [ "$6" -gt "$3" ]; return; }
-  elif [ -n "$3$6" ]; then
-    [ -n "$6" ]; return
-  fi
+  [ "${6:-0}" -eq "${3:-0}" ] || { [ "${6:-0}" -gt "${3:-0}" ]; return; }
   [ "$4" -ge "$1" ]
 }
 

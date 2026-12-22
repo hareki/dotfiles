@@ -2,7 +2,7 @@
 # Tells nvim once the main agent is done, so its statusline can flag that while the agent's
 # panel is hidden
 
-. "$(dirname "$0")/done-gate.sh"
+. "${0%/*}/done-gate.sh"
 
 # The server of the nvim whose terminal started this Claude; one started anywhere else has
 # none. A background session has its daemon's environment instead, so it reaches the nvim of

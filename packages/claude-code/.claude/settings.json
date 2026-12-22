@@ -43,7 +43,6 @@
   },
   "model": "opus",
   "disableClaudeAiConnectors": true,
-  "disableBundledSkills": false,
   "hooks": {
     "Notification": [
       {
@@ -86,7 +85,7 @@
     "baseRef": "head"
   },
   "disableWorkflows": true,
-  "disableArtifact": true,
+  "enableArtifact": false,
   "statusLine": {
     "type": "command",
     "command": "bash ~/.claude/statusline-command.sh",
@@ -130,6 +129,5 @@
   "theme": "custom:catppuccin-mocha",
   "editorMode": "vim",
   "idleCompaction": false,
-  "agentPushNotifEnabled": true,
-  "skipAutoPermissionPrompt": true
+  "agentPushNotifEnabled": true
 }
