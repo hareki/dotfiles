@@ -33,7 +33,8 @@ return {
   -- Percent of the font's own line height added
   { 'terminal.typography.line_height', 28 },
   { 'terminal.colors.contrast', false },
-  -- No config in the repo asks for a cursor shape or blink, so every program shows this style
+  -- The style is forced, so every program shows a block. It blinks only while a program asks for
+  -- that, as nvim's guicursor and zsh's prompt (zsh/.config/zsh/tty-guard.zsh) do
   { 'terminal.cursor.blink', 'normal' },
   { 'terminal.cursor.style', 'block' },
   { 'terminal.cursor.force', true },

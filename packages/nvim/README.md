@@ -138,7 +138,7 @@ The config lives in my [dotfiles](https://github.com/hareki/dotfiles), which
 
   ```sh
   git clone https://github.com/hareki/dotfiles ~/dotfiles
-  stow -d ~/dotfiles -t ~ nvim
+  stow -d ~/dotfiles/packages -t ~ nvim
   ```
 
 - Start Neovim. lazy.nvim installs the plugins from `lazy-lock.json` on the first run:

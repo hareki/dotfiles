@@ -17,7 +17,7 @@
 
 zmodload zsh/net/socket zsh/datetime
 
-# As the client does before it starts one: mise's shim only falls through to nvim, at ~20ms
+# As the client does before it starts one: mise's shim, ~20ms a start, gives way to its install
 path=(${path:#*/mise/shims} ${MISE_DATA_DIR:-$HOME/.local/share/mise}/installs/neovim/nightly/bin)
 
 TESTS=${0:A:h}

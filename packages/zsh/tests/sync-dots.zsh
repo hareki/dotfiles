@@ -26,7 +26,7 @@ for name in kept gone left fresh; do
 done
 touch $STOW_DIR/left/.config/left/.DS_Store
 git -C $repo add .gitignore packages/{kept,gone,left} && git -C $repo commit -qm packages
-stow -d $STOW_DIR -t $HOME kept gone left fresh
+stow -t $HOME kept gone left fresh
 
 # gone: removed with its directory. fresh was never added
 git -C $STOW_DIR rm -rq gone

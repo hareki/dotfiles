@@ -76,11 +76,12 @@ Each package's own requirements are in its README: [nvim](./packages/nvim/README
   brew bundle --file ~/Repositories/personal/dotfiles/packages/homebrew/.config/homebrew/Brewfile
   ```
 
-- Link `stow` first, so its ignore list applies to the packages after it, then `zsh`. Stow
-  refuses to replace a real file, so move any conflicting config out of the way:
+- Link `stow` first, in a call of its own, so its ignore list applies to the packages after it,
+  then `zsh`. Stow refuses to replace a real file, so move any conflicting config out of the way:
 
   ```sh
-  stow -d ~/Repositories/personal/dotfiles/packages -t ~ stow zsh
+  stow -d ~/Repositories/personal/dotfiles/packages -t ~ stow
+  stow -d ~/Repositories/personal/dotfiles/packages -t ~ zsh
   ```
 
 - Open a new shell and link the rest:

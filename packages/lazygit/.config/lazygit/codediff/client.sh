@@ -66,7 +66,7 @@ serve() {
 
 serve
 
-# Cold path from here. It starts nvim, so mise's shim, ~75ms a start, gives way to its install.
+# Cold path from here. It starts nvim, so mise's shim, ~20ms a start, gives way to its install.
 DIR=${0:A:h}
 path=(${path:#*/mise/shims} ${MISE_DATA_DIR:-$HOME/.local/share/mise}/installs/neovim/nightly/bin)
 

@@ -102,17 +102,22 @@ fork_commit() {
   zt_commit $root/work/hareki/$1 "${@[2,-1]}" && git -C $root/work/hareki/$1 push -q origin HEAD:main
 }
 
+# A bare repo at u1 and its work tree, built once: new_fork copies them, as building them for each
+# fork takes 7 git calls
+git init -q $root/set/work &&
+  zt_commit $root/set/work u1 shared.txt base &&
+  git clone -q --bare $root/set/work $root/set/bare.git &&
+  mkdir -p $root/{remote,work}/{up,hareki} || exit 1
+
 # new_fork <n>: upstream up/<n> at u1, its fork hareki/<n>, a work clone of each, and the fork in
 # the listing
 new_fork() {
-  local up=$root/remote/up/$1.git fork=$root/remote/hareki/$1.git work=$root/work/up/$1
+  local up=$root/remote/up/$1.git fork=$root/remote/hareki/$1.git
   gh_forks+=($1)
-  git init -q $work &&
-    zt_commit $work u1 shared.txt base &&
-    git clone -q --bare $work $up &&
-    git -C $work remote add origin $up &&
-    git clone -q --bare $up $fork &&
-    git clone -q $fork $root/work/hareki/$1
+  cp -cR $root/set/bare.git $up && cp -cR $root/set/bare.git $fork &&
+    cp -cR $root/set/work $root/work/up/$1 && cp -cR $root/set/work $root/work/hareki/$1 &&
+    git -C $root/work/up/$1 remote add origin $up &&
+    git -C $root/work/hareki/$1 remote add origin $fork
 }
 
 # current <n>: the fork's own commit f1 on upstream's head
@@ -205,26 +210,6 @@ network() {
   done
 }
 
-# unordered <text>: the text with the lines between two headers sorted
-unordered() {
-  local line
-  local -a run
-  for line in "${(@f)1}" ''; do
-    if [[ $line == (|==*) ]]; then
-      print -rl -- ${(o)run} "$line"
-      run=()
-    else
-      run+=("$line")
-    fi
-  done
-}
-
-# t_unordered <what> <text> <expected>: t_lines for a run that syncs forks side by side, whose
-# reports come in any order
-t_unordered() {
-  t_lines $1 "$(unordered "$2")" "$(unordered "$3")"
-}
-
 # subjects <repo> <rev>: the subjects of the commits leading to <rev>, oldest first
 subjects() {
   print -r -- ${(f)"$(git -C $1 log --first-parent --reverse --format=%s $2)"}
@@ -261,6 +246,16 @@ snapshot() {
   git -C $clone for-each-ref
   git -C $clone status --porcelain=v2 --branch
   print -rl -- $clone/.git/rebase-*(N:t)
+}
+
+# observe <run>: every fork's state and snapshot after <run>, into <run>.state.<n> and
+# <run>.snapshot.<n>. Side by side, as they take ~9 git calls a fork
+observe() {
+  local n
+  for n in $gh_forks; do
+    { state $n >$root/$1.state.$n; snapshot $n >$root/$1.snapshot.$n } &
+  done
+  wait
 }
 
 # --- Scenarios, in listing order
@@ -498,10 +493,9 @@ lease: fetch upstream, push
 merged: fetch upstream
 uncloned: clone, fetch upstream, push"
 
-typeset -A after_run1
+observe 1
 for n in $gh_forks; do
-  t_eq "$n: after run 1" "$(state $n)" "$want_state[1/$n]"
-  after_run1[$n]=$(snapshot $n)
+  t_eq "$n: after run 1" "$(<$root/1.state.$n)" "$want_state[1/$n]"
 done
 t_eq 'uncloned: cloned with an SSH origin and an HTTPS upstream' \
   "$(in_clone uncloned config remote.origin.url) $(in_clone uncloned config remote.upstream.url)" \
@@ -537,11 +531,12 @@ t_lines 'run 2: network use' "$(network 2)" "\
 upstream-gone: fetch upstream
 lease: fetch origin, push"
 
+observe 2
 for n in $gh_forks; do
   if (( $+want_state[2/$n] )); then
-    t_eq "$n: after run 2" "$(state $n)" "$want_state[2/$n]"
+    t_eq "$n: after run 2" "$(<$root/2.state.$n)" "$want_state[2/$n]"
   else
-    t_lines "$n: run 2 left it as run 1 did" "$(snapshot $n)" "$after_run1[$n]"
+    t_lines "$n: run 2 left it as run 1 did" "$(<$root/2.snapshot.$n)" "$(<$root/1.snapshot.$n)"
   fi
 done
 

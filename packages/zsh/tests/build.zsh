@@ -1,6 +1,6 @@
 # build against stand-ins: cargo and go log their call in place of a build, rustc and du answer as a
-# scenario sets. Each target's checkout gets a bare origin, and lazygit's a bare upstream for its
-# release tags; HOME, so the install root, is scratch
+# scenario sets. Each target's checkout gets a bare origin, and lazygit's the work tree behind it as
+# upstream, for its release tags; HOME, so the install root, is scratch
 
 source "$ZT_LIB/helpers.zsh"
 source "$ZT_LIB/repos.zsh"
@@ -110,15 +110,9 @@ for name in $names; do
     git -C $top/work/$name remote add origin $top/remote/$name.git &&
     git clone -q $top/remote/$name.git $REPOS_DIR/$name || exit 1
 done
-git clone -q --bare $top/work/lazygit $top/remote/lazygit-upstream.git &&
-  git -C $REPOS_DIR/lazygit remote add upstream $top/remote/lazygit-upstream.git || exit 1
-
-# release <tag> <commit>: a commit of lazygit's, tagged on its upstream only, as sync-forks brings
-# no tags to origin
-release() {
-  git -C $top/work/lazygit tag $1 $2 &&
-    git -C $top/work/lazygit push -q $top/remote/lazygit-upstream.git $1
-}
+# lazygit's upstream is its work tree, and a tag there a release: sync-forks brings no tags to
+# origin, so the checkout gets them from upstream only
+git -C $REPOS_DIR/lazygit remote add upstream $top/work/lazygit || exit 1
 
 # --- Checks
 
@@ -150,7 +144,7 @@ plain() {
 #   unpulled  the pull failed, nothing ran
 build_all() {
   local what=$1 want_rc=$2 pair name
-  local -a lines want_calls out
+  local -a lines want_calls
   local -A want
   local -i due=0
   for pair in "${@[3,-1]}"; do
@@ -173,10 +167,9 @@ build_all() {
     esac
   done
   run $due all
-  out=("${(@f)$(plain $top/out)}")
   t_eq "$what: exit status" $rc $want_rc
-  t_lines "$what: a line per target" "$(print -rl -- "${(@)out[1,2]}" ${(o)out[3,-1]})" \
-    "$(print -rl -- '' '======== Building all targets ========' ${(o)lines})"
+  t_unordered "$what: a line per target" "$(plain $top/out)" \
+    "$(print -rl -- '' '======== Building all targets ========' $lines)"
   # A stable sort, so each target's calls stay in the order it made them
   t_lines "$what: the calls of each build" "$(sort -s -k1,1 $calls)" "$(print -rl -- $want_calls | sort -s -k1,1)"
 }
@@ -282,7 +275,7 @@ build_all 'build <target>: uncommitted changes and a failure leave it due' 0 atu
 # --- lazygit's version
 
 # A release of a commit lazygit has makes it due with no new commit, as the build's version changes
-release v0.9.0 HEAD
+git -C $top/work/lazygit tag v0.9.0
 build_all 'lazygit: a release in its history' 0 lazygit=built
 t_eq 'lazygit: the release tag is fetched from upstream' "$(git -C $REPOS_DIR/lazygit tag)" v0.9.0
 build_all 'lazygit: the same release again' 0
@@ -290,7 +283,7 @@ build_all 'lazygit: the same release again' 0
 # A higher release that HEAD doesn't contain changes nothing
 git -C $top/work/lazygit checkout -q -b hotfix
 zt_commit $top/work/lazygit hotfix src.txt hotfix
-release v0.10.0 HEAD
+git -C $top/work/lazygit tag v0.10.0
 git -C $top/work/lazygit checkout -q main
 build_all 'lazygit: a release outside its history' 0
 
@@ -301,7 +294,7 @@ run 0 lazygit
 t_match 'build lazygit: no upstream to fetch tags from' "$rc $(<$calls)" '<1-> '
 t_match 'build lazygit: no upstream to fetch tags from, stderr' "$(<$top/err)" \
   '*does not appear to be a git repository*'
-git remote set-url upstream $top/remote/lazygit-upstream.git
+git remote set-url upstream $top/work/lazygit
 cd $top
 build_all 'lazygit: upstream back' 0
 

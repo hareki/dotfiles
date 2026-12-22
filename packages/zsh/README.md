@@ -65,11 +65,13 @@ The config lives in my [dotfiles](https://github.com/hareki/dotfiles), which
 <details><summary>Install with Stow</summary>
 
 - Back up your current `~/.zshenv` and `~/.zshrc`
-- Clone the dotfiles and link the `zsh` package:
+- Clone the dotfiles and link the `stow` package, whose ignore list keeps the
+  docs and tests out of `$HOME`, then the `zsh` package:
 
   ```sh
   git clone https://github.com/hareki/dotfiles ~/dotfiles
-  stow -d ~/dotfiles -t ~ zsh
+  stow -d ~/dotfiles/packages -t ~ stow
+  stow -d ~/dotfiles/packages -t ~ zsh
   ```
 
 - Open a new shell. The first one builds the Antidote bundle and the eval cache.

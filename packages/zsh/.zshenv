@@ -33,7 +33,7 @@ PATH=$HOME/.local/bin:$PATH
 # The SDK dir adds `gcloud components install` binaries (Homebrew links only core commands)
 typeset -U path
 path=(
-  ~/.local/bin/shims ~/.local/opt/bin ~/.local/share/mise/shims
+  ~/.local/bin/shims ~/.local/opt/bin $MISE_DATA_DIR/shims
   /opt/homebrew/bin /opt/homebrew/sbin /opt/homebrew/share/google-cloud-sdk/bin
   $path
 )

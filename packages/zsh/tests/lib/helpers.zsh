@@ -5,6 +5,7 @@
 #   t_eq <what> <actual> <expected>   the strings are equal
 #   t_match <what> <actual> <pattern> the string matches a zsh pattern (extended_glob)
 #   t_lines <what> <actual> <expected> the texts are equal, shown as a diff of their lines if not
+#   t_unordered <what> <actual> <expected> t_lines, with the lines between two headers in any order
 #   t_bail <what>                     fails <what> and ends the file there, as the rest builds on it
 #   t_done                            last line of a test file
 #
@@ -66,6 +67,25 @@ t_match() {
 
 t_lines() {
   t_ok $1 diff -u --label expected --label actual <(print -r -- "$3") <(print -r -- "$2")
+}
+
+# unordered <text>: the text with the lines between two headers sorted
+unordered() {
+  local line
+  local -a run
+  for line in "${(@f)1}" ''; do
+    if [[ $line == (|==*) ]]; then
+      print -rl -- ${(o)run} "$line"
+      run=()
+    else
+      run+=("$line")
+    fi
+  done
+}
+
+# For a command that runs its jobs side by side, whose reports come in any order
+t_unordered() {
+  t_lines $1 "$(unordered "$2")" "$(unordered "$3")"
 }
 
 t_plain() {

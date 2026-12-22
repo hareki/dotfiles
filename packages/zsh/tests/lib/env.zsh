@@ -45,6 +45,15 @@ zt_cleanup() {
   rm -rf $dir
 }
 
+# zt_clone <dir> <copy>: a copy-on-write copy of <dir> in one clonefile(2) call, which no command
+# makes: `cp -cR` clones file by file, ~0.4s for the plugin clones against ~0.05s. clonefile's man
+# page discourages it for a directory and gives no reason; the two copies came out the same
+zt_clone() {
+  /usr/bin/python3 -c 'import ctypes, os, sys
+if ctypes.CDLL(None, use_errno=True).clonefile(*map(os.fsencode, sys.argv[1:]), 0):
+    sys.exit(f"zt_clone: {os.strerror(ctypes.get_errno())}")' $1 $2
+}
+
 # zt_home <home> <tree>: lays out <home> the way `sync-dots` lays out $HOME from <tree>, a packages/
 # holding the zsh and p10k packages
 zt_home() {
@@ -56,7 +65,7 @@ zt_home() {
   (( $#dotfiles )) && ln -s $dotfiles $home/ &&
     ln -s $tree/zsh/.config/zsh $home/.config/zsh &&
     ln -s $tree/p10k/.p10k.zsh $home/.p10k.zsh &&
-    cp -cR $ZT_REAL_HOME/.cache/antidote $home/.cache/antidote &&
+    zt_clone $ZT_REAL_HOME/.cache/antidote $home/.cache/antidote &&
     ln -s $ZT_REAL_HOME/.cache/gitstatus $home/.cache/gitstatus &&
     ln -s $ZT_REAL_HOME/.local/opt $home/.local/opt || return 1
   print -r -- "LAST_EPOCH=$(( EPOCHSECONDS / 86400 ))" >$home/.cache/zsh/.zsh-update

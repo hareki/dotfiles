@@ -11,8 +11,7 @@ yay() {
   antidote update || failed+=(Antidote)
 
   print-header "Updating Mise"
-  # `mise upgrade` never refreshes nightly: the tag moves, but its version name stays the same
-  mise install && mise upgrade && mise install --force neovim@nightly || failed+=(Mise)
+  mise install && mise upgrade || failed+=(Mise)
 
   print-header "Updating Skills"
   skills update -g || failed+=(Skills)
