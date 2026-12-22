@@ -81,7 +81,7 @@ end
 local layouts = opts.layout == 'both' and { 'inline', 'side-by-side' } or { opts.layout }
 
 local function render(input, layout)
-  return core.render(input, { cwd = cwd, cols = 120, layout = layout, metadata = true })
+  return core.render(input, { cwd = cwd, cols = 120, layout = layout, records = true })
 end
 
 local function median(t)

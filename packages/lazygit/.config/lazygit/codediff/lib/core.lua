@@ -140,7 +140,7 @@ local function render_file(file, ctx)
   local display_path = patch_path or '?'
 
   -- The OSC 1717 records for this file's rows, nil when not asked for or the path can't carry one.
-  local record = ctx.metadata and patch_path and osc1717.recorder(patch_path)
+  local record = ctx.records and patch_path and osc1717.recorder(patch_path)
 
   -- The notes stand in for the file header git's patch opens with.
   local file_record = record and record('f')
@@ -232,7 +232,7 @@ end
 ---   cwd    repo directory for blob lookups
 ---   cols   target width (COLUMNS)
 ---   layout "side-by-side" for the split view; anything else renders inline
----   metadata  put an OSC 1717 record ahead of each row lazygit can act on (lib/osc1717.lua)
+---   records  put an OSC 1717 record ahead of each row lazygit can act on (lib/osc1717.lua)
 --- Returns the document and whether it may be cached: not when the deadline cut a span extraction
 --- short, or a slow first render would replay tint-only for the daemon's lifetime.
 function M.render(input, opts)
@@ -263,7 +263,7 @@ function M.render(input, opts)
     cols = opts.cols or 120,
     budget = LIMITS.max_highlighted_lines,
     split = opts.layout == 'side-by-side',
-    metadata = opts.metadata,
+    records = opts.records,
     hl_deadline = vim.uv.hrtime() + LIMITS.max_highlight_ms * 1e6,
     hl_degraded = false, -- set once the deadline costs any row its spans
   }

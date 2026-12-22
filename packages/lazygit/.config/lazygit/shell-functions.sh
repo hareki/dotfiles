@@ -9,7 +9,7 @@ lazygit_nvim() {
 # lazygit_edit [+<line>] <path>...
 #
 # Inside nvim's terminal, one remote_edit call opens the paths in the host's last editing window
-# (--remote would pick the current one), through mise's install: its shim costs ~60ms more.
+# (--remote would pick the current one), through mise's install: its shim costs ~20ms more.
 lazygit_edit() {
   local line=
   case $1 in

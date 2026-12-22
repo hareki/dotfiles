@@ -3,6 +3,9 @@
 --   nvim --clean -l tests/goldens.lua            compare every fixture against its goldens
 --   nvim --clean -l tests/goldens.lua --update   rewrite the goldens
 --
+-- The goldens hold the colors the installed parsers and queries give, so a plugin or nvim update
+-- can move them with no change here: read the diff, then --update.
+--
 -- A fixture is fixtures/<name>.diff, compared in both layouts at a fixed width with <name>.out and
 -- <name>.split.out (records.lua checks its records), rendered in one of two places:
 --

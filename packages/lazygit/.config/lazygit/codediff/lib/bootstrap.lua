@@ -32,14 +32,13 @@ end
 
 --- Highlighting without the user's config: parsers, catppuccin, codediff.nvim, the editor's rules.
 function M.setup()
-  -- This LuaJIT (arm64 macOS) can't map a second mcode area, so a full one flushes every trace:
-  -- a quarter of the render time. One area sized for the renderer's few thousand traces keeps them.
-  jit.opt.start('sizemcode=2048', 'maxmcode=2048', 'maxtrace=8000')
+  -- The renderer compiles a few thousand traces, and LuaJIT flushes them all at its default cap of
+  -- 1000: a tenth of the render time.
+  jit.opt.start('maxtrace=8000')
 
   -- site must be PREPENDED: query.get() takes the first highlights.scm; $VIMRUNTIME's are older.
   vim.opt.runtimepath:prepend(M.paths.site)
   vim.opt.runtimepath:append(M.paths.treesitter)
-  vim.opt.runtimepath:append(M.paths.treesitter .. '/runtime')
   vim.opt.runtimepath:append(M.paths.catppuccin)
   vim.opt.runtimepath:append(M.paths.codediff)
   vim.opt.runtimepath:append(M.paths.editor_after)

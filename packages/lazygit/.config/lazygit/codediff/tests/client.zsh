@@ -22,9 +22,9 @@ path=(${path:#*/mise/shims} ${MISE_DATA_DIR:-$HOME/.local/share/mise}/installs/n
 
 TESTS=${0:A:h}
 CODEDIFF=$TESTS:h
-REPO=$CODEDIFF:h:h:h:h
+PACKAGES=$CODEDIFF:h:h:h:h
 CONFIG=$CODEDIFF:h/config.yml
-SHIMS=$REPO/bin/.local/bin/shims
+SHIMS=$PACKAGES/bin/.local/bin/shims
 FIXTURES=$TESTS/fixtures
 
 # The real path: the client finds its tree through its link, and names it that way
@@ -76,6 +76,14 @@ wait_until() {
 
 listening() { [[ -S $PIPE ]] }
 not_listening() { [[ ! -e $PIPE ]] }
+# ended <pids>: whether none of those processes, the ones lsof found on the socket, is left
+ended() {
+  local pid
+  for pid in ${(f)1}; do
+    kill -0 $pid 2>/dev/null && return 1
+  done
+  return 0
+}
 work_dirs() { print -r -- $TMP/codediff.*(N) }
 
 # client <name> [VAR=value...]: the client by one of its names, in the private namespace
@@ -119,7 +127,7 @@ print -r -- "$1 $2 $3" >>$FAKE_LOG
 [[ $3 == *render.lua && $FAKE_NVIM == renders ]] || exit 1
 print -r -- $4 >$FAKE_LOG.request
 fields=("${(@ps:\t:)4}")
-{ print -r -- "one-shot layout=$fields[4] metadata=$fields[5]"; cat $fields[1] } >$fields[2]
+{ print -r -- "one-shot layout=$fields[4] records=$fields[5]"; cat $fields[1] } >$fields[2]
 EOF
 
 # The real nvim, noting what it was started for, which shows the rung that served a request.
@@ -220,9 +228,9 @@ same 'no handshake when lazygit offers only other versions' $ROOT/out $GRAPH
 mkdir $ROOT/$'a\tdir'
 cd $ROOT/$'a\tdir'
 # The second name is run the way lazygit runs one when it can read records
-typeset -A OFFER=($NAMES[1] '' $NAMES[2] OSC1717=V1) METADATA=($NAMES[1] 0 $NAMES[2] 1)
+typeset -A OFFER=($NAMES[1] '' $NAMES[2] OSC1717=V1) RECORDS=($NAMES[1] 0 $NAMES[2] 1)
 for name in $NAMES; do
-  metadata=$METADATA[$name]
+  records=$RECORDS[$name]
   with_listener ok 'RENDERED' eval 'client $name $=OFFER[$name] <$LONG >$ROOT/out'
   fields=("${(@ps:\t:)$(<$ROOT/request)}")
 
@@ -231,7 +239,7 @@ for name in $NAMES; do
   same "$name: the input is whole by the time the request is sent" $ROOT/request.in $LONG
   check "$name: the output file is there before the request" test -e $ROOT/request.out-was-there
   equal "$name asks for its layout" $fields[4] $LAYOUT[$name]
-  equal "$name asks for records only when lazygit offered them" $fields[5] $metadata
+  equal "$name asks for records only when lazygit offered them" $fields[5] $records
   equal "$name: the directory closes the line, tab and all" "${(pj:\t:)fields[6,-1]}" $PWD
   equal "$name sends the width its shell sees" $fields[3] $COLS
   equal "$name removes its work directory" "$(work_dirs)" ''
@@ -240,7 +248,7 @@ cd $ROOT/cwd
 
 : >$FAKE_LOG
 with_listener err '' eval 'client $NAMES[1] PATH=$FAKE_PATH FAKE_NVIM=renders <$DIFF >$ROOT/out'
-{ print 'one-shot layout=inline metadata=0'; cat $DIFF } >$ROOT/expected
+{ print 'one-shot layout=inline records=0'; cat $DIFF } >$ROOT/expected
 same 'a daemon that answers err leaves the render to a one-shot' $ROOT/out $ROOT/expected
 same 'the one-shot is handed the request the daemon was' $FAKE_LOG.request $ROOT/request
 check 'a daemon that answers err keeps its socket' listening
@@ -251,7 +259,7 @@ rm -f $PIPE
 client $NAMES[2] PATH=$FAKE_PATH FAKE_NVIM=renders OSC1717=V1 <$DIFF >$ROOT/out
 {
   print -n -- $HANDSHAKE
-  print 'one-shot layout=side-by-side metadata=1'
+  print 'one-shot layout=side-by-side records=1'
   cat $DIFF
 } >$ROOT/expected
 same 'with no daemon to be had, a one-shot is told the layout and records' \
@@ -278,7 +286,7 @@ equal 'a client that was ended leaves no work directory' "$(work_dirs)" ''
 
 # The real renderer
 
-# oneshot <layout> <metadata>: what render.lua makes of a request for stdin, at the client's
+# oneshot <layout> <records>: what render.lua makes of a request for stdin, at the client's
 # width and in this directory
 oneshot() {
   local -a request=($ROOT/oneshot.in $ROOT/oneshot.out $COLS $1 $2 $PWD)
@@ -322,10 +330,12 @@ equal 'a served client leaves no work directory' "$(work_dirs)" ''
 
 # One daemon's life
 
+daemon=$(lsof -t $PIPE)
 touch $ROOT/tree/lib/util.lua
 client $NAMES[1] <$DIFF >$ROOT/out
 same 'a daemon whose sources changed still answers the request in hand' $ROOT/out $ROOT/expected
 check 'and then goes' wait_until 5 not_listening
+check 'its process with it' wait_until 5 ended $daemon
 
 # The next daemon is the one left to idle, on a grace and a poll short enough to wait out
 sed -i '' \
@@ -337,8 +347,10 @@ equal 'the copy of the daemon idles on a short grace and poll' \
 client $NAMES[1] PATH=$LOGGED_PATH <$DIFF >$ROOT/out
 same 'the next client is served all the same' $ROOT/out $ROOT/expected
 equal 'by a daemon it had to start' "$(<$FAKE_LOG)" $SPAWNED$'\n'$SPAWNED
+daemon=$(lsof -t $PIPE)
 sleep 1
 check 'an idle daemon outlives a third of its grace with no lazygit running' listening
 check 'and is gone soon after the rest of it' wait_until 5 not_listening
+check 'its process with it' wait_until 5 ended $daemon
 
 exit $failed

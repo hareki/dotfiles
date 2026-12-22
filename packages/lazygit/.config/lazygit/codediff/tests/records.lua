@@ -139,10 +139,10 @@ for _, name in ipairs(t.fixture_names()) do
 
   for _, layout in ipairs(t.layouts) do
     t.test(('%s (%s records)'):format(name, layout), function()
-      local function render(metadata)
+      local function render(records)
         return core.render(
           fixture.input,
-          { cwd = fixture.cwd, cols = 100, layout = layout, metadata = metadata }
+          { cwd = fixture.cwd, cols = 100, layout = layout, records = records }
         )
       end
 

@@ -3,8 +3,8 @@
 -- Spawns daemon.lua detached in a new session: closing lazygit's render pty SIGHUPs its process
 -- group, and nvim exits on SIGHUP regardless of nohup.
 --
--- Exits 0 once the socket is there, bound after bootstrap so a render won't queue behind startup;
--- 1 when none is there by the time the daemon exits or the wait runs out.
+-- Returns once the socket is there, bound after bootstrap so a render won't queue behind startup,
+-- or once the daemon has exited or the wait has run out.
 
 local WAIT_MS = 2000
 
@@ -28,5 +28,3 @@ if handle then
     return exited or listening()
   end, 5)
 end
-
-os.exit(listening() and 0 or 1)

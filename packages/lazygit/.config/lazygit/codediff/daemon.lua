@@ -12,8 +12,6 @@ local uv = vim.uv
 
 -- The client owns the socket name; without its handoff there is nothing to serve.
 local PIPE_PATH = assert(vim.env.CODEDIFF_PIPE)
--- Read once: fingerprint() runs in a libuv callback, where vim.v raises.
-local PROGPATH = vim.v.progpath
 local IDLE_MS = 60 * 60 * 1000
 -- Idle time allowed with no lazygit running: keeps a hand-run client warm, reaps within seconds.
 local IDLE_WITHOUT_LAZYGIT_MS = 10 * 1000
@@ -47,7 +45,7 @@ end
 -- Everything whose change must recycle the daemon, in one value, and all of bootstrap.paths: an
 -- input listed once can't be snapshotted yet missed in the comparison.
 local function fingerprint()
-  local parts = { mtime_of(PROGPATH), scripts_mtime() }
+  local parts = { mtime_of(vim.v.progpath), scripts_mtime() }
   for _, path in pairs(bootstrap.paths) do
     parts[#parts + 1] = mtime_of(path)
   end
@@ -60,14 +58,15 @@ local last_request = uv.now()
 
 local pipe_ino = nil
 
--- os.exit skips nvim's socket cleanup, so unlink here, but only while the path is still ours:
--- a successor daemon may already have bound its own at the same name.
+-- A kill, not os.exit: that one raises in a libuv callback, and on the main loop closes the pipe,
+-- which unlinks its path whoever has bound it since. So the unlink is here, and only while the
+-- path is still ours: a successor daemon may already have bound its own at the same name.
 local function shutdown()
   local st = uv.fs_stat(PIPE_PATH)
   if st and st.ino == pipe_ino then
     os.remove(PIPE_PATH)
   end
-  os.exit(0)
+  uv.kill(uv.os_getpid(), 'sigkill')
 end
 
 -- Any lazygit will do, since the daemon is shared. One pid's kill(0) per poll spares a pgrep spawn.
@@ -161,7 +160,7 @@ if not (pipe_server:bind(PIPE_PATH) and pipe_server:listen(64, on_connection)) t
 end
 pipe_ino = uv.fs_stat(PIPE_PATH).ino
 
--- -l exits when this file ends, and every way out from here is an os.exit.
+-- -l exits when this file ends, and every way out from here is shutdown().
 while true do
   vim.wait(IDLE_MS, nil, IDLE_MS)
 end

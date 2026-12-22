@@ -33,7 +33,7 @@ local function line(infile, outfile, fields)
     outfile,
     fields.cols or '100',
     fields.layout or 'inline',
-    fields.metadata or '0',
+    fields.records or '0',
     fields.cwd or '/',
   }, '\t')
 end
@@ -79,11 +79,11 @@ t.test('the line reaches the renderer as typed options, the directory to its las
   send(
     fresh_request(render),
     'input',
-    { cols = '87', layout = 'side-by-side', metadata = '1', cwd = '/a dir/with\ta tab' }
+    { cols = '87', layout = 'side-by-side', records = '1', cwd = '/a dir/with\ta tab' }
   )
   t.eq(
     seen.opts,
-    { cols = 87, layout = 'side-by-side', metadata = true, cwd = '/a dir/with\ta tab' }
+    { cols = 87, layout = 'side-by-side', records = true, cwd = '/a dir/with\ta tab' }
   )
 end)
 
@@ -93,7 +93,7 @@ t.test('a line that is not a request is refused', function()
   local infile, outfile = files('input')
   t.eq(request.handle(''), false, 'an empty line')
   t.eq(request.handle(infile .. '\t' .. outfile .. '\t100\tinline\t0'), false, 'five fields')
-  t.eq(request.handle(line(infile, outfile, { metadata = 'yes' })), false, 'metadata "yes"')
+  t.eq(request.handle(line(infile, outfile, { records = 'yes' })), false, 'records "yes"')
   t.eq(seen.calls, 0, 'renders')
 end)
 
@@ -120,7 +120,7 @@ t.test('the same request renders once', function()
   t.eq(seen.calls, 1, 'renders')
 end)
 
-t.test('another input, width, layout, metadata or directory renders again', function()
+t.test('another input, width, layout, records or directory renders again', function()
   local render, seen = stand_in(string.upper, true)
   local request = fresh_request(render)
   send(request, 'input')
@@ -128,7 +128,7 @@ t.test('another input, width, layout, metadata or directory renders again', func
     { 'other input' },
     { 'input', { cols = '99' } },
     { 'input', { layout = 'side-by-side' } },
-    { 'input', { metadata = '1' } },
+    { 'input', { records = '1' } },
     { 'input', { cwd = '/tmp' } },
   }) do
     local before = seen.calls

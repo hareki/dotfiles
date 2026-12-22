@@ -20,7 +20,7 @@ trap 'rm -rf "$OUT"' EXIT
 
 runs=''
 for file in "$DIR"/*.lua "$DIR"/*.zsh; do
-  name=$(basename "$file")
+  name=${file##*/}
   name=${name%.*}
   [ "$name" = bench ] && continue
   if [ $# -gt 0 ]; then

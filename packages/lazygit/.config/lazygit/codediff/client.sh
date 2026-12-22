@@ -6,9 +6,9 @@ LAYOUT=inline
 
 # lazygit takes a version-only OSC 1717 record ahead of all output to mean records follow, so it
 # goes out first, whatever path renders: a raw diff with no records still reads as a diff.
-META=0
+RECORDS=0
 if [[ ",${OSC1717:-}," == *[,\ ]V1[,\ ]* ]]; then
-  META=1
+  RECORDS=1
   print -rn -- $'\e]1717;1\a'
 fi
 
@@ -50,7 +50,7 @@ trap 'exit 1' HUP INT TERM PIPE
 
 # The request (lib/request.lua reads it). cwd goes last, the one field that may hold a tab.
 # $COLUMNS is zsh's own: the pty's width, which lazygit sizes to the one it exports.
-REQUEST="$IN	$OUT	$COLUMNS	$LAYOUT	$META	$PWD"
+REQUEST="$IN	$OUT	$COLUMNS	$LAYOUT	$RECORDS	$PWD"
 
 # Emit the render and exit if the daemon answers ok; otherwise return to fall down the ladder.
 answer=""
@@ -74,10 +74,9 @@ path=(${path:#*/mise/shims} ${MISE_DATA_DIR:-$HOME/.local/share/mise}/installs/n
 # races a client that just spawned one. Any answer means the daemon lives and this render failed.
 if [[ -z $answer ]]; then
   rm -f "$PIPE"
-  # The spawner waits for the socket, and only says so if one is there to ask.
-  if CODEDIFF_PIPE=$PIPE nvim --clean -l "$DIR/spawn_daemon.lua" >/dev/null 2>&1; then
-    serve
-  fi
+  # The spawner returns once the socket is there or the daemon has gone; serve finds out which.
+  CODEDIFF_PIPE=$PIPE nvim --clean -l "$DIR/spawn_daemon.lua" >/dev/null 2>&1
+  serve
 fi
 
 # Last resort: a renderer for this request alone. It writes the emptied file, not a pipe, so a

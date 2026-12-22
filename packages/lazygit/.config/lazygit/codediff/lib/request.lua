@@ -1,8 +1,8 @@
 -- What a renderer does with a request, from its line to the render reaching the client's file; the
 -- daemon handles one after another, a one-shot (render.lua) just one. A request is one line:
---   <in>\t<out>\t<cols>\t<layout>\t<metadata>\t<cwd>
+--   <in>\t<out>\t<cols>\t<layout>\t<records>\t<cwd>
 -- <in> holds the diff and <out> takes the render, both made by the client.
--- <metadata> is 1 when the render is to carry OSC 1717 records, 0 otherwise.
+-- <records> is 1 when the render is to carry OSC 1717 records, 0 otherwise.
 -- cwd comes last, the only field that may hold a tab, and takes the rest of the line.
 
 local core = require('lib.core')
@@ -80,7 +80,7 @@ end
 
 --- Handle one request line: true when the render reached the client's file (the daemon's `ok`).
 function M.handle(request)
-  local infile, outfile, cols, layout, metadata, cwd =
+  local infile, outfile, cols, layout, records, cwd =
     request:match('^([^\t]*)\t([^\t]*)\t([^\t]*)\t([^\t]*)\t([01])\t(.*)$')
   if not infile then
     return false
@@ -90,7 +90,7 @@ function M.handle(request)
     cwd = cwd,
     cols = tonumber(cols),
     layout = layout,
-    metadata = metadata == '1',
+    records = records == '1',
   })
 end
 
