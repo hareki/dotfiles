@@ -18,6 +18,8 @@ rex.bind('cmd+d>shift+r', 'client.config.reload')
 rex.bind('cmd+d>-', 'pane.split', { direction = 'down' })
 rex.bind('cmd+d>\\', 'pane.split', { direction = 'right' })
 rex.bind('cmd+d>z', 'pane.zoom')
+-- Rex's own cmd+w closes nvim's buffer here
+rex.bind('cmd+d>x', 'client.close')
 rex.bind('cmd+d>n', 'client.tab.new')
 rex.bind('cmd+d>shift+n', 'session.new')
 -- TODO: sync the active pane's custom name to the tab once Rex has a way to:

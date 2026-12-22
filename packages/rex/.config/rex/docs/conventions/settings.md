@@ -17,7 +17,7 @@ Read the stored values with `defaults read com.superlogical.rex`, never the plis
 - `interfaceStyle` holds style and tint together: classic + tint is `useTheme`, classic `system`, glass + tint `blendTheme`, glass `modern`
 - `terminalPaddingColor` off/automatic/always is `background`/`extend`/`extend-always`
 - blink speed has no key of its own: a preset is `terminalCursorBlinkIntervalMilliseconds` with `terminalCursorBlinkUsesCustomInterval` off, normal being `500`, and custom is that flag on
-- line height keeps the action's percent (`terminalCellHeightPercent`), while border opacity (`activePaneBorderOpacity`) reads `1` for the record's `100`. The docs give no range, so the action either scales the percent or clamps it at 1
+- line height keeps the action's percent (`terminalCellHeightPercent`), while border opacity (`activePaneBorderOpacity`) reads `0.5` for the record's `50`. The docs give no range, so the action either scales the percent or clamps it at 1
 
 ## Theme
 
@@ -27,4 +27,4 @@ Outside this config, nvim's `config/filetypes/init.lua` opens `rex/themes/*` wit
 
 ## Font
 
-Rex sets the face of regular text only (`terminal.typography.style`), and takes bold, italic and bold italic from the family's own faces. So the record names `Maple Mono NF Rex`, a family of four faces that holds Maple Mono NF's SemiBold and ExtraBold, with their italics, as its Regular and Bold. `scripts/build-maple-mono-nf-rex.py` builds it from the installed Maple Mono NF into `~/Library/Fonts`, changing only the names and the style flags. Run it again after updating Maple Mono NF.
+`apply_settings` sets the face of regular text only (`terminal.typography.style`): the Bold face, Italic face and Bold italic face menus (Settings > Terminal > Advanced Font Settings) have no `client.setting.*` action, and on Automatic they take the family's own faces. So the record names `Maple Mono NF Rex`, a family of four faces that holds Maple Mono NF's SemiBold and ExtraBold, with their italics, as its Regular and Bold. `scripts/build-maple-mono-nf-rex.py` builds it from the installed Maple Mono NF into `~/Library/Fonts`, changing only the names and the style flags. Run it again after updating Maple Mono NF.

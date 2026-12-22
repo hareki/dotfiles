@@ -5,9 +5,13 @@
 # ///
 """Build the Maple Mono NF Rex family from the installed Maple Mono NF.
 
-Rex sets only the regular text's face and takes bold and italic from the family's own faces, so each
-of this family's four slots holds the face a weight heavier. Only names and style flags change
+A setting action picks only the regular text's face, and Rex takes bold and italic from the family's
+own faces, so each of this family's four slots holds the face a weight heavier. Only names and style
+flags change
 """
+
+# TODO: drop this script for Rex's Bold face, Italic face and Bold italic face settings once they
+# have a client.setting.* action
 
 from pathlib import Path
 

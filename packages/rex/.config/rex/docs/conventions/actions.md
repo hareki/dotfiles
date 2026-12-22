@@ -21,6 +21,6 @@ A server call returns `result, err`. Raise a non-nil `err` with `error(err, 0)`,
 
 An action reaches Rex through server calls (`rex.call`, `rex.block.call`, `rex.session.*`) or client actions: the app's `client.*`, `pane.*` and `session.*` actions (`pane.send_key`, `pane.close`, `session.new`), which a binding names or `rex.client.queue` asks for. The app's `session.*` actions are not the `rex.session.*` server calls. From the CLI, a client action needs Remote Control (Settings > General > Client Info), and it runs in the user's app.
 
-So build an action on server calls wherever one exists, which `rex do` can test against a probe session ([testing.md](../testing.md)): `rex.block.call('com.superlogical.terminal', 'write' | 'process', ...)`, `rex.session.focus_direction`, `rex.call('block.close', ...)`.
+So build an action on server calls wherever one exists, which `rex do` can test against a probe session ([testing.md](../testing.md)): `rex.block.call('com.superlogical.terminal', 'write' | 'process', ...)`, `rex.session.focus_direction`.
 
 A binding can name a block method itself, with the method's arguments as its args (`com.superlogical.terminal.write` with `{ data = ... }`), so an action that would only forward to one is not needed.

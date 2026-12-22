@@ -62,7 +62,7 @@ The config lives in my [dotfiles](https://github.com/hareki/dotfiles), which
 
   ```sh
   git clone https://github.com/hareki/dotfiles ~/dotfiles
-  stow -d ~/dotfiles -t ~ rex
+  stow -d ~/dotfiles/packages -t ~ rex
   ```
 
 - Build the terminal font, Maple Mono NF Rex, from the installed Maple Mono NF:
@@ -87,9 +87,9 @@ The config lives in my [dotfiles](https://github.com/hareki/dotfiles), which
 - **<kbd>prefix</kbd> <kbd>z</kbd>**: zoom the pane
 - **<kbd>prefix</kbd> <kbd>x</kbd>**: close the pane, and the tab with its last pane. Rex's own <kbd>Cmd-w</kbd> closes the Neovim buffer here
 - **<kbd>prefix</kbd> <kbd>n</kbd>** / **<kbd>prefix</kbd> <kbd>Shift-n</kbd>**: new tab / new session
-- **<kbd>prefix</kbd> <kbd>r</kbd>**: rename the tab
+- **<kbd>prefix</kbd> <kbd>r</kbd>**: rename the pane
 - **<kbd>prefix</kbd> <kbd>Left</kbd>** / **<kbd>Right</kbd>**: move the tab left or right
-- **<kbd>prefix</kbd> <kbd>Esc</kbd>**: copy mode
+- **<kbd>prefix</kbd> <kbd>Esc</kbd>**: copy mode, where <kbd>h</kbd> yanks in place of <kbd>y</kbd> and <kbd>i</kbd> exits
 - **<kbd>prefix</kbd> <kbd>/</kbd>**: find in the pane. Rex's own <kbd>Cmd-f</kbd> opens atuin search here
 - **<kbd>prefix</kbd> <kbd>w</kbd>**: Go to Anything. Rex's own <kbd>Cmd-p</kbd> opens the palette here
 
@@ -149,7 +149,6 @@ them.
 ├── features
 │   ├── key-forwarding.lua         the Cmd => Alt keys, and the raw escape sequences
 │   ├── pane-navigation.lua        navigate: hands the move to Neovim, or moves Rex's focus
-│   ├── pane-closing.lua           close_pane: closes a tab's last pane too, and the tab with it
 │   ├── settings-import.lua        apply_settings: imports the theme and sets every recorded setting
 │   └── resume-rules.lua           the resume rules that start Neovim and lazygit again after a server restart
 ├── scripts
@@ -157,15 +156,6 @@ them.
 └── themes
     └── Catppuccin Mocha           the Ghostty theme file Apply Settings imports
 </pre>
-
-## 🧪 Tests
-
-Run them from `~/.config/rex`:
-
-- **`rex config check`**: loads `init.lua` and counts its bindings and actions
-- **`rex keymap`**: lists the config's bindings, without the app's defaults
-- **`rex do init.lua --action <name> -s <session> -b <block> key=value`**: runs a custom action from the working file, before any reload. Point it at a probe session from `rex new Probe --json -- <cmd>`, never one in use
-- **`stylua --check .`**: the formatting check, with the `.stylua.toml` symlinked from nvim's config
 
 ## 📚 Docs
 
