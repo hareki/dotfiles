@@ -21,14 +21,14 @@
   ],
   "skills": {
     "antislop": {
-      "commit": "39f240b9d6fbc435ea77ab640dfd1b1df9dc54af",
+      "commit": "3f7eaffd3f6d197f9d5cb7acef7eda2ecae7c139",
       "installedAt": "2026-10-24T03:51:15.760Z",
-      "skillFolderHash": "215edafc2b9727312fb1c0e5daa2a9d45836ee81",
+      "skillFolderHash": "0ca8a1aa3dfb949853a6d60b57faefe037676053",
       "skillPath": "skills/antislop/SKILL.md",
       "source": "miqdadbadjuber/anti-slop",
       "sourceType": "github",
       "sourceUrl": "https://github.com/miqdadbadjuber/anti-slop.git",
-      "updatedAt": "2026-12-22T00:31:32.078Z"
+      "updatedAt": "2026-12-23T03:11:22.423Z"
     },
     "antislop-code": {
       "commit": "37bbd153a9b41714acf04772ed0b6cb20660a234",
@@ -92,14 +92,14 @@
       "updatedAt": "2026-12-05T02:10:36.949Z"
     },
     "find-skills": {
-      "commit": "fbf1a44bbc4ba991ba6efdba08580f82dbbb8c75",
+      "commit": "248fea646fa7fdc2ebee05b7c083550047bc884b",
       "installedAt": "2026-05-21T16:11:36.386Z",
-      "skillFolderHash": "0608b9862f6392aae590a5c5fc936dd76c7206ad",
+      "skillFolderHash": "6cb366873ddff7901347c9518a34e9c0a828eaa0",
       "skillPath": "skills/find-skills/SKILL.md",
       "source": "vercel-labs/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/vercel-labs/skills.git",
-      "updatedAt": "2026-12-22T00:31:32.086Z"
+      "updatedAt": "2026-12-22T10:51:51.262Z"
     },
     "grill-me": {
       "installedAt": "2026-10-14T03:21:05.570Z",
