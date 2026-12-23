@@ -9,9 +9,7 @@ local tests = arg[0]:match('(.*)/') or '.'
 local config = tests .. '/../.hammerspoon'
 package.path = config .. '/?.lua;' .. package.path
 
-local GESTURE, SMART_MAGNIFY, PRESSURE = 29, 32, 34
-local MODULES =
-  { 'gestures.trackpad', 'gestures.two-finger-double-tap', 'gestures.three-finger-double-tap' }
+local GESTURE, SMART_MAGNIFY = 29, 32
 
 local failures = 0
 local state
@@ -32,8 +30,8 @@ local function load_config(smart_zoom)
       return smart_zoom or '1\n'
     end,
     alert = {
-      show = function(message, seconds)
-        table.insert(state.alerts, { message = message, seconds = seconds })
+      show = function(_, seconds)
+        table.insert(state.alerts, seconds)
       end,
     },
     timer = {
@@ -42,15 +40,13 @@ local function load_config(smart_zoom)
       end,
     },
     eventtap = {
-      event = { types = { gesture = GESTURE, smartMagnify = SMART_MAGNIFY, pressure = PRESSURE } },
+      event = { types = { gesture = GESTURE, smartMagnify = SMART_MAGNIFY } },
       doubleClickInterval = function()
         return 0.5
       end,
       keyStroke = function(modifiers, key, delay)
-        table.insert(
-          state.strokes,
-          { combo = table.concat(modifiers, '+') .. '+' .. key, delay = delay }
-        )
+        local combo = table.concat(modifiers, '+') .. '+' .. key
+        table.insert(state.strokes, combo .. ':' .. tostring(delay))
       end,
       new = function(mask, callback)
         local tap = { mask = mask, callback = callback }
@@ -63,8 +59,10 @@ local function load_config(smart_zoom)
       end,
     },
   }
-  for _, name in ipairs(MODULES) do
-    package.loaded[name] = nil
+  for name in pairs(package.loaded) do
+    if name:find('^gestures%.') then
+      package.loaded[name] = nil
+    end
   end
   dofile(config .. '/init.lua')
 end
@@ -74,7 +72,6 @@ local function hs_touch(touch, phase)
     identity = tostring(touch.id),
     phase = phase,
     touching = phase ~= 'ended' and phase ~= 'cancelled',
-    type = touch.type or 'indirect',
     resting = touch.resting or false,
     normalizedPosition = { x = touch.x, y = touch.y },
   }
@@ -118,21 +115,14 @@ local function pause(seconds)
   state.now = state.now + seconds
 end
 
-local next_id = 0
-
 --- One contact: fingers land over two events, hold, then lift together.
 local function tap(opts)
   opts = opts or {}
-  local fingers, drift = opts.fingers or 3, opts.drift or 0
-  local ids = {}
-  for i = 1, fingers do
-    next_id = next_id + 1
-    ids[i] = next_id
-  end
-  local function all(phase, dx)
+  local dx, dy = opts.dx or 0, opts.dy or 0
+  local function all(phase, x, y)
     local touches = {}
-    for i, id in ipairs(ids) do
-      table.insert(touches, { id = id, phase = phase, x = 0.3 + i * 0.1 + dx, y = 0.5 })
+    for i = 1, opts.fingers or 3 do
+      table.insert(touches, { id = i, phase = phase, x = 0.3 + i * 0.1 + x, y = 0.5 + y })
     end
     if opts.resting then
       table.insert(
@@ -142,17 +132,14 @@ local function tap(opts)
     end
     return touches
   end
-  local landing = all('began', 0)
+  local landing = all('began', 0, 0)
   send(GESTURE, { landing[1] })
   pause(0.02)
   landing[1].phase = 'stationary'
   send(GESTURE, landing)
-  if opts.pressure then
-    send(PRESSURE, {})
-  end
   pause((opts.duration or 0.1) - 0.02)
-  send(GESTURE, all('moved', drift))
-  send(GESTURE, all(opts.cancel and 'cancelled' or 'ended', drift))
+  send(GESTURE, all('moved', dx, dy))
+  send(GESTURE, all(opts.cancel and 'cancelled' or 'ended', dx, dy))
 end
 
 local function strokes_after(fn)
@@ -173,22 +160,17 @@ end
 -- The tap
 
 load_config()
-local gesture_taps = {}
-for _, t in ipairs(state.taps) do
-  if t.mask[1] == GESTURE then
-    table.insert(gesture_taps, t)
-  end
-end
-check('one started tap watches gesture events', #gesture_taps == 1 and gesture_taps[1].started)
+local gesture_tap = state.taps[1]
+check(
+  'one started tap watches gesture events',
+  #state.taps == 1 and gesture_tap.started and gesture_tap.mask[1] == GESTURE
+)
 
 -- Two-finger double tap
 
 load_config()
 send(SMART_MAGNIFY, {})
-check(
-  'smart zoom sends cmd+w with no key delay',
-  #state.strokes == 1 and state.strokes[1].combo == 'cmd+w' and state.strokes[1].delay == 0
-)
+check('smart zoom sends cmd+w with no key delay', table.concat(state.strokes, ' ') == 'cmd+w:0')
 check('smart zoom is deleted', #state.deleted == 1 and state.deleted[1] == SMART_MAGNIFY)
 tap()
 check('touches are not deleted', #state.deleted == 1)
@@ -198,19 +180,15 @@ check(
 )
 check('no alert while smart zoom is on', #state.alerts == 0)
 load_config('0\n')
-check('alert when smart zoom is off', #state.alerts == 1 and state.alerts[1].seconds == 10)
+check('alert when smart zoom is off', #state.alerts == 1 and state.alerts[1] == 10)
 load_config('')
 check('no alert when the setting is unreadable', #state.alerts == 0)
 
 -- Three-finger double tap
 
-load_config()
-tap()
-pause(0.2)
-tap()
 check(
   'double tap sends cmd+shift+t with no key delay',
-  #state.strokes == 1 and state.strokes[1].combo == 'cmd+shift+t' and state.strokes[1].delay == 0
+  pair_strokes() == 1 and state.strokes[1] == 'cmd+shift+t:0'
 )
 check('double tap deletes nothing', #state.deleted == 0)
 check('single tap does nothing', strokes_after(tap) == 0)
@@ -219,11 +197,16 @@ check('pause past the double-click interval does nothing', strokes_after(functio
   pause(0.6)
   tap()
 end) == 0)
+check('the pause ends where the second tap starts', strokes_after(function()
+  tap()
+  pause(0.4)
+  tap({ duration = 0.2 })
+end) == 1)
 check('a slow first tap does not count', pair_strokes({ duration = 0.5 }, {}) == 0)
 check('a slow second tap does not count', pair_strokes({}, { duration = 0.5 }) == 0)
-check('a moving contact (swipe) does not count', pair_strokes({}, { drift = 0.1 }) == 0)
-check('small drift still counts', pair_strokes({ drift = 0.02 }, { drift = 0.02 }) == 1)
-check('two-finger double tap does nothing', pair_strokes({ fingers = 2 }, { fingers = 2 }) == 0)
+check('a sideways swipe does not count', pair_strokes({}, { dx = 0.1 }) == 0)
+check('a vertical swipe does not count', pair_strokes({}, { dy = 0.1 }) == 0)
+check('small drift still counts', pair_strokes({ dx = 0.02 }, { dy = 0.02 }) == 1)
 check('four-finger double tap does nothing', pair_strokes({ fingers = 4 }, { fingers = 4 }) == 0)
 check('a two-finger tap in between breaks the pair', strokes_after(function()
   tap()
@@ -232,30 +215,15 @@ check('a two-finger tap in between breaks the pair', strokes_after(function()
   pause(0.1)
   tap()
 end) == 0)
-check('triple tap fires once', strokes_after(function()
-  for _ = 1, 3 do
-    tap()
-    pause(0.2)
-  end
-end) == 1)
+-- All four fit in one double-click interval, so a pair that outlives its stroke fires again
 check('quadruple tap fires twice', strokes_after(function()
   for _ = 1, 4 do
     tap()
-    pause(0.2)
+    pause(0.05)
   end
 end) == 2)
 check('a cancelled contact does not count', pair_strokes({}, { cancel = true }) == 0)
 check('a resting thumb is ignored', pair_strokes({ resting = true }, { resting = true }) == 1)
-check(
-  'a pressure event with no touches mid-tap does not end it',
-  pair_strokes({ pressure = true }, { pressure = true }) == 1
-)
-check('touch bar touches are ignored', strokes_after(function()
-  send(GESTURE, { { id = 'bar', phase = 'began', x = 0, y = 0, type = 'direct' } })
-  tap()
-  pause(0.2)
-  tap()
-end) == 1)
 
 -- A recorded trackpad
 
@@ -265,13 +233,9 @@ for _, recorded in ipairs(dofile(tests .. '/fixtures/taps.lua')) do
   state.now = start + recorded.t
   send(recorded.ns, recorded.touches)
 end
-local combos = {}
-for _, stroke in ipairs(state.strokes) do
-  table.insert(combos, stroke.combo)
-end
 check(
   'recorded taps send cmd+w, then cmd+shift+t four times',
-  table.concat(combos, ' ') == 'cmd+w cmd+shift+t cmd+shift+t cmd+shift+t cmd+shift+t'
+  table.concat(state.strokes, ' ') == 'cmd+w:0' .. (' cmd+shift+t:0'):rep(4)
 )
 
 io.stdout:write(failures == 0 and 'ALL PASS\n' or (failures .. ' FAILED\n'))

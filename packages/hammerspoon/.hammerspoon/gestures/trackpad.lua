@@ -20,12 +20,8 @@ end
 M.tap = hs.eventtap
   .new({ hs.eventtap.event.types.gesture }, function(event)
     local touches = event:getTouches()
-    local of_type = handlers[event:getType(true)]
-    if not of_type then
-      return false
-    end
     local delete = false
-    for _, handler in ipairs(of_type) do
+    for _, handler in ipairs(handlers[event:getType(true)] or {}) do
       delete = handler(touches) or delete
     end
     return delete

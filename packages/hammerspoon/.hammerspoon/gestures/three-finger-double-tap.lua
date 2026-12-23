@@ -2,8 +2,6 @@
 -- touches: a tap is one contact that peaks at three fingers, stays short and barely moves.
 local trackpad = require('gestures.trackpad')
 
-local types = hs.eventtap.event.types
-
 local FINGERS = 3
 local MAX_TAP_SECONDS = 0.3
 -- In fractions of the trackpad's width and height
@@ -25,10 +23,10 @@ local function on_contact_end(ended, now)
   end
 end
 
-local function on_touches(touches, now)
+local function on_touches(touches)
   local fingers = {}
   for _, touch in ipairs(touches) do
-    if touch.type == 'indirect' and not touch.resting then
+    if not touch.resting then
       table.insert(fingers, touch)
     end
   end
@@ -36,6 +34,7 @@ local function on_touches(touches, now)
     return
   end
 
+  local now = hs.timer.absoluteTime() / 1e9
   contact = contact or { started = now, peak = 0, origins = {} }
   local down = 0
   for _, finger in ipairs(fingers) do
@@ -61,6 +60,4 @@ local function on_touches(touches, now)
   end
 end
 
-trackpad.on_gesture(types.gesture, function(touches)
-  on_touches(touches, hs.timer.absoluteTime() / 1e9)
-end)
+trackpad.on_gesture(hs.eventtap.event.types.gesture, on_touches)
