@@ -1,5 +1,3 @@
-local json = require('core.lsp.nvim-lspconfig.utils.json')
-
 local fs, uv = vim.fs, vim.uv
 
 -- lspconfig probes ngserver's deps from exepath(), but the mise shim's realpath is `mise` itself;
@@ -20,15 +18,6 @@ local function resolve_ngserver(root_dir)
   return bin, real and fs.dirname(fs.dirname(real))
 end
 
---- @param root_dir string
---- @return string?
-local function get_angular_core_version(root_dir)
-  local manifest = json.read(fs.joinpath(root_dir, 'package.json')) or {}
-  local version = vim.tbl_get(manifest, 'dependencies', '@angular/core')
-    or vim.tbl_get(manifest, 'devDependencies', '@angular/core')
-  return version and version:match('%d+%.%d+%.%d+')
-end
-
 return {
   opts = {
     -- Its filetypes include plain ts/html, so ngserver would otherwise spawn in every such project
@@ -43,32 +32,10 @@ return {
       local root_dir = config.root_dir
       local ngserver, ng_bundle = resolve_ngserver(root_dir)
 
-      -- Project node_modules first so its own TypeScript/Angular versions win over the bundle; 17.x
-      -- bundles no TypeScript, so it can't serve a project whose deps aren't installed yet
-      local probe = {}
-      local project_node = fs.joinpath(root_dir, 'node_modules')
-      if uv.fs_stat(project_node) then
-        table.insert(probe, project_node)
-      end
-      if ng_bundle then
-        table.insert(probe, ng_bundle)
-      end
-      local probe_str = table.concat(probe, ',')
-
-      local cmd = {
-        ngserver,
-        '--stdio',
-        '--tsProbeLocations',
-        probe_str,
-        '--ngProbeLocations',
-        probe_str,
-      }
-
-      -- An empty --angularCoreVersion fails every semver gate (@if/@for, @let): omit it instead
-      local core_version = get_angular_core_version(root_dir)
-      if core_version then
-        vim.list_extend(cmd, { '--angularCoreVersion', core_version })
-      end
+      -- The bundle alone, as in Angular's VS Code extension: the server calls methods that a
+      -- project's older language service lacks, and it detects the project's Angular version itself
+      local probe = ng_bundle or fs.joinpath(root_dir, 'node_modules')
+      local cmd = { ngserver, '--stdio', '--tsProbeLocations', probe, '--ngProbeLocations', probe }
 
       -- Spawn in the project so mise resolves `node` from the config that picked ngserver
       return vim.lsp.rpc.start(cmd, dispatchers, { cwd = root_dir })

@@ -25,8 +25,8 @@ neovim = 'nightly'
 'npm:@t1ckbase/vscode-langservers-extracted' = 'latest'
 'npm:css-variables-language-server' = 'latest'
 'npm:@ember-tooling/ember-language-server' = 'latest'
-'npm:@angular/language-server' = '17.3.2'
-'npm:@angular/cli' = '17.3.17'
+'npm:@angular/language-server' = '21.2.28'
+'npm:@angular/cli' = '21.2.34'
 
 [settings]
 idiomatic_version_file_enable_tools = ['node']
