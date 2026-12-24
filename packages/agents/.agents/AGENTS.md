@@ -2,9 +2,18 @@
 
 These instructions apply to every agent and every task.
 
+## Choosing an approach
+
+When approaches differ in a way that matters, offer them and let me pick. Recommend the one that leaves the best codebase: quality, simplicity, robustness, scalability, and long-term maintainability. Apply the same test to the choices you make on your own.
+
+- Judge each approach as if it were already written, then recommend the one you would rather maintain.
+- State the size of each approach's change (roughly how many files and lines) whenever the sizes differ noticeably, since I sometimes want the smaller one. Size is information for my pick, never a reason for your recommendation.
+- You write code far faster than a person: a refactor that would take them days of typing takes you minutes. Effort estimates learned from human teams do not apply to you.
+- Simplicity describes the code that remains, not the size of the change. When a new case does not fit the current design, reshape the design so the case fits naturally, even if that touches every caller. Threading another flag through those callers is the smaller diff, but it leaves the more complex code.
+- A larger change earns its size through the design it leaves, not through speculative abstractions, extra guards, or work outside the task.
+
 ## Code
 
-- When making technical decisions, do not give much weight to development cost. Instead, prefer quality, simplicity, robustness, scalability, and long-term maintainability.
 - NEVER remove comments, log statements, or any code unrelated to the current task unless explicitly asked. Treat all existing code as intentional.
 - NEVER add excessive code comments when implementing tasks unless explicitly asked. Add a comment only where it explains complex logic or why the code is written this way.
 
