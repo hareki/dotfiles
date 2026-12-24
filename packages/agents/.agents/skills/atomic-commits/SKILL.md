@@ -39,7 +39,7 @@ Infer and follow what the repo actually does, not a generic default: Conventiona
 
 Group the changes into the smallest set of commits that each represent one coherent concern (one feature, fix, refactor, or cleanup), and order them so each builds on the last (prerequisites and refactors before the features that depend on them).
 
-Present the plan to the user before committing anything: the ordered list of commits, the proposed message for each, and which files (or hunks) go into each. What happens next depends on the arguments:
+Present the plan to the user before committing anything: the ordered list of commits, the proposed message for each, which files (or hunks) go into each, and whether it carries the `Agent-Scope` trailer (Guardrails has the test). The plan settles that choice. What happens next depends on the arguments:
 
 - **Without `--review`**: the plan is pre-approved. Present it, then continue straight to step 4 in the same turn.
 - **With `--review`**: wait for the user to sign off on the grouping and the order before committing. If they want changes, revise and re-present.
@@ -54,7 +54,7 @@ For each planned commit:
 - A file that spans multiple logical changes: `git add -p <file>` to stage only the relevant hunks. This only ever stages content; it cannot discard it.
 - Verify what you are about to commit with `git diff --staged`, then commit with its planned message.
 
-Write the message exactly as planned. For a body, pass it as additional `-m` arguments. Add the two trailers from Guardrails with `--trailer`, and nothing else.
+Write the message exactly as planned. For a body, pass it as additional `-m` arguments. Add the trailers the plan settled on with `--trailer`, and nothing else.
 
 ## 5. Verify nothing was lost or added
 
@@ -71,9 +71,9 @@ If something goes wrong at any point, recover with `git reset --soft <ORIG_HEAD>
 
 ## Guardrails
 
-- **Two attribution trailers.** End every commit with these two trailers, in this order, and append nothing else:
-  - `Agent-Scope: commit split and message only, via atomic-commits`. Co-Authored-By alone would credit the agent with work it may only have split up, so this trailer keeps the history honest about who wrote what.
-  - `Co-Authored-By`: the attribution line your harness gives you, or, if it gives none, one naming the model that ran this skill.
+- **Attribution trailers.** They keep the history honest about who wrote what. End every commit with these, in this order, and append nothing else:
+  - `Agent-Scope: commit split and message only, via atomic-commits`, only on a commit you wrote none of, where Co-Authored-By alone would credit you with work you only split up. Decide per commit, from this conversation: a change is yours when an edit or command here, run by you or your subagents, produced it. One such change in a commit leaves the trailer off; a commit with no such trace carries it.
+  - `Co-Authored-By`, on every commit: the attribution line your harness gives you, or, if it gives none, one naming the model that ran this skill.
 - **Commit only what is already there.** Never edit, create, reformat, or delete file contents to make a commit look cleaner. Introduce nothing new into the worktree; the snapshot check in step 5 exists to catch exactly this.
 - **Never run change-destroying commands.** `git reset --hard`, `git checkout -- <path>`, `git restore`, `git clean`, and `git stash` can all wipe uncommitted work and are not part of this workflow. The only resets used here are the mixed `git reset` (unstage) and `git reset --soft` (rollback), both of which preserve file content.
 - Do not `git push`, `git rebase`, or amend existing commits unless explicitly asked.
