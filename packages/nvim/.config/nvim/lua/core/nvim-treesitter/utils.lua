@@ -28,10 +28,7 @@ local PARSERS = {
   xml = true,
   yaml = true,
   css = true,
-  scss = {
-    url = 'https://github.com/hareki/tree-sitter-scss',
-    branch = 'master',
-  },
+  scss = true,
   styled = true,
   zsh = true,
   gitcommit = true,
