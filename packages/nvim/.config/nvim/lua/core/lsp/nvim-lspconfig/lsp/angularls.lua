@@ -34,6 +34,11 @@ return {
     -- Its filetypes include plain ts/html, so ngserver would otherwise spawn in every such project
     workspace_required = true,
 
+    -- ngserver finds the project of a template opened before its .ts only under the `html` id
+    get_language_id = function(_, filetype)
+      return filetype == 'htmlangular' and 'html' or filetype
+    end,
+
     cmd = function(dispatchers, config)
       local root_dir = config.root_dir
       local ngserver, ng_bundle = resolve_ngserver(root_dir)
