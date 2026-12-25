@@ -66,13 +66,17 @@ function M.marks(buf)
   end)
 end
 
---- The plugin disables markdown's `conceal_lines` patterns, but the query still reports them, so
---- each height lookup after an edit (satellite's, per refresh) re-runs it per row for nothing
+--- Neovim finds what each row conceals by re-running the queries on that row, so one height lookup
+--- over a long buffer (satellite's) freezes it for seconds. The plugin disables markdown's
+--- `conceal_lines` patterns, but the query still reports them. A json fence re-arms the pass
 --- @return nil
-function M.skip_conceal_line_pass()
-  local query = vim.treesitter.query.get('markdown', 'highlights')
-  if query then
-    query.has_conceal_line = false
+function M.skip_conceal_passes()
+  for _, lang in ipairs({ 'markdown', 'markdown_inline', 'json' }) do
+    local query = vim.treesitter.query.get(lang, 'highlights')
+    if query then
+      query.has_conceal = false
+      query.has_conceal_line = false
+    end
   end
 end
 
