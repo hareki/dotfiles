@@ -153,7 +153,7 @@ stow -R -t ~ nvim
 ### macOS
 
 - **[hammerspoon](./packages/hammerspoon/)**: trackpad gestures, a two-finger double tap for <kbd>Cmd-W</kbd> and a three-finger one for <kbd>Cmd-Shift-T</kbd>
-- **raycast-scripts**: Raycast script commands to cycle the audio output, focus Slack, toggle sleep prevention and toggle the VPN
+- **scripts**: Raycast script commands to cycle the audio output, focus Slack, toggle sleep prevention and toggle the VPN
 
 ### Repo plumbing
 
