@@ -536,6 +536,23 @@ function M.focus_trouble_row(win, text)
   vim.api.nvim_win_set_cursor(win, { lnum, 0 })
 end
 
+--- Hold each terminal a test opens until it runs its app. Closing one sooner ends this nvim with a
+--- SIGHUP: the child forked for the app still has Neovim's signal handlers, writing to a shared pipe
+--- TODO: drop once Neovim blocks signals while it forks a terminal's child (pty_proc_unix.c)
+local function await_terminal_apps()
+  vim.api.nvim_create_autocmd('TermOpen', {
+    callback = function(event)
+      -- None for a terminal with no process (nvim_open_term)
+      local pid = vim.b[event.buf].terminal_job_pid
+      -- Fast events only: a test may count on what is scheduled not having run yet
+      vim.wait(2000, function()
+        local proc = pid and vim.api.nvim_get_proc(pid)
+        return not proc or proc.name ~= 'nvim'
+      end, 10, true)
+    end,
+  })
+end
+
 --- Run the cleanups the test that just ended registered, newest first, each one whatever the
 --- others did; one may register more (a module reset that opens a window)
 --- @return string[] errors
@@ -556,6 +573,7 @@ end
 function M._run(out)
   local file = vim.fn.fnamemodify(vim.env.NVIM_TEST_PAYLOAD, ':t:r')
   local failed = 0
+  await_terminal_apps()
   for _, test in ipairs(tests) do
     local ok, err = xpcall(test.fn, debug.traceback)
     local errors = unwind()
