@@ -110,6 +110,7 @@ graphics protocol. <kbd>g</kbd><kbd>i</kbd> shows any image path under the curso
 - **[tree-sitter CLI](https://github.com/tree-sitter/tree-sitter)** and a C compiler, to build parsers
 - **[Go](https://go.dev/)**, to build cursortab.nvim's server
 - **[Homebrew](https://brew.sh/)** for most language servers, formatters and linters, from `~/.config/homebrew/Brewfile`
+- **Xcode Command Line Tools** (`xcode-select --install`), for `sourcekit-lsp`, the Swift language server
 - **[mise](https://mise.jdx.dev/)** with Node.js, for the rest: the ones that need a pinned version or that Homebrew lacks, from `~/.config/mise/config.toml`
 
 <details><summary>API keys and subscriptions</summary>

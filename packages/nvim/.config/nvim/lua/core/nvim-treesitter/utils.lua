@@ -37,6 +37,7 @@ local PARSERS = {
   angular = true,
   rust = true,
   go = true,
+  swift = true,
   ghostty = {
     url = 'https://github.com/bezhermoso/tree-sitter-ghostty',
     queries = 'queries/ghostty',

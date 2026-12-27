@@ -92,6 +92,7 @@ return {
         'astro',
         'ember', -- Ember/Glimmer
         'angularls',
+        'sourcekit', -- Swift
         -- These three start only in projects that configure them (docs/conventions/lsp.md)
         'eslint',
         'oxlint',
