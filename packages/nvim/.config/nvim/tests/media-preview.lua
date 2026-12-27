@@ -241,14 +241,13 @@ local function hover()
   end)
 
   t.map_callback('n', 'gi')()
-  local win
-  t.wait_for(function()
-    win = vim.iter(floats()):find(function(w)
-      return not vim.list_contains(before, w)
-    end)
-    return win ~= nil
+  return t.await(function()
+    for _, win in ipairs(floats()) do
+      if not vim.list_contains(before, win) then
+        return win
+      end
+    end
   end, 'the hover float')
-  return win
 end
 
 t.test('gi on an image opens a hover sized to it once snacks knows its cells', function()

@@ -23,14 +23,14 @@ local ONE = {}
 for i = 1, 80 do
   ONE[i] = 'line ' .. i
 end
-vim.fn.writefile(ONE, path_of('one.txt'))
-vim.fn.writefile({ 'two' }, path_of('two.txt'))
+t.write('one.txt', ONE)
+t.write('two.txt', { 'two' })
 run({ 'git', 'init', '-q' })
 run({ 'git', 'add', '.' })
 run({ 'git', '-c', 'user.name=test', '-c', 'user.email=test@test', 'commit', '-q', '-m', 'init' })
 ONE[60] = 'changed'
-vim.fn.writefile(ONE, path_of('one.txt'))
-vim.fn.writefile({ 'two changed' }, path_of('two.txt'))
+t.write('one.txt', ONE)
+t.write('two.txt', { 'two changed' })
 
 --- @return integer[]
 local function codediff_tabs()

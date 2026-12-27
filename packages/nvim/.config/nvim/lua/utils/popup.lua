@@ -9,10 +9,10 @@ local M = {}
 --- Focus a window without triggering autocommands, doing what the skipped events would have: the
 --- cursorline hand-off and, for a floating markdown preview, its repaint
 --- @param win integer
---- @return boolean success
+--- @return nil
 function M.focus_win(win)
   if not vim.api.nvim_win_is_valid(win) then
-    return false
+    return
   end
 
   local src = vim.api.nvim_get_current_win()
@@ -35,8 +35,6 @@ function M.focus_win(win)
     local render_md = require('render-markdown')
     render_md.render({ buf = src_buf, win = src })
   end
-
-  return true
 end
 
 --- @class utils.popup.KeymapLayer

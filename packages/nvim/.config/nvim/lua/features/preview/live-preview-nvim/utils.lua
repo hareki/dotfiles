@@ -19,17 +19,15 @@ local FAVICON_PATH = vim.fs.joinpath(
 local TITLE_SCRIPT =
   "<script>document.title = decodeURIComponent(location.pathname.split('/').pop())</script>"
 
---- The first port from `port` up that nothing listens on, else `port`, by the same lsof check the
---- plugin's start warns from; a bind can't tell, since macOS lets one share a port with a listener
+--- The first port from `port` up that nothing listens on, by the same lsof check the plugin's start
+--- warns from; a bind can't tell, since macOS lets one share a port with a listener
 --- @param port integer
 --- @return integer
 local function free_port(port)
   local livepreview_utils = require('livepreview.utils')
 
-  for candidate = port, 65535 do
-    if #livepreview_utils.processes_listening_on_port(candidate) == 0 then
-      return candidate
-    end
+  while #livepreview_utils.processes_listening_on_port(port) > 0 do
+    port = port + 1
   end
   return port
 end

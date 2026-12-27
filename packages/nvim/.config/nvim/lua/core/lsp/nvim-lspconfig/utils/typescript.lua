@@ -1,4 +1,3 @@
-local json = require('core.lsp.nvim-lspconfig.utils.json')
 local keymap = require('utils.keymap')
 
 --- @class core.lsp.nvim-lspconfig.utils.typescript
@@ -32,10 +31,24 @@ local function is_native(version)
 end
 
 --- @param dir string
+--- @return table? manifest nil when its package.json is missing or doesn't hold a JSON object
+local function read_manifest(dir)
+  local file = io.open(fs.joinpath(dir, 'package.json'))
+  if not file then
+    return nil
+  end
+
+  local ok, manifest = pcall(vim.json.decode, file:read('*a'))
+  file:close()
+
+  return ok and type(manifest) == 'table' and manifest or nil
+end
+
+--- @param dir string
 --- @return string?
 local function installed_version(dir)
   for _, name in ipairs(PACKAGES) do
-    local manifest = json.read(fs.joinpath(dir, 'node_modules', name, 'package.json'))
+    local manifest = read_manifest(fs.joinpath(dir, 'node_modules', name))
     if manifest then
       return manifest.version
     end
@@ -45,7 +58,7 @@ end
 --- @param dir string
 --- @return string?
 local function declared_version(dir)
-  local manifest = json.read(fs.joinpath(dir, 'package.json')) or {}
+  local manifest = read_manifest(dir) or {}
 
   for _, name in ipairs(PACKAGES) do
     local version = vim.tbl_get(manifest, 'devDependencies', name)

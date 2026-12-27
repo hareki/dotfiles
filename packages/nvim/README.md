@@ -159,7 +159,7 @@ Plugins marked **fork** run from a `hareki/*` fork of the linked repository.
 - Plugin management with [lazy.nvim](https://github.com/folke/lazy.nvim) ([fork](https://github.com/hareki/lazy.nvim))
 - Colorscheme with [catppuccin/nvim](https://github.com/catppuccin/nvim), Mocha flavor
 - Icons with [mini.icons](https://github.com/echasnovski/mini.icons)
-- Syntax highlighting and text objects with [nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter) and [nvim-treesitter-textobjects](https://github.com/nvim-treesitter/nvim-treesitter-textobjects), plus forked SCSS and Glimmer parsers
+- Syntax highlighting and text objects with [nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter) and [nvim-treesitter-textobjects](https://github.com/nvim-treesitter/nvim-treesitter-textobjects), plus a forked Glimmer parser
 - Sessions per directory with [auto-session](https://github.com/rmagatti/auto-session) ([fork](https://github.com/hareki/auto-session))
 - Picker, terminals, images, zen mode and lazygit with [snacks.nvim](https://github.com/folke/snacks.nvim) ([fork](https://github.com/hareki/snacks.nvim)), split into one fragment per feature
 

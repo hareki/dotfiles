@@ -242,15 +242,6 @@ t.test('a taken port moves the preview to the first free port above it', functio
   )
 end)
 
-t.test('with every port above it taken, the preview keeps the configured port', function()
-  local starts, checked = start_in_file(function()
-    return true
-  end)
-
-  t.eq(starts[1].port, CONFIGURED_PORT, 'the port')
-  t.eq(#checked, 65535 - CONFIGURED_PORT + 1, 'every port up to 65535 is checked')
-end)
-
 t.test('a running server keeps its port, with no check', function()
   local livepreview = require('livepreview')
   -- A server listening on another port than the configured one, as start() asks its socket

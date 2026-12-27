@@ -221,9 +221,7 @@ t.test('<D-S-s> formats and saves every modified buffer', function()
   vim.bo[second].modified = true
 
   t.map_callback('n', '<D-S-s>')()
-  t.wait_for(function()
-    return #notices > 0
-  end, 'the summary')
+  t.wait_count(notices, 1, 'the summary')
 
   t.eq(file_lines(first), FORMATTED, 'the first file')
   t.eq(file_lines(second), FORMATTED, 'the second file')

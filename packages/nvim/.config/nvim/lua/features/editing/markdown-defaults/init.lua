@@ -1,11 +1,11 @@
--- [[ Wraps lines in Markdown buffers, and keeps their [[ and ]] section jumps in Visual mode too ]]
+-- [[ Wraps lines in Markdown buffers ]]
 return {
   'markdown-defaults',
   virtual = true,
 
   init = function()
     -- markdown.vim's [[ / ]] maps duplicate markdown.lua's, and the double unmap leaves a
-    -- silenced E31 in v:errmsg. utils.apply() re-declares the visual-mode pair
+    -- silenced E31 in v:errmsg
     vim.g.no_markdown_maps = 1
 
     vim.api.nvim_create_autocmd('FileType', {

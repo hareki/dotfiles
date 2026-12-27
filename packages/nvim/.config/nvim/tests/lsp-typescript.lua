@@ -28,12 +28,7 @@ end
 --- @return { tsc: string?, vtsls: string? }
 local function roots(file)
   -- Not a scratch buffer: vim.fs.root() searches from the cwd for a buffer with a 'buftype'
-  local buf = vim.api.nvim_create_buf(false, false)
-  t.cleanup(function()
-    if vim.api.nvim_buf_is_valid(buf) then
-      vim.api.nvim_buf_delete(buf, { force = true })
-    end
-  end)
+  local buf = t.buffer()
   vim.api.nvim_buf_set_name(buf, file)
 
   local answers = {}

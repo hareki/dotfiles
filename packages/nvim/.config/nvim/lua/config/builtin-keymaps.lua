@@ -76,8 +76,12 @@ M.BUFFER_DESC_OVERRIDES = {
     lhs = 'gO',
     desc = 'Show an Outline of the Current Buffer',
   },
-  ['Jump to next section'] = { lhs = ']]', desc = 'Jump to Next Section' },
-  ['Jump to previous section'] = { lhs = '[[', desc = 'Jump to Previous Section' },
+  ['Jump to next section'] = { lhs = ']]', desc = 'Jump to Next Section', mode = { 'n', 'x' } },
+  ['Jump to previous section'] = {
+    lhs = '[[',
+    desc = 'Jump to Previous Section',
+    mode = { 'n', 'x' },
+  },
 
   -- $VIMRUNTIME/ftplugin/nvim-pack.lua, in vim.pack's confirmation buffer
   ['Next plugin'] = { lhs = ']]', desc = 'Next Plugin', mode = { 'n', 'x' } },

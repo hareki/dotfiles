@@ -2,7 +2,6 @@
 vim.filetype.add({
   extension = {
     mdx = 'mdx',
-    ghostty = 'ghostty',
   },
   pattern = {
     ['.*ghostty/config.*'] = 'ghostty',

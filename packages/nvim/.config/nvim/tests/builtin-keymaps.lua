@@ -54,8 +54,7 @@ local SECTION_TITLES = {
 --- @param source string
 --- @return any
 local function clean_nvim(name, source)
-  local script = vim.fs.joinpath(vim.uv.cwd(), name)
-  vim.fn.writefile(vim.split(source, '\n'), script)
+  local script = t.write(name, vim.split(source, '\n'))
   -- Not -l, which sets 'verbose' and so gives each default its script line, unlike this boot
   local luafile = 'luafile ' .. vim.fn.fnameescape(script)
   local cmd = { vim.v.progpath, '--clean', '--headless', '-i', 'NONE', '-c', luafile }

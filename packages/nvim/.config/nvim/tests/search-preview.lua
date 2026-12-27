@@ -9,18 +9,6 @@ local live_preview = require('features.preview.live-preview-nvim.utils')
 vim.fn.writefile({ '# Notes' }, 'notes.md')
 vim.fn.writefile({ 'return {}' }, 'init.lua')
 
---- The callback of the normal-mode map with this desc
---- @param desc string
---- @return function
-local function callback_described(desc)
-  for _, map in ipairs(vim.api.nvim_get_keymap('n')) do
-    if map.desc == desc then
-      return t.ok(map.callback, string.format('%s maps no callback', desc))
-    end
-  end
-  error(string.format('no normal-mode map is described as %s', desc))
-end
-
 --- @param picker snacks.Picker
 --- @return boolean
 local function preview_visible(picker)
@@ -38,7 +26,7 @@ end
 
 --- Open a files picker with its keymap, hide its preview with toggle_preview and close it
 local function hide_files_preview()
-  local picker = t.open_picker(callback_described('Find Files'), 'files')
+  local picker = t.open_picker(t.map_callback('n', '<leader><leader>'), 'files')
   t.eq(preview_visible(picker), true, 'the files picker shows its preview before the toggle')
   picker:action('toggle_preview')
   expect_preview(picker, false, 'toggle_preview to hide the preview')
@@ -49,7 +37,7 @@ end
 --- choice outlives a picker, so the next test would open on it
 local function show_preview_after()
   t.cleanup(function()
-    local picker = t.open_picker(callback_described('Find Files'), 'files')
+    local picker = t.open_picker(t.map_callback('n', '<leader><leader>'), 'files')
     if not preview_visible(picker) then
       picker:action('toggle_preview')
       expect_preview(picker, true, 'the preview to show again')
@@ -58,7 +46,7 @@ local function show_preview_after()
 end
 
 t.test('<Tab> moves focus into a shown preview and back to the input', function()
-  local picker = t.open_picker(callback_described('Find Files'), 'files')
+  local picker = t.open_picker(t.map_callback('n', '<leader><leader>'), 'files')
 
   t.map_callback('i', '<Tab>', picker.input.win.buf)()
   t.eq(vim.api.nvim_get_current_win(), picker.preview.win.win, '<Tab> focuses the preview')
@@ -68,7 +56,7 @@ end)
 
 t.test("toggle_preview's choice holds for the next files picker until toggled back", function()
   show_preview_after()
-  local find_files = callback_described('Find Files')
+  local find_files = t.map_callback('n', '<leader><leader>')
   hide_files_preview()
 
   local picker = t.open_picker(find_files, 'files')
@@ -102,7 +90,7 @@ end)
 
 t.test("live-preview's picker shares the files picker's remembered preview", function()
   show_preview_after()
-  local find_files = callback_described('Find Files')
+  local find_files = t.map_callback('n', '<leader><leader>')
   hide_files_preview()
 
   local picker = t.open_picker(live_preview.pick, 'files')
@@ -118,7 +106,7 @@ end)
 
 t.test('the keymaps picker opens without a preview, where <Tab> does nothing', function()
   show_preview_after()
-  local picker = t.open_picker(callback_described('Find Keymaps'), 'keymaps')
+  local picker = t.open_picker(t.map_callback('n', '<leader>fk'), 'keymaps')
   t.eq(preview_visible(picker), false, 'the keymaps picker shows no preview')
   t.eq(picker.resolved_layout.hidden, { 'preview' }, 'its layout hides the preview')
 
@@ -132,11 +120,11 @@ t.test('the keymaps picker opens without a preview, where <Tab> does nothing', f
   expect_preview(picker, true, 'toggle_preview to show the keymaps preview')
   t.close_picker(picker)
 
-  picker = t.open_picker(callback_described('Find Keymaps'), 'keymaps')
+  picker = t.open_picker(t.map_callback('n', '<leader>fk'), 'keymaps')
   t.eq(preview_visible(picker), false, 'the next keymaps picker opens without it again')
   t.close_picker(picker)
 
-  picker = t.open_picker(callback_described('Find Files'), 'files')
+  picker = t.open_picker(t.map_callback('n', '<leader><leader>'), 'files')
   t.eq(preview_visible(picker), true, "the files picker's memory is untouched")
 end)
 

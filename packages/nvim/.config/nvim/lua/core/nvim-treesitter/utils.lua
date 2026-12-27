@@ -2,7 +2,7 @@
 local M = {}
 
 --- Parsers kept installed: `true` for one nvim-treesitter ships, else where to fetch a custom one
---- @type table<string, true | { url: string, branch?: string, queries?: string }>
+--- @type table<string, true | { url: string, queries: string }>
 local PARSERS = {
   bash = true,
   c = true,

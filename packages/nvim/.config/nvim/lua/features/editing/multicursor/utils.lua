@@ -5,16 +5,15 @@ local M = {}
 
 local ns = vim.api.nvim_create_namespace('nvim.multicursor')
 
---- @param buf integer
 --- @return boolean
-local function has_cursors(buf)
-  return #vim.api.nvim_buf_get_extmarks(buf, ns, 0, -1, { limit = 1 }) > 0
+local function has_cursors()
+  return #vim.api.nvim_buf_get_extmarks(0, ns, 0, -1, { limit = 1 }) > 0
 end
 
 --- Leave a cursor where the main one stands. The first of a session turns 'follow' on, as
 --- multicursor.nvim's cursors started out enabled
 local function add_cursor()
-  if not has_cursors(0) then
+  if not has_cursors() then
     vim.bo.follow = true
   end
 
@@ -143,7 +142,7 @@ function M.delete_cursor()
 
   delete_under_main()
   -- ]C would jump to the last session's once none is left
-  if has_cursors(0) then
+  if has_cursors() then
     vim.cmd.normal({ ']C', bang = true })
     delete_under_main()
   end
