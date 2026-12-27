@@ -84,7 +84,7 @@
   "worktree": {
     "baseRef": "head"
   },
-  "disableWorkflows": true,
+  "disableWorkflows": false,
   "enableArtifact": false,
   "statusLine": {
     "type": "command",
