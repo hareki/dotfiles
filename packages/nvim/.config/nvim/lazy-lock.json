@@ -25,7 +25,7 @@
   "harpoon": { "branch": "harpoon2", "commit": "87b1a3506211538f460786c23f98ec63ad9af4e5" },
   "lazy.nvim": { "branch": "main", "commit": "ef5a4391365c22f592f3dedcc49d44f33fabf790" },
   "lazydev.nvim": { "branch": "main", "commit": "0583847fc59842925555f133113fe920dbce07c8" },
-  "live-preview.nvim": { "branch": "main", "commit": "d2e153b9824caf15ab59c9ecb20a7b430151e08b" },
+  "live-preview.nvim": { "branch": "main", "commit": "510a3d80ee477ed05940e419b6b23a66a430b033" },
   "lualine.nvim": { "branch": "master", "commit": "221ce6b2d999187044529f49da6554a92f740a96" },
   "matchparen.nvim": { "branch": "main", "commit": "87df7d1459c3376aaf5a67d116f0b293cc65ad13" },
   "mini.ai": { "branch": "main", "commit": "bee222ef49ac2786343bb69f73437efe162144d2" },
