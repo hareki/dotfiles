@@ -21,14 +21,14 @@
   ],
   "skills": {
     "antislop": {
-      "commit": "bf84720b8e00e0c04f94825844440314ef4794f4",
+      "commit": "52d3fb00f8a7b66d34e0fdafd381920914e59c41",
       "installedAt": "2026-10-24T03:51:15.760Z",
-      "skillFolderHash": "51bbc6bf66d3b795670b11b1f29436b416ebe326",
+      "skillFolderHash": "010d4ab5471d33025aabd3ca3e900422f401f51d",
       "skillPath": "skills/antislop/SKILL.md",
       "source": "miqdadbadjuber/anti-slop",
       "sourceType": "github",
       "sourceUrl": "https://github.com/miqdadbadjuber/anti-slop.git",
-      "updatedAt": "2026-12-27T09:15:08.605Z"
+      "updatedAt": "2026-12-29T00:27:58.153Z"
     },
     "antislop-code": {
       "commit": "37bbd153a9b41714acf04772ed0b6cb20660a234",
@@ -143,15 +143,15 @@
       "updatedAt": "2026-12-07T12:24:42.114Z"
     },
     "implement": {
-      "commit": "4cf254eb8ad1036500595515332f8b3030c25cce",
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
       "installedAt": "2026-10-14T03:21:05.572Z",
       "pluginName": "mattpocock-skills",
-      "skillFolderHash": "13f634ff0bde6f39cc7dc02bd775e9b685b70178",
+      "skillFolderHash": "7e91e521b65ef16ac637c5010151da9bf1f3ff72",
       "skillPath": "skills/engineering/implement/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-16T00:40:01.753Z"
+      "updatedAt": "2026-12-29T00:27:59.195Z"
     },
     "implement-spec": {
       "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
@@ -164,14 +164,14 @@
       "updatedAt": "2026-12-07T12:24:44.941Z"
     },
     "improve-codebase-architecture": {
-      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
       "installedAt": "2026-06-01T12:44:10.771Z",
-      "skillFolderHash": "613f044467ff738b3478f4bf1cdd876f34db7f74",
+      "skillFolderHash": "6fd33fb3ca9ce1aaad77dcd78dad6de1dd22a92c",
       "skillPath": "skills/engineering/improve-codebase-architecture/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-15T00:25:30.489Z"
+      "updatedAt": "2026-12-29T00:27:59.920Z"
     },
     "no-ai-slop": {
       "commit": "000650b156983f5159695b441477f4e63b25dc85",
