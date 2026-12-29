@@ -46,6 +46,7 @@ brew "oxfmt"
 brew "oxlint"
 brew "prettier"
 brew "stylua"
+brew "swiftlint"
 
 # Claude Code and the agent skills
 cask "claude-code@latest"
