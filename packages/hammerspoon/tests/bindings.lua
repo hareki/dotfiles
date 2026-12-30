@@ -1,6 +1,6 @@
--- The trackpad gesture bindings, loaded through init.lua under a fake `hs`.
+-- The gesture and key bindings, loaded through init.lua under a fake `hs`.
 --
---   nvim --clean -l packages/hammerspoon/tests/gestures.lua
+--   nvim --clean -l packages/hammerspoon/tests/bindings.lua
 --
 -- Fake events report landed and lifted fingers only on their first conversion, and taps see each
 -- event newest first, so a misordered read or a second tap fails here the way it fails live.
@@ -9,7 +9,9 @@ local tests = arg[0]:match('(.*)/') or '.'
 local config = tests .. '/../.hammerspoon'
 package.path = config .. '/?.lua;' .. package.path
 
-local GESTURE, SMART_MAGNIFY = 29, 32
+local KEY_DOWN, GESTURE, SMART_MAGNIFY = 10, 29, 32
+local AUTOREPEAT = 8
+local SPOTLIGHT_KEY, F4 = 177, 118
 
 local failures = 0
 local state
@@ -23,7 +25,7 @@ end
 
 --- Loads init.lua afresh; `smart_zoom` is what `defaults` prints for the Smart zoom setting.
 local function load_config(smart_zoom)
-  state = { taps = {}, strokes = {}, alerts = {}, deleted = {}, now = 1000 }
+  state = { taps = {}, strokes = {}, alerts = {}, deleted = {}, launches = {}, now = 1000 }
   _G.hs = {
     execute = function(command)
       state.execute = command
@@ -34,13 +36,25 @@ local function load_config(smart_zoom)
         table.insert(state.alerts, seconds)
       end,
     },
+    task = {
+      new = function(path, _, arguments)
+        return {
+          start = function()
+            table.insert(state.launches, path .. ' ' .. table.concat(arguments, ' '))
+          end,
+        }
+      end,
+    },
     timer = {
       absoluteTime = function()
         return state.now * 1e9
       end,
     },
     eventtap = {
-      event = { types = { gesture = GESTURE, smartMagnify = SMART_MAGNIFY } },
+      event = {
+        types = { keyDown = KEY_DOWN, gesture = GESTURE, smartMagnify = SMART_MAGNIFY },
+        properties = { keyboardEventAutorepeat = AUTOREPEAT },
+      },
       doubleClickInterval = function()
         return 0.5
       end,
@@ -60,11 +74,34 @@ local function load_config(smart_zoom)
     },
   }
   for name in pairs(package.loaded) do
-    if name:find('^gestures%.') then
+    if name:find('^gestures%.') or name:find('^keys%.') then
       package.loaded[name] = nil
     end
   end
   dofile(config .. '/init.lua')
+end
+
+local function taps_on(event_type)
+  local taps = {}
+  for _, tap in ipairs(state.taps) do
+    for _, watched in ipairs(tap.mask) do
+      if watched == event_type then
+        table.insert(taps, tap)
+      end
+    end
+  end
+  return taps
+end
+
+--- Offers `event` to the taps on `event_type`, newest first, until one deletes it.
+local function deliver(event_type, event)
+  local taps = taps_on(event_type)
+  for i = #taps, 1, -1 do
+    if taps[i].callback(event) then
+      return true
+    end
+  end
+  return false
 end
 
 local function hs_touch(touch, phase)
@@ -103,12 +140,21 @@ local function send(ns, touches)
     end,
     getTouches = convert,
   }
-  for i = #state.taps, 1, -1 do
-    if state.taps[i].callback(event) then
-      table.insert(state.deleted, ns)
-      return
-    end
+  if deliver(GESTURE, event) then
+    table.insert(state.deleted, ns)
   end
+end
+
+--- Presses `key_code`; returns whether the press was deleted.
+local function press(key_code, autorepeat)
+  return deliver(KEY_DOWN, {
+    getKeyCode = function()
+      return key_code
+    end,
+    getProperty = function(_, property)
+      return property == AUTOREPEAT and autorepeat or 0
+    end,
+  })
 end
 
 local function pause(seconds)
@@ -160,11 +206,8 @@ end
 -- The tap
 
 load_config()
-local gesture_tap = state.taps[1]
-check(
-  'one started tap watches gesture events',
-  #state.taps == 1 and gesture_tap.started and gesture_tap.mask[1] == GESTURE
-)
+local gesture_taps = taps_on(GESTURE)
+check('one started tap watches gesture events', #gesture_taps == 1 and gesture_taps[1].started)
 
 -- Two-finger double tap
 
@@ -237,6 +280,20 @@ check(
   'recorded taps send cmd+w, then cmd+shift+t four times',
   table.concat(state.strokes, ' ') == 'cmd+w:0' .. (' cmd+shift+t:0'):rep(4)
 )
+
+-- Spotlight key
+
+load_config()
+local key_taps = taps_on(KEY_DOWN)
+check('one started tap watches key presses', #key_taps == 1 and key_taps[1].started)
+check('the Spotlight key never reaches Spotlight', press(SPOTLIGHT_KEY))
+check(
+  "the Spotlight key opens Tinycast's link in the background",
+  table.concat(state.launches, ', ') == '/usr/bin/open -g tinycast://'
+)
+check('holding it deletes the repeats', press(SPOTLIGHT_KEY, 1))
+check('holding it opens the link once', #state.launches == 1)
+check('fn+F4 passes through', not press(F4) and #state.launches == 1)
 
 io.stdout:write(failures == 0 and 'ALL PASS\n' or (failures .. ' FAILED\n'))
 os.exit(failures == 0 and 0 or 1)

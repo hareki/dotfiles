@@ -152,7 +152,7 @@ stow -R -t ~ nvim
 
 ### macOS
 
-- **[hammerspoon](./packages/hammerspoon/)**: trackpad gestures, a two-finger double tap for <kbd>Cmd-W</kbd> and a three-finger one for <kbd>Cmd-Shift-T</kbd>
+- **[hammerspoon](./packages/hammerspoon/)**: trackpad gestures, a two-finger double tap for <kbd>Cmd-W</kbd> and a three-finger one for <kbd>Cmd-Shift-T</kbd>, and the Spotlight key on Tinycast
 - **scripts**: Raycast script commands to cycle the audio output, focus Slack, toggle sleep prevention and toggle the VPN
 
 ### Repo plumbing
@@ -186,7 +186,7 @@ dotfiles
 - **[packages/zsh/README.md](./packages/zsh/README.md)**: the zsh config, its commands and its startup measurements
 - **[packages/rex/README.md](./packages/rex/README.md)**: the Rex config, its keybindings and its settings record
 - **[packages/lazygit/GLOSSARY.md](./packages/lazygit/GLOSSARY.md)**: lazygit's edit commands and the codediff renderer
-- **[packages/hammerspoon/README.md](./packages/hammerspoon/README.md)**: setup and the gesture tests
+- **[packages/hammerspoon/README.md](./packages/hammerspoon/README.md)**: setup and the tests
 - **[GLOSSARY-MAP.md](./GLOSSARY-MAP.md)**: the glossary of each config and where one config reaches into another
 
 ## 📄 License
