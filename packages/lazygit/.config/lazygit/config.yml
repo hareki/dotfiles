@@ -66,5 +66,9 @@ git:
     - name: codediff-split
       colorArg: never
       command: lazygit-codediff-split
+services:
+  # The SSH aliases from ssh/.ssh/config, which lazygit can't tell are github.com
+  'gh-personal': 'github:github.com'
+  'gh-tonomo': 'github:github.com'
 update:
   days: 0
