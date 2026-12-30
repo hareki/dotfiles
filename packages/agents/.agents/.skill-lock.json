@@ -92,14 +92,14 @@
       "updatedAt": "2026-12-24T00:24:56.625Z"
     },
     "find-skills": {
-      "commit": "248fea646fa7fdc2ebee05b7c083550047bc884b",
+      "commit": "d39719a60cc463f507bec94c362b15b2bdd08a4e",
       "installedAt": "2026-05-21T16:11:36.386Z",
-      "skillFolderHash": "6cb366873ddff7901347c9518a34e9c0a828eaa0",
+      "skillFolderHash": "63e2824d113ce6d6a6a0786200260a30d23aada8",
       "skillPath": "skills/find-skills/SKILL.md",
       "source": "vercel-labs/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/vercel-labs/skills.git",
-      "updatedAt": "2026-12-22T10:51:51.262Z"
+      "updatedAt": "2026-12-30T02:17:54.482Z"
     },
     "grill-me": {
       "installedAt": "2026-10-14T03:21:05.570Z",
