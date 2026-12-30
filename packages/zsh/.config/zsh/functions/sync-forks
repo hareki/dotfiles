@@ -7,6 +7,9 @@ sync-forks() {
   local owner=hareki
   # Fork names (not upstream ones) whose drift is accepted, so they are skipped instead of synced
   local -a ignored=(eagle.nvim mason-registry maple-font tmux)
+  # Forks that follow upstream's stable releases instead of its default branch, each of them tagged
+  # on the fork too, under the same name
+  local -a released=(tinycast)
   # Every reportable state in tally order: its phrase in a fork's line, then its tally label
   local -a states=(
     synced    '%F{green}synced%f with'          '%F{green}synced%f'
@@ -23,7 +26,7 @@ sync-forks() {
   )
   local -a opt_jobs=(-j 10) opt_help opt_no_local_rebase forks report extra rejected parts synced conflicted failed unpulled move summary
   local -A counts phrases
-  local jobs list name branch oid upstream ubranch uoid result state detail msg label dir ref tracking new how rebasing entry sep=$'\x1f'
+  local jobs list name branch oid upstream release roid ubranch uoid tag result state detail msg label dir ref tracking new how rebasing entry sep=$'\x1f'
   for state msg label in "${states[@]}"; do
     phrases[$state]=$msg
   done
@@ -45,7 +48,8 @@ sync-forks() {
   local -x GH_TOKEN
   GH_TOKEN=$(gh auth token --user $owner) || return 1
 
-  # `gh repo list`'s GraphQL query, plus the default branch heads its --json can't return.
+  # `gh repo list`'s GraphQL query, plus the default branch heads and the latest release that isn't
+  # a prerelease, which its --json can't return.
   # isArchived filters on the server, without the search API that --no-archived uses (~1s)
   list=$(gh api graphql --paginate -f owner=$owner -f query='
     query($owner: String!, $endCursor: String) {
@@ -53,21 +57,25 @@ sync-forks() {
         repositories(first: 100, isFork: true, isArchived: false, ownerAffiliations: OWNER, after: $endCursor) {
           nodes {
             name defaultBranchRef { name target { oid } }
-            parent { nameWithOwner defaultBranchRef { name target { oid } } }
+            parent {
+              nameWithOwner defaultBranchRef { name target { oid } }
+              latestRelease { tagName tagCommit { oid } }
+            }
           }
           pageInfo { hasNextPage endCursor }
         }
       }
     }' --jq '.data.repositoryOwner.repositories.nodes[]
       | .name, .defaultBranchRef.name, .defaultBranchRef.target.oid,
-        .parent.nameWithOwner, .parent.defaultBranchRef.name, .parent.defaultBranchRef.target.oid') || return 1
-  # Quoted (f) keeps gh's empty line for a null field (empty fork), or later groups shift
+        .parent.nameWithOwner, .parent.latestRelease.tagName, .parent.latestRelease.tagCommit.oid,
+        .parent.defaultBranchRef.name, .parent.defaultBranchRef.target.oid') || return 1
+  # Quoted (f) keeps gh's empty line for a null field (empty fork, no release), or later groups shift
   [[ -n $list ]] && forks=("${(@f)list}")
 
   print-header "Syncing forks of $owner"
   zmodload zsh/zselect
   {
-    for name branch oid upstream ubranch uoid in "${forks[@]}"; do
+    for name branch oid upstream release roid ubranch uoid in "${forks[@]}"; do
       if (( $ignored[(Ie)$name] )); then
         print -r -- $name${sep}ignored
         continue
@@ -78,6 +86,7 @@ sync-forks() {
         # and the sync would carry on with its next one
         trap - INT QUIT
         dir=$REPOS_DIR/$name ref=refs/heads/$branch tracking=refs/remotes/origin/$branch report=($name)
+        (( $released[(Ie)$name] )) && ubranch=$release uoid=$roid tag=refs/tags/$release
         # A fork without a clone gets one, laid out like the rest: SSH origin, HTTPS upstream
         if [[ -n $oid && -n $uoid && ! -e $dir ]]; then
           result=$(git clone -q git@gh-personal:$owner/$name.git $dir 2>&1 \
@@ -101,7 +110,12 @@ sync-forks() {
           && ! result=$(git fetch -q https://github.com/$upstream.git $ubranch 2>&1); then
           report+=(failed "$result")
         elif git merge-base --is-ancestor $uoid $oid; then
-          report+=(none '')
+          # A rebase finished by hand gets pushed without its release's tag
+          if [[ -n $tag && -z $(git ls-remote origin $tag) ]]; then
+            new=$oid how=tag
+          else
+            report+=(none '')
+          fi
         elif git merge-base --is-ancestor $oid $uoid; then
           new=$uoid how=fast-forward
         # Prints "update <ref> <new> <old>" and moves nothing. When every commit came out empty,
@@ -116,7 +130,7 @@ sync-forks() {
 
         if [[ -n $new ]]; then
           # The lease fails the push if the fork moved since it was listed
-          if result=$(git push -q --force-with-lease=$ref:$oid origin $new:$ref 2>&1); then
+          if result=$(git push -q --atomic --force-with-lease=$ref:$oid origin $new:$ref ${tag:+$new:$tag} 2>&1); then
             report+=(synced "$upstream:$ubranch ($how)")
           else
             # Past the "To <url>" line, to the " ! [rejected] ... (<reason>)" one

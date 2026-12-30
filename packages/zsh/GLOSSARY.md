@@ -33,7 +33,7 @@ Said of a target whose checkout no longer matches its stamp, or that has no stam
 _Avoid_: stale, dirty, outdated
 
 **Fork**:
-A repository of this account that follows another's: upstream's default branch with the account's own commits on top, and no merge commits.
+A repository of this account that follows another's: upstream's default branch, or its latest stable release, with the account's own commits on top, and no merge commits.
 _Avoid_: mirror, copy
 
 **Clone**:

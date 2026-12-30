@@ -89,7 +89,8 @@ The config lives in my [dotfiles](https://github.com/hareki/dotfiles), which
 ## 🧰 Commands
 
 - **`sync-dots`**: stow one package, several, or `all`
-- **`sync-forks`**: rebase every `hareki/*` fork onto its upstream
+- **`sync-forks`**: rebase every `hareki/*` fork onto its upstream, and tinycast onto upstream's
+  latest stable release
 - **`build`**: build atuin, eza, television, worktrunk, lazygit and fzf from source
 - **`yay`**: update Homebrew, Antidote, mise and the agent skills in one go
 - **`cts`**: toggle whether git tracks Claude Code's `settings.json`

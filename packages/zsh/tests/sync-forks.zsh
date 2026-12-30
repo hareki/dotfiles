@@ -23,7 +23,7 @@ autoload -Uz $ZT_PKG/.config/zsh/functions/{sync-forks,print-header}
 
 # --- Stand-ins
 
-# A dummy token, and GitHub's listing of gh_forks as the GraphQL query's --jq prints it: 6 lines per
+# A dummy token, and GitHub's listing of gh_forks as the GraphQL query's --jq prints it: 8 lines per
 # fork, read from the bare repos unless pinned, with every call noted in gh.calls. Named apart from
 # sync-forks' locals, which shadow globals for whatever it calls
 typeset -a gh_forks
@@ -41,10 +41,13 @@ gh() {
   esac
 }
 
-# listing <n>: name, branch and head of the fork, then the same of its upstream
+# listing <n>: name, branch and head of the fork, then of its upstream the name, the tag and commit
+# of the latest stable release, both empty without one, and the branch and head
 listing() {
+  local up=$root/remote/up/$1.git
+  local tag=${"$(git -C $up tag -l --sort=-v:refname 'v*[0-9].[0-9]')"%%$'\n'*}
   print -rl -- $1 main $(git -C $root/remote/hareki/$1.git rev-parse main) \
-    up/$1 main $(git -C $root/remote/up/$1.git rev-parse main)
+    up/$1 "$tag" "${tag:+$(git -C $up rev-parse $tag)}" main $(git -C $up rev-parse main)
 }
 
 # pin <n>: the listing keeps showing the fork as it is now
@@ -426,7 +429,7 @@ expect foreign \
 # An empty fork, listed with empty lines for its branch. Not last, so the fork after it would shift
 # into the wrong fields if those lines got lost
 gh_forks+=(empty)
-gh_pinned[empty]=$'empty\n\n\nup/empty\n\n'
+gh_pinned[empty]=$'empty\n\n\nup/empty\n\n\n\n'
 expect empty 'failed, no commits to sync' 'github=none; clone=none'
 
 # On the ignore list: neither cloned nor fast-forwarded
@@ -571,11 +574,73 @@ t_lines '--no-local-rebase: only the conflict is reported' "$(plain $root/no-loc
 ==> 1 conflicting"
 t_eq '--no-local-rebase: no rebase starts in the clone' "$(state no-local)" 'github=u1 f1; main=github; HEAD=main'
 
+# --- A fork that follows upstream's stable releases
+
+# release <tag>: upstream's next commit, <tag> names it and upstream moves on past it, up to a
+# prerelease
+release() {
+  upstream_commit tinycast $1 "${@[2,3]}" &&
+    git -C $root/work/up/tinycast push -q origin HEAD:refs/tags/$1 &&
+    upstream_commit tinycast $1+ later.txt $1+ &&
+    git -C $root/work/up/tinycast push -q origin HEAD:refs/tags/${1%.*}.9-beta.1
+}
+
+# released <what> <run> <exit status> <report line> <state> <the fork's tags, each with its commits>
+released() {
+  local tag
+  local -a tags lines
+  run_sync $2
+  lines=(${(f)"$(plain $root/$2.out)"})
+  t_eq "$1: exit status" $rc $3
+  t_eq "$1: the report" ${(M)lines:#tinycast:*} "tinycast: $4"
+  t_eq "$1: the fork and its clone" "$(state tinycast)" $5
+  for tag in $(git -C $root/remote/hareki/tinycast.git tag); do
+    tags+=("$tag=$(subjects $root/remote/hareki/tinycast.git $tag)")
+  done
+  t_eq "$1: the fork's tags" "${(j:; :)tags}" $6
+}
+
+gh_forks=()
+new_fork tinycast
+release v1.0.0 upstream.txt v1.0.0
+git -C $root/work/hareki/tinycast pull -q $root/remote/up/tinycast.git v1.0.0
+fork_commit tinycast f1 shared.txt f1
+git -C $root/work/hareki/tinycast push -q origin HEAD:refs/tags/v1.0.0
+clone_fork tinycast
+
+released 'no new release' release-none 0 'up to date' \
+  'github=u1 v1.0.0 f1; main=github; HEAD=main' 'v1.0.0=u1 v1.0.0 f1'
+
+release v1.1.0 upstream.txt v1.1.0
+released 'a new release' release-new 0 \
+  'synced with up/tinycast:v1.1.0 (rebase), pulled main in ~/repos/tinycast' \
+  'github=u1 v1.0.0 v1.0.0+ v1.1.0 f1; main=github; HEAD=main' \
+  'v1.0.0=u1 v1.0.0 f1; v1.1.0=u1 v1.0.0 v1.0.0+ v1.1.0 f1'
+
+# A conflict leaves the tag for the first sync after the rebase was finished and pushed by hand
+release v2.0.0 shared.txt v2.0.0
+upto=(u1 v1.0.0 v1.0.0+ v1.1.0 v1.1.0+ v2.0.0 f1)
+released 'a release that conflicts' release-conflict 1 \
+  'rebase conflict with up/tinycast:v2.0.0, rebasing in ~/repos/tinycast' \
+  'github=u1 v1.0.0 v1.0.0+ v1.1.0 f1; main=github; HEAD=detached; rebase-merge; changes=UU shared.txt' \
+  'v1.0.0=u1 v1.0.0 f1; v1.1.0=u1 v1.0.0 v1.0.0+ v1.1.0 f1'
+print f1 >$REPOS_DIR/tinycast/shared.txt
+in_clone tinycast add shared.txt
+GIT_EDITOR=true in_clone tinycast rebase --continue >/dev/null 2>&1
+in_clone tinycast push -q --force
+released 'its rebase, finished by hand' release-finished 0 \
+  'synced with up/tinycast:v2.0.0 (tag)' "github=$upto; main=github; HEAD=main" \
+  "v1.0.0=u1 v1.0.0 f1; v1.1.0=u1 v1.0.0 v1.0.0+ v1.1.0 f1; v2.0.0=$upto"
+released 'after that' release-settled 0 'up to date' "github=$upto; main=github; HEAD=main" \
+  "v1.0.0=u1 v1.0.0 f1; v1.1.0=u1 v1.0.0 v1.0.0+ v1.1.0 f1; v2.0.0=$upto"
+
+# --- Side by side
+
 # How many forks are synced at a time: 12 forks GitHub lists with a head each, though neither a
 # fork nor a clone exists, so every sync is a clone that fails once the gate lets it go
 gh_forks=(w{01..12})
 for n in $gh_forks; do
-  gh_pinned[$n]=$n$'\nmain\n'${(l:40::1:):-}$'\nup/'$n$'\nmain\n'${(l:40::2:):-}
+  gh_pinned[$n]=$n$'\nmain\n'${(l:40::1:):-}$'\nup/'$n$'\n\n\nmain\n'${(l:40::2:):-}
   want_line[wide/$n]="failed, fatal: '$root/remote/hareki/$n.git' does not appear to be a git repository"
 done
 
