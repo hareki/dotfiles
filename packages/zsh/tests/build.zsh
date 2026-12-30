@@ -1,6 +1,7 @@
-# build against stand-ins: cargo and go log their call in place of a build, rustc and du answer as a
-# scenario sets. Each target's checkout gets a bare origin, and lazygit's the work tree behind it as
-# upstream, for its release tags; HOME, so the install root, is scratch
+# build against stand-ins: cargo, go and tinycast's build script log their call in place of a build,
+# rustc and du answer as a scenario sets. Each target's checkout gets a bare origin, and lazygit's and
+# tinycast's the work tree behind it as upstream, for its release tags; HOME, so the install root, is
+# scratch
 
 source "$ZT_LIB/helpers.zsh"
 source "$ZT_LIB/repos.zsh"
@@ -77,6 +78,10 @@ du() {
 go() {
   compile go "$@" "(GOBIN ${GOBIN/#$HOME/~})"
 }
+# A function by the script's path, which zsh runs in place of a file
+function ./Scripts/build-fork.sh {
+  compile build-fork.sh "$@"
+}
 _evalcache_clear() {
   call _evalcache_clear
 }
@@ -92,6 +97,7 @@ recipe() {
     eza|television) print -r -- "$1 cargo install --locked --path . (root ~/.local/opt, thin LTO over 16 units)" ;;
     worktrunk) print -r -- "$1 cargo install --locked --path . (root ~/.local/opt)" ;;
     lazygit|fzf) print -r -- "$1 go install (GOBIN ~/.local/opt/bin)" ;;
+    tinycast) print -r -- "$1 build-fork.sh --install" ;;
   esac
   print -r -- "$1 _evalcache_clear"
 }
@@ -110,9 +116,11 @@ for name in $names; do
     git -C $top/work/$name remote add origin $top/remote/$name.git &&
     git clone -q $top/remote/$name.git $REPOS_DIR/$name || exit 1
 done
-# lazygit's upstream is its work tree, and a tag there a release: sync-forks brings no tags to
-# origin, so the checkout gets them from upstream only
-git -C $REPOS_DIR/lazygit remote add upstream $top/work/lazygit || exit 1
+# These two's upstream is their work tree, and a tag there a release: sync-forks brings no tags of
+# upstream's to origin, so the checkout gets them from upstream only
+for name in lazygit tinycast; do
+  git -C $REPOS_DIR/$name remote add upstream $top/work/$name || exit 1
+done
 
 # --- Checks
 
@@ -176,7 +184,7 @@ build_all() {
 
 # --- `build all`
 
-build_all 'first run' 0 {atuin,eza,television,worktrunk}=scratch {lazygit,fzf}=built
+build_all 'first run' 0 {atuin,eza,television,worktrunk}=scratch {lazygit,fzf,tinycast}=built
 t_eq 'first run: no stderr' "$(<$top/err)" ''
 t_match 'first run: the logs are in a dir of their own in TMPDIR' "$(<$top/logdirs)" "$TMPDIR/build.??????"
 t_eq 'first run: Ctrl-C reaches a build' "$(<$top/traps)" ''
@@ -298,6 +306,18 @@ git remote set-url upstream $top/work/lazygit
 cd $top
 build_all 'lazygit: upstream back' 0
 
+# --- tinycast's version
+
+# Its fork tags its own commit with the release's name, and the pull brings that tag first. The
+# build takes its version from upstream's
+git -C $top/work/tinycast tag v1.0.0
+zt_commit $top/work/tinycast fork fork.txt fork
+git -C $top/work/tinycast push -q origin HEAD:main HEAD:refs/tags/v1.0.0
+build_all 'tinycast: a release tagged on both sides' 0 tinycast=built
+t_eq "tinycast: the release tag is upstream's" \
+  "$(git -C $REPOS_DIR/tinycast rev-parse v1.0.0)" "$(git -C $top/work/tinycast rev-parse v1.0.0)"
+build_all 'tinycast: the same release again' 0
+
 # --- The rest of the interface
 
 run 0 nope
@@ -305,7 +325,7 @@ t_lines 'an unknown target' "$rc"$'\n'"$(<$top/err)"$'\n'"$(<$top/out)" "\
 1
 Unknown target: nope
 Usage: build <target>
-Available targets: all, atuin, eza, television, worktrunk, lazygit, fzf"
+Available targets: all, atuin, eza, television, worktrunk, lazygit, fzf, tinycast"
 t_eq 'an unknown target: nothing ran' "$(<$calls)" ''
 
 t_done

@@ -1,7 +1,7 @@
 #!/bin/zsh
 
 build() {
-  local -a targets=(atuin eza television worktrunk lazygit fzf)
+  local -a targets=(atuin eza television worktrunk lazygit fzf tinycast)
   local -a failed
   local -A crates=(atuin crates/atuin) phrases=(
     current 'up to date' building building built '%F{green}built%f in' failed '%F{red}failed%f after'
@@ -70,10 +70,11 @@ build() {
   # A stamp names what the installed binary came from: the checkout's tree. Uncommitted changes
   # are in no tree, so their build leaves no stamp
   stamp=$root/.stamps/$1
-  # lazygit's also names its version: the highest release tag in HEAD's history, which Go reads
-  # from the checkout's tags. Those are upstream's, and sync-forks brings its commits but no tags
-  if [[ $1 == lazygit ]]; then
-    git fetch -q upstream 'refs/tags/v*:refs/tags/v*' || return
+  # lazygit's and tinycast's also name their version: the highest release tag in HEAD's history,
+  # which their builds read from the checkout's tags. Those are upstream's, and sync-forks brings its
+  # commits but no tags. Forced, as a pull brings tinycast's own tags, named like upstream's
+  if [[ $1 == (lazygit|tinycast) ]]; then
+    git fetch -q upstream '+refs/tags/v*:refs/tags/v*' || return
     release=$(git for-each-ref --merged=HEAD --sort=-v:refname --count=1 \
       --format='%(refname:lstrip=2)' 'refs/tags/v*')
   fi
@@ -107,6 +108,8 @@ build() {
         && rustc -V >target/.rustc-version
       ;;
     lazygit|fzf) go install ;;
+    # Into /Applications, quitting the app first if it runs
+    tinycast) ./Scripts/build-fork.sh --install ;;
   esac
   ret=$?
 
