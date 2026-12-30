@@ -1,6 +1,6 @@
 # build against stand-ins: cargo, go and tinycast's build script log their call in place of a build,
-# rustc and du answer as a scenario sets. Each target's checkout gets a bare origin, and lazygit's and
-# tinycast's the work tree behind it as upstream, for its release tags; HOME, so the install root, is
+# rustc and du answer as a scenario sets. Each target's checkout gets a bare origin, and a tagged
+# one's the work tree behind it as upstream, for its release tags; HOME, so the install root, is
 # scratch
 
 source "$ZT_LIB/helpers.zsh"
@@ -116,9 +116,9 @@ for name in $names; do
     git -C $top/work/$name remote add origin $top/remote/$name.git &&
     git clone -q $top/remote/$name.git $REPOS_DIR/$name || exit 1
 done
-# These two's upstream is their work tree, and a tag there a release: sync-forks brings no tags of
-# upstream's to origin, so the checkout gets them from upstream only
-for name in lazygit tinycast; do
+# The upstream of these is their work tree, and a tag there a release: origin has no tags of
+# upstream's, so the checkout gets them from upstream only
+for name in lazygit tinycast worktrunk; do
   git -C $REPOS_DIR/$name remote add upstream $top/work/$name || exit 1
 done
 
@@ -287,6 +287,11 @@ git -C $top/work/lazygit tag v0.9.0
 build_all 'lazygit: a release in its history' 0 lazygit=built
 t_eq 'lazygit: the release tag is fetched from upstream' "$(git -C $REPOS_DIR/lazygit tag)" v0.9.0
 build_all 'lazygit: the same release again' 0
+
+# worktrunk's version comes from a build script, which cargo reruns only once it's touched
+git -C $top/work/worktrunk tag v0.9.0
+build_all 'worktrunk: a release in its history' 0 worktrunk=scratch
+t_ok 'worktrunk: its build script is touched' test -e $REPOS_DIR/worktrunk/build.rs
 
 # A higher release that HEAD doesn't contain changes nothing
 git -C $top/work/lazygit checkout -q -b hotfix

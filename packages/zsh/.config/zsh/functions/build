@@ -2,6 +2,8 @@
 
 build() {
   local -a targets=(atuin eza television worktrunk lazygit fzf tinycast)
+  # Those whose build reads its version from the checkout's release tags
+  local -a tagged=(lazygit tinycast worktrunk)
   local -a failed
   local -A crates=(atuin crates/atuin) phrases=(
     current 'up to date' building building built '%F{green}built%f in' failed '%F{red}failed%f after'
@@ -70,10 +72,9 @@ build() {
   # A stamp names what the installed binary came from: the checkout's tree. Uncommitted changes
   # are in no tree, so their build leaves no stamp
   stamp=$root/.stamps/$1
-  # lazygit's and tinycast's also name their version: the highest release tag in HEAD's history,
-  # which their builds read from the checkout's tags. Those are upstream's, and sync-forks brings its
-  # commits but no tags. Forced, as a pull brings tinycast's own tags, named like upstream's
-  if [[ $1 == (lazygit|tinycast) ]]; then
+  # A tagged target's also names its version: the highest release tag in HEAD's history. The tags are
+  # upstream's, and a pull brings only the fork's own. Forced, as those are named like upstream's
+  if (( $tagged[(Ie)$1] )); then
     git fetch -q upstream '+refs/tags/v*:refs/tags/v*' || return
     release=$(git for-each-ref --merged=HEAD --sort=-v:refname --count=1 \
       --format='%(refname:lstrip=2)' 'refs/tags/v*')
@@ -103,6 +104,8 @@ build() {
       [[ $1 != atuin ]] || features=$(cargo metadata --no-deps --format-version 1 | jq -r --args \
         '.packages[] | select(.name == "atuin").features.default - $ARGS.positional | join(",")' \
         ai daemon octavo pty-proxy wrapped-gfx)
+      # Cargo reruns a build script for a new commit but not for a new tag on an old one
+      (( ! $tagged[(Ie)$1] )) || touch build.rs
       cargo install --locked --path ${crates[$1]:-.} \
         ${features:+--no-default-features} ${features:+--features=$features} \
         && rustc -V >target/.rustc-version
