@@ -8,8 +8,9 @@ sync-forks() {
   # Fork names (not upstream ones) whose drift is accepted, so they are skipped instead of synced
   local -a ignored=(eagle.nvim mason-registry maple-font tmux)
   # Forks that follow upstream's stable releases instead of its default branch, each of them tagged
-  # on the fork too, under the same name
-  local -a released=(tinycast)
+  # on the fork too, under the same name. A fork added here goes back to the latest release on the
+  # next sync, and one taken off goes on to the default branch
+  local -a released=(atuin fzf lazygit tinycast worktrunk)
   # Every reportable state in tally order: its phrase in a fork's line, then its tally label
   local -a states=(
     synced    '%F{green}synced%f with'          '%F{green}synced%f'
@@ -24,9 +25,9 @@ sync-forks() {
     unpushed  '%F{yellow}unpushed rebase%f in'  '%F{yellow}unpushed%f'
     unrebased '%F{red}not rebased%f,'           '%F{red}not rebased%f'
   )
-  local -a opt_jobs=(-j 10) opt_help opt_no_local_rebase forks report extra rejected parts synced conflicted failed unpulled move summary
+  local -a opt_jobs=(-j 10) opt_help opt_no_local_rebase forks report extra rejected parts synced conflicted failed unpulled wanted theirs move summary
   local -A counts phrases
-  local jobs list name branch oid upstream release roid ubranch uoid tag result state detail msg label dir ref tracking new how rebasing entry sep=$'\x1f'
+  local jobs list name branch oid upstream release roid ubranch uoid target onto base here tag tip seen result state detail msg label dir ref tracking new how rebasing entry sep=$'\x1f'
   for state msg label in "${states[@]}"; do
     phrases[$state]=$msg
   done
@@ -86,9 +87,14 @@ sync-forks() {
         # and the sync would carry on with its next one
         trap - INT QUIT
         dir=$REPOS_DIR/$name ref=refs/heads/$branch tracking=refs/remotes/origin/$branch report=($name)
-        (( $released[(Ie)$name] )) && ubranch=$release uoid=$roid tag=refs/tags/$release
+        # What the fork's own commits go onto
+        target=$ubranch onto=$uoid wanted=(+refs/heads/${ubranch}:refs/remotes/upstream/$ubranch)
+        if (( $released[(Ie)$name] )); then
+          target=$release onto=$roid tag=refs/tags/$release
+          wanted+=(+$tag:$tag +${tag}:refs/upstream-releases/$release)
+        fi
         # A fork without a clone gets one, laid out like the rest: SSH origin, HTTPS upstream
-        if [[ -n $oid && -n $uoid && ! -e $dir ]]; then
+        if [[ -n $oid && -n $onto && ! -e $dir ]]; then
           result=$(git clone -q git@gh-personal:$owner/$name.git $dir 2>&1 \
             && git -C $dir remote add upstream https://github.com/$upstream.git 2>&1) \
             && extra=(cloned ${(D)dir})
@@ -96,6 +102,8 @@ sync-forks() {
 
         if [[ -z $oid || -z $uoid ]]; then
           report+=(failed 'no commits to sync')
+        elif [[ -z $onto ]]; then
+          report+=(failed "$upstream has no stable release")
         elif ! cd -q $dir 2>/dev/null; then
           report+=(failed "${result:-can't enter ${(D)dir}}")
         # Only this very fork's clone, not a same-named repo
@@ -106,32 +114,42 @@ sync-forks() {
         elif [[ $(git rev-parse -q --verify $tracking) != $oid ]] \
           && ! result=$(git fetch -q origin $branch 2>&1); then
           report+=(failed "$result")
-        elif ! git cat-file -e "$uoid^{commit}" 2>/dev/null \
-          && ! result=$(git fetch -q https://github.com/$upstream.git $ubranch 2>&1); then
+        # A release comes under its tag, or the next pull would bring the fork's by that name, and
+        # under a ref that only holds upstream's
+        elif ! { git cat-file -e "$uoid^{commit}" 2>/dev/null \
+          && [[ -z $tag || $(git rev-parse -q --verify "refs/upstream-releases/$release^{commit}") == $onto ]] } \
+          && ! result=$(git fetch -q --no-tags https://github.com/$upstream.git $wanted 2>&1); then
           report+=(failed "$result")
-        elif git merge-base --is-ancestor $uoid $oid; then
-          # A rebase finished by hand gets pushed without its release's tag
-          if [[ -n $tag && -z $(git ls-remote origin $tag) ]]; then
-            new=$oid how=tag
-          else
-            report+=(none '')
-          fi
-        elif git merge-base --is-ancestor $oid $uoid; then
-          new=$uoid how=fast-forward
-        # Prints "update <ref> <new> <old>" and moves nothing. When every commit came out empty,
-        # <new> is upstream's head, so the fork is upstream's branch now
-        elif result=$(git replay --ref-action=print --onto=$uoid --ref=$tracking $uoid..$oid 2>&1); then
-          new=${${(z)result}[3]} how=rebase
-        elif (( $? == 1 )); then
-          report+=(conflict $upstream:$ubranch)
         else
-          report+=(failed "$result")
+          # Upstream's commits are those on its default branch, which a released fork may have followed
+          # until now, and on any release the fork was put on, as some are cut off that branch. The
+          # rest are the fork's own, and $base is the commit of upstream's they sit on
+          theirs=($uoid $(git for-each-ref --format='%(objectname)' refs/upstream-releases))
+          base=$(git merge-base --all $oid $theirs)
+          # A tag the fork has stays where it is
+          [[ -n $tag && -n $(git ls-remote origin $tag) ]] && tag=
+          if [[ $base == $onto ]]; then
+            new=$oid
+          # Prints "update <ref> <new> <old>" and moves nothing. Without own commits, or when every
+          # one came out empty, <new> is $onto
+          elif result=$(git replay --ref-action=print --onto=$onto --ref=$tracking $oid --not $theirs 2>&1); then
+            new=${${(z)result}[3]} how=rebase
+            git merge-base --is-ancestor $oid $new && how=fast-forward
+          elif (( $? == 1 )); then
+            report+=(conflict $upstream:$target)
+          else
+            report+=(failed "$result")
+          fi
         fi
 
         if [[ -n $new ]]; then
+          # A rebase finished by hand gets pushed without its release's tag
+          [[ $new == $oid ]] && how=tag
+          if [[ $new == $oid && -z $tag ]]; then
+            report+=(none '')
           # The lease fails the push if the fork moved since it was listed
-          if result=$(git push -q --atomic --force-with-lease=$ref:$oid origin $new:$ref ${tag:+$new:$tag} 2>&1); then
-            report+=(synced "$upstream:$ubranch ($how)")
+          elif result=$(git push -q --atomic --force-with-lease=$ref:$oid origin $new:$ref ${tag:+$new:$tag} 2>&1); then
+            report+=(synced "$upstream:$target ($how)") base=$onto
           else
             # Past the "To <url>" line, to the " ! [rejected] ... (<reason>)" one
             rejected=(${(M)${(f)result}:#' !'*})
@@ -143,19 +161,22 @@ sync-forks() {
         if [[ $report[2] != failed ]] && git show-ref -q --verify $ref; then
           # head-name of a rebase in progress here, whichever backend runs it
           rebasing=$(cat $(git rev-parse --git-path rebase-merge/head-name --git-path rebase-apply/head-name) 2>/dev/null)
+          # The branch's head was on origin at some point if $seen is $tip: the tracking ref's reflog
+          # keeps the heads that this or an earlier run replaced
+          tip=$(git rev-parse $ref) seen=$(git merge-base --fork-point $tracking $ref)
+          here=$(git merge-base --all $ref $theirs)
           # Most likely started by an earlier run, and the branch is the rebase's until it concludes
           if [[ $rebasing == $ref ]]; then
             report+=(rebasing ${(D)dir})
-          # Nothing to pull: level with origin, or only ahead of it with unpushed commits
-          elif git merge-base --is-ancestor $tracking $ref; then
+          # Nothing to pull: level with origin, or only ahead of it with unpushed commits. If some of
+          # those are upstream's, it's the fork that went back, to a release
+          elif [[ $here == $base ]] && git merge-base --is-ancestor $tracking $ref; then
             :
-          # An earlier run's rebase, concluded here on an older upstream, which the
-          # conflict step below rebases again
-          elif [[ $report[2] == conflict && $(git merge-base $ref $uoid) != $(git merge-base $oid $uoid) ]]; then
+          # An earlier run's rebase, concluded here on another commit of upstream's, which the
+          # conflict step below rebases again if it's not the latest
+          elif [[ $report[2] == conflict && $seen != $tip && $here != $base ]]; then
             :
-          # Anything the branch has was on origin at some point: the tracking ref's reflog
-          # keeps the heads that this or an earlier run's rebase replaced
-          elif [[ $(git merge-base --fork-point $tracking $ref) != $(git rev-parse $ref) ]]; then
+          elif [[ $seen != $tip ]]; then
             report+=(unpulled "diverged from origin/$branch")
           # Not checked out here, so only the ref has to move: "+" as a rebase rewrites it,
           # and git still refuses a branch checked out or being rebased in another worktree
@@ -168,7 +189,7 @@ sync-forks() {
           fi
           if (( $#move )); then
             if result=$(git $move 2>&1); then
-              report+=(pulled "$branch in ${(D)dir}")
+              report+=(pulled "$branch in ${(D)dir}") here=$base
             else
               report+=(unpulled "$result")
             fi
@@ -177,14 +198,14 @@ sync-forks() {
           # Start the refused rebase on the clone's branch, ready to finish there
           if [[ $report[2] == conflict ]] \
             && (( ! $#opt_no_local_rebase && ! $report[(Ie)unpulled] && ! $report[(Ie)rebasing] )); then
-            if git merge-base --is-ancestor $uoid $ref; then
+            if [[ $here == $onto ]]; then
               report+=(unpushed ${(D)dir})
             elif [[ $(git symbolic-ref -q HEAD) != $ref ]]; then
               report+=(unrebased "$branch not checked out")
             elif [[ -n $(git status --porcelain -uno) ]]; then
               report+=(unrebased "local changes")
             # --reapply-cherry-picks drops only the commits that come out empty, as replay does
-            elif result=$(git rebase -q --reapply-cherry-picks $uoid 2>&1); then
+            elif result=$(git rebase -q --reapply-cherry-picks --onto $onto "$here" 2>&1); then
               report+=(unpushed ${(D)dir})
             elif [[ -d $(git rev-parse --git-path rebase-merge) ]]; then
               report+=(rebasing ${(D)dir})
