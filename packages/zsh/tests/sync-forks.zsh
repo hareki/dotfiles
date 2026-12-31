@@ -20,11 +20,8 @@ cat >>$GIT_CONFIG_GLOBAL <<EOF
 EOF
 
 autoload -Uz +X $ZT_PKG/.config/zsh/functions/{sync-forks,print-header}
-# Which forks follow upstream's releases is the user's pick, so the scenarios put in forks of their own
-() {
-  setopt local_options extended_glob
-  functions[sync-forks]=${functions[sync-forks]/released=\([^\)]#\)/released=(release{d,-back,-conflict,-reset,-ahead,-tagged,-merged,-branched,-none})}
-}
+# Which forks follow upstream's releases is the user's pick, so here the scenarios named release* do
+functions[sync-forks]=${(S)functions[sync-forks]/released=\(*\)/'released=(${(M)gh_forks:#release*})'}
 
 # --- Stand-ins
 
@@ -39,9 +36,12 @@ gh() {
   case $1/$2 in
     auth/token) print -r -- zt-dummy-token ;;
     api/graphql)
+      # Side by side, as listing takes several git calls a fork
       for n in $gh_forks; do
-        print -r -- "${gh_pinned[$n]-$(listing $n)}"
-      done ;;
+        print -r -- "${gh_pinned[$n]-$(listing $n)}" >$root/listed.$n &
+      done
+      wait
+      cat $root/listed.$^gh_forks ;;
     *) print -ru2 -- "gh stub: unexpected gh $*"; return 1 ;;
   esac
 }
@@ -149,6 +149,21 @@ merge_upstream() {
     git -C $work push -q origin HEAD:main
 }
 
+# release <n> <tag> [<file>]: upstream's next commit, <tag> names it and upstream moves on past it,
+# up to a prerelease
+release() {
+  upstream_commit $1 $2 ${3:-upstream.txt} $2 &&
+    git -C $root/work/up/$1 push -q origin HEAD:refs/tags/$2 &&
+    upstream_commit $1 $2+ later.txt $2+ &&
+    git -C $root/work/up/$1 push -q origin HEAD:refs/tags/${2%.*}.9-beta.1
+}
+
+# fork_at <n> <rev>: the fork fast-forwarded to upstream's <rev>
+fork_at() {
+  git -C $root/work/hareki/$1 pull -q $root/remote/up/$1.git $2 &&
+    git -C $root/work/hareki/$1 push -q origin HEAD:main
+}
+
 # clone_fork <n>: the fork's clone in $REPOS_DIR, laid out like those sync-forks makes
 clone_fork() {
   git clone -q git@gh-personal:hareki/$1.git $REPOS_DIR/$1 &&
@@ -222,12 +237,18 @@ subjects() {
   print -r -- ${(f)"$(git -C $1 log --first-parent --reverse --format=%s $2)"}
 }
 
-# state <n>: the fork's branch on GitHub and the clone's branch as their subjects (main=github: the
-# very commit on GitHub), the clone's HEAD, a rebase in progress there and its uncommitted changes
+# state <n>: the fork's branch and tags on GitHub and the clone's branch as their subjects
+# (main=github: the very commit on GitHub), the clone's HEAD, a rebase in progress there and its
+# uncommitted changes
 state() {
-  local fork=$root/remote/hareki/$1.git clone=$REPOS_DIR/$1 head changes
+  local fork=$root/remote/hareki/$1.git clone=$REPOS_DIR/$1 tag head changes
   local -a out=(github=none)
-  [[ -d $fork ]] && out=("github=$(subjects $fork main)")
+  if [[ -d $fork ]]; then
+    out=("github=$(subjects $fork main)")
+    for tag in $(git -C $fork tag); do
+      out+=("$tag=$(subjects $fork $tag)")
+    done
+  fi
   if [[ ! -d $clone ]]; then
     out+=(clone=none)
   else
@@ -439,6 +460,17 @@ expect conflict-merged \
   'rebase conflict with up/conflict-merged:main, unpushed rebase in ~/repos/conflict-merged' \
   'github=u1 f1; main=u1 f1 merge; HEAD=main'
 
+# ...with a commit in the clone that the fork lacks, and one the other way round
+{
+  conflicting conflict-diverged
+  clone_fork conflict-diverged
+  zt_commit $REPOS_DIR/conflict-diverged local local.txt local
+  fork_commit conflict-diverged f2 fork.txt f2
+} &
+expect conflict-diverged \
+  'rebase conflict with up/conflict-diverged:main, not pulled, diverged from origin/main' \
+  'github=u1 f1 f2; main=u1 f1 local; HEAD=main'
+
 # ...with the clone behind the fork, which got its commit from elsewhere: pulled first, or the rebase
 # would go without that commit
 {
@@ -561,6 +593,109 @@ expect empty 'failed, no commits to sync' 'github=none; clone=none'
 } &
 expect eagle.nvim 'ignored' 'github=u1; clone=none'
 
+# Forks that followed the default branch until they joined the released list, past upstream's
+# release: back to it, with only their own commits
+{
+  new_fork release-back
+  release release-back v1.0.0
+  fork_at release-back main
+  fork_commit release-back f1 fork.txt f1
+  fork_commit release-back f2 fork.txt f2
+  clone_fork release-back
+} &
+expect release-back \
+  'synced with up/release-back:v1.0.0 (rebase), pulled main in ~/repos/release-back' \
+  'github=u1 v1.0.0 f1 f2; v1.0.0=u1 v1.0.0 f1 f2; main=github; HEAD=main' \
+  'up to date'
+
+# ...where the fork's commit builds on one of upstream's past the release
+{
+  new_fork release-conflict
+  release release-conflict v1.0.0
+  fork_at release-conflict main
+  fork_commit release-conflict f1 later.txt f1
+  clone_fork release-conflict
+} &
+expect release-conflict \
+  'rebase conflict with up/release-conflict:v1.0.0, rebasing in ~/repos/release-conflict' \
+  'github=u1 v1.0.0 v1.0.0+ f1; main=github; HEAD=detached; rebase-merge; changes=DU later.txt'
+
+# ...with no commits of its own
+{
+  new_fork release-reset
+  release release-reset v1.0.0
+  fork_at release-reset main
+  clone_fork release-reset
+} &
+expect release-reset \
+  'synced with up/release-reset:v1.0.0 (rebase), pulled main in ~/repos/release-reset' \
+  'github=u1 v1.0.0; v1.0.0=u1 v1.0.0; main=github; HEAD=main' \
+  'up to date'
+
+# ...and a clone with an unpushed one, on top of what upstream hasn't released
+{
+  new_fork release-ahead
+  release release-ahead v1.0.0
+  fork_at release-ahead main
+  clone_fork release-ahead
+  zt_commit $REPOS_DIR/release-ahead local local.txt local
+} &
+expect release-ahead \
+  'synced with up/release-ahead:v1.0.0 (rebase), not pulled, diverged from origin/main' \
+  'github=u1 v1.0.0; v1.0.0=u1 v1.0.0; main=u1 v1.0.0 v1.0.0+ local; HEAD=main' \
+  'up to date, not pulled, diverged from origin/main'
+
+# ...for the second time since that release, whose tag stays on the first one's commits
+{
+  new_fork release-tagged
+  release release-tagged v1.0.0
+  fork_at release-tagged v1.0.0
+  git -C $root/work/hareki/release-tagged push -q origin HEAD:refs/tags/v1.0.0
+  fork_at release-tagged main
+  fork_commit release-tagged f1 fork.txt f1
+  clone_fork release-tagged
+} &
+expect release-tagged \
+  'synced with up/release-tagged:v1.0.0 (rebase), pulled main in ~/repos/release-tagged' \
+  'github=u1 v1.0.0 f1; v1.0.0=u1 v1.0.0; main=github; HEAD=main' \
+  'up to date'
+
+# ...where the fork was on the release already, but merged the default branch into it
+{
+  new_fork release-merged
+  release release-merged v1.0.0
+  fork_at release-merged v1.0.0
+  fork_commit release-merged f1 fork.txt f1
+  merge_upstream release-merged
+  clone_fork release-merged
+} &
+expect release-merged \
+  'failed, fatal: replaying merge commits is not supported yet!' \
+  'github=u1 v1.0.0 f1 merge; main=github; HEAD=main'
+
+# ...whose upstream tags its releases on commits off the default branch
+{
+  new_fork release-branched
+  git -C $root/work/up/release-branched switch -qc v1
+  zt_commit $root/work/up/release-branched v1.0.0 version.txt v1.0.0
+  git -C $root/work/up/release-branched push -q origin HEAD:refs/tags/v1.0.0
+  git -C $root/work/up/release-branched switch -q main
+  upstream_commit release-branched u2 upstream.txt u2
+  fork_at release-branched main
+  fork_commit release-branched f1 fork.txt f1
+  clone_fork release-branched
+} &
+expect release-branched \
+  'synced with up/release-branched:v1.0.0 (rebase), pulled main in ~/repos/release-branched' \
+  'github=u1 v1.0.0 f1; v1.0.0=u1 v1.0.0 f1; main=github; HEAD=main' \
+  'up to date'
+
+# ...whose upstream has never released
+{
+  current release-none
+} &
+expect release-none 'failed, up/release-none has no stable release' 'github=u1 f1; clone=none'
+
 # --- Run 1, side by side as a real run goes
 
 # The same in both runs
@@ -573,7 +708,8 @@ conflicts='
   https://github.com/hareki/conflict-unpushed: unpushed rebase in ~/repos/conflict-unpushed
   https://github.com/hareki/conflict-moved: unpushed rebase in ~/repos/conflict-moved
   https://github.com/hareki/conflict-skipped: unpushed rebase in ~/repos/conflict-skipped
-  https://github.com/hareki/conflict-merged: unpushed rebase in ~/repos/conflict-merged'
+  https://github.com/hareki/conflict-merged: unpushed rebase in ~/repos/conflict-merged
+  https://github.com/hareki/conflict-diverged: not pulled, diverged from origin/main'
 # These two are pulled in run 1 only
 for n in behind stale; do
   pulled+="
@@ -598,9 +734,15 @@ t_unordered 'run 1: stdout, a line per fork, the synced forks and the tally' "$(
   https://github.com/hareki/absorbed: pulled main in ~/repos/absorbed
   https://github.com/hareki/orphan: pulled main in ~/repos/orphan
   https://github.com/hareki/uncloned: cloned to ~/repos/uncloned, pulled main in ~/repos/uncloned
+  https://github.com/hareki/release-back: pulled main in ~/repos/release-back
+  https://github.com/hareki/release-reset: pulled main in ~/repos/release-reset
+  https://github.com/hareki/release-ahead: not pulled, diverged from origin/main
+  https://github.com/hareki/release-tagged: pulled main in ~/repos/release-tagged
+  https://github.com/hareki/release-branched: pulled main in ~/repos/release-branched
 
-==> 9 synced, 3 up to date, 1 ignored, 10 conflicting, 5 failed, 1 cloned, 8 pulled, 3 not pulled, 4 rebasing, 4 unpushed, 2 not rebased"
+==> 14 synced, 3 up to date, 1 ignored, 12 conflicting, 7 failed, 1 cloned, 12 pulled, 5 not pulled, 5 rebasing, 4 unpushed, 2 not rebased"
 t_unordered 'run 1: stderr, the conflicts, failures and clones not pulled' "$(plain $root/1.err)" "$conflicts$pulled
+  https://github.com/hareki/release-conflict: rebasing in ~/repos/release-conflict
 
 ==> Failed to sync:
   upstream-gone: fatal: '$root/remote/up/upstream-gone.git' does not appear to be a git repository
@@ -608,11 +750,15 @@ t_unordered 'run 1: stderr, the conflicts, failures and clones not pulled' "$(pl
   merged: fatal: replaying merge commits is not supported yet!
   foreign: ~/repos/foreign isn't a clone of hareki/foreign
   empty: no commits to sync
+  release-merged: fatal: replaying merge commits is not supported yet!
+  release-none: up/release-none has no stable release
 
 ==> Clones not pulled:
   ~/repos/rebase-dirty: local changes
   ~/repos/rebase-cleaned: local changes
-  ~/repos/rebase-ahead: diverged from origin/main"
+  ~/repos/rebase-ahead: diverged from origin/main
+  ~/repos/conflict-diverged: diverged from origin/main
+  ~/repos/release-ahead: diverged from origin/main"
 # Only a side that moved since its clone last saw it costs a fetch
 t_lines 'run 1: network use' "$(network 1)" "\
 rebase: fetch upstream, push
@@ -626,13 +772,21 @@ conflict: fetch upstream
 conflict-other: fetch upstream
 conflict-dirty: fetch upstream
 conflict-moved: fetch upstream
+conflict-diverged: fetch origin, fetch upstream
 conflict-behind: fetch origin, fetch upstream
 conflict-stale: fetch origin, fetch upstream
 upstream-gone: fetch upstream
 lease: fetch upstream, push
 merged: fetch upstream
 orphan: fetch upstream, push
-uncloned: clone, fetch upstream, push"
+uncloned: clone, fetch upstream, push
+release-back: fetch upstream, push
+release-conflict: fetch upstream
+release-reset: fetch upstream, push
+release-ahead: fetch upstream, push
+release-tagged: fetch upstream, push
+release-merged: fetch upstream
+release-branched: fetch upstream, push"
 
 observe 1
 for n in $gh_forks; do
@@ -657,18 +811,23 @@ t_lines 'run 2: stdout, a line per fork, the synced forks and the tally' "$(plai
 ==> Synced with upstream:
   https://github.com/hareki/lease: pulled main in ~/repos/lease
 
-==> 1 synced, 12 up to date, 1 ignored, 10 conflicting, 4 failed, 2 pulled, 2 not pulled, 4 rebasing, 4 unpushed, 2 not rebased"
+==> 1 synced, 17 up to date, 1 ignored, 12 conflicting, 6 failed, 2 pulled, 4 not pulled, 5 rebasing, 4 unpushed, 2 not rebased"
 t_lines 'run 2: stderr, the conflicts, failures and clones not pulled' "$(plain $root/2.err)" "$conflicts$settled
+  https://github.com/hareki/release-conflict: rebasing in ~/repos/release-conflict
 
 ==> Failed to sync:
   upstream-gone: fatal: '$root/remote/up/upstream-gone.git' does not appear to be a git repository
   merged: fatal: replaying merge commits is not supported yet!
   foreign: ~/repos/foreign isn't a clone of hareki/foreign
   empty: no commits to sync
+  release-merged: fatal: replaying merge commits is not supported yet!
+  release-none: up/release-none has no stable release
 
 ==> Clones not pulled:
   ~/repos/rebase-dirty: local changes
-  ~/repos/rebase-ahead: diverged from origin/main"
+  ~/repos/rebase-ahead: diverged from origin/main
+  ~/repos/conflict-diverged: diverged from origin/main
+  ~/repos/release-ahead: diverged from origin/main"
 # Up-to-date forks cost no fetch: only the fork that moved and the failed fetch's retry go out
 t_lines 'run 2: network use' "$(network 2)" "\
 upstream-gone: fetch upstream
@@ -714,35 +873,9 @@ t_lines '--no-local-rebase: only the conflict is reported' "$(plain $root/no-loc
 ==> 1 conflicting"
 t_eq '--no-local-rebase: no rebase starts in the clone' "$(state no-local)" 'github=u1 f1; main=github; HEAD=main'
 
-# --- Forks that follow upstream's stable releases
+# --- A fork from one release to the next
 
-# release <n> <tag> [<file> <line>]: upstream's next commit, <tag> names it and upstream moves on past
-# it, up to a prerelease
-release() {
-  upstream_commit $1 $2 ${3:-upstream.txt} ${4:-$2} &&
-    git -C $root/work/up/$1 push -q origin HEAD:refs/tags/$2 &&
-    upstream_commit $1 $2+ later.txt $2+ &&
-    git -C $root/work/up/$1 push -q origin HEAD:refs/tags/${2%.*}.9-beta.1
-}
-
-# fork_at <n> <rev>: the fork fast-forwarded to upstream's <rev>
-fork_at() {
-  git -C $root/work/hareki/$1 pull -q $root/remote/up/$1.git $2 &&
-    git -C $root/work/hareki/$1 push -q origin HEAD:main
-}
-
-# tags <n>: the fork's tags, each with its commits
-tags() {
-  local tag fork=$root/remote/hareki/$1.git
-  local -a out
-  for tag in $(git -C $fork tag); do
-    out+=("$tag=$(subjects $fork $tag)")
-  done
-  print -r -- ${(j:; :)out}
-}
-
-# released <what> <run> <exit status> <report line> <state> <the fork's tags>: a run on the fork
-# `released` alone
+# released <what> <run> <exit status> <report line> <state>: a run on the fork `released` alone
 released() {
   gh_forks=(released)
   run_sync $2
@@ -750,7 +883,6 @@ released() {
   t_eq "$1: exit status" $rc $3
   t_eq "$1: the report" ${(M)lines:#released:*} "released: $4"
   t_eq "$1: the fork and its clone" "$(state released)" $5
-  t_eq "$1: the fork's tags" "$(tags released)" $6
 }
 
 new_fork released
@@ -761,13 +893,13 @@ git -C $root/work/hareki/released push -q origin HEAD:refs/tags/v1.0.0
 clone_fork released
 
 released 'no new release' release-none 0 'up to date' \
-  'github=u1 v1.0.0 f1; main=github; HEAD=main' 'v1.0.0=u1 v1.0.0 f1'
+  'github=u1 v1.0.0 f1; v1.0.0=u1 v1.0.0 f1; main=github; HEAD=main'
 
 release released v1.1.0
+tagged='v1.0.0=u1 v1.0.0 f1; v1.1.0=u1 v1.0.0 v1.0.0+ v1.1.0 f1'
 released 'a new release' release-new 0 \
   'synced with up/released:v1.1.0 (rebase), pulled main in ~/repos/released' \
-  'github=u1 v1.0.0 v1.0.0+ v1.1.0 f1; main=github; HEAD=main' \
-  'v1.0.0=u1 v1.0.0 f1; v1.1.0=u1 v1.0.0 v1.0.0+ v1.1.0 f1'
+  "github=u1 v1.0.0 v1.0.0+ v1.1.0 f1; $tagged; main=github; HEAD=main"
 # A pull brings only the tags the clone lacks
 in_clone released pull -q
 t_eq "a new release: its tag in the clone is upstream's" \
@@ -778,155 +910,18 @@ release released v2.0.0 shared.txt
 upto=(u1 v1.0.0 v1.0.0+ v1.1.0 v1.1.0+ v2.0.0 f1)
 released 'a release that conflicts' release-conflict 1 \
   'rebase conflict with up/released:v2.0.0, rebasing in ~/repos/released' \
-  'github=u1 v1.0.0 v1.0.0+ v1.1.0 f1; main=github; HEAD=detached; rebase-merge; changes=UU shared.txt' \
-  'v1.0.0=u1 v1.0.0 f1; v1.1.0=u1 v1.0.0 v1.0.0+ v1.1.0 f1'
+  "github=u1 v1.0.0 v1.0.0+ v1.1.0 f1; $tagged; main=github; HEAD=detached; rebase-merge; changes=UU shared.txt"
 print f1 >$REPOS_DIR/released/shared.txt
 in_clone released add shared.txt
 GIT_EDITOR=true in_clone released rebase --continue >/dev/null 2>&1
 released 'its rebase, finished but not pushed' release-unpushed 1 \
   'rebase conflict with up/released:v2.0.0, unpushed rebase in ~/repos/released' \
-  "github=u1 v1.0.0 v1.0.0+ v1.1.0 f1; main=$upto; HEAD=main" \
-  'v1.0.0=u1 v1.0.0 f1; v1.1.0=u1 v1.0.0 v1.0.0+ v1.1.0 f1'
+  "github=u1 v1.0.0 v1.0.0+ v1.1.0 f1; $tagged; main=$upto; HEAD=main"
 in_clone released push -q --force
 released 'its rebase, pushed by hand' release-finished 0 \
-  'synced with up/released:v2.0.0 (tag)' "github=$upto; main=github; HEAD=main" \
-  "v1.0.0=u1 v1.0.0 f1; v1.1.0=u1 v1.0.0 v1.0.0+ v1.1.0 f1; v2.0.0=$upto"
-released 'after that' release-settled 0 'up to date' "github=$upto; main=github; HEAD=main" \
-  "v1.0.0=u1 v1.0.0 f1; v1.1.0=u1 v1.0.0 v1.0.0+ v1.1.0 f1; v2.0.0=$upto"
-
-gh_forks=()
-
-# Forks that followed the default branch until they joined the list, past upstream's release: back to
-# it, with only their own commits
-{
-  new_fork release-back
-  release release-back v1.0.0
-  fork_at release-back main
-  fork_commit release-back f1 fork.txt f1
-  fork_commit release-back f2 fork.txt f2
-  clone_fork release-back
-} &
-expect release-back \
-  'synced with up/release-back:v1.0.0 (rebase), pulled main in ~/repos/release-back' \
-  'github=u1 v1.0.0 f1 f2; main=github; HEAD=main' \
-  'up to date'
-
-# ...where the fork's commit builds on one of upstream's past the release
-{
-  new_fork release-conflict
-  release release-conflict v1.0.0
-  fork_at release-conflict main
-  fork_commit release-conflict f1 later.txt f1
-  clone_fork release-conflict
-} &
-expect release-conflict \
-  'rebase conflict with up/release-conflict:v1.0.0, rebasing in ~/repos/release-conflict' \
-  'github=u1 v1.0.0 v1.0.0+ f1; main=github; HEAD=detached; rebase-merge; changes=DU later.txt'
-
-# ...with no commits of its own
-{
-  new_fork release-reset
-  release release-reset v1.0.0
-  fork_at release-reset main
-  clone_fork release-reset
-} &
-expect release-reset \
-  'synced with up/release-reset:v1.0.0 (rebase), pulled main in ~/repos/release-reset' \
-  'github=u1 v1.0.0; main=github; HEAD=main' \
-  'up to date'
-
-# ...and a clone with an unpushed one, on top of what upstream hasn't released
-{
-  new_fork release-ahead
-  release release-ahead v1.0.0
-  fork_at release-ahead main
-  clone_fork release-ahead
-  zt_commit $REPOS_DIR/release-ahead local local.txt local
-} &
-expect release-ahead \
-  'synced with up/release-ahead:v1.0.0 (rebase), not pulled, diverged from origin/main' \
-  'github=u1 v1.0.0; main=u1 v1.0.0 v1.0.0+ local; HEAD=main' \
-  'up to date, not pulled, diverged from origin/main'
-
-# ...for the second time since that release, whose tag stays on the first one's commits
-{
-  new_fork release-tagged
-  release release-tagged v1.0.0
-  fork_at release-tagged v1.0.0
-  git -C $root/work/hareki/release-tagged push -q origin HEAD:refs/tags/v1.0.0
-  fork_at release-tagged main
-  fork_commit release-tagged f1 fork.txt f1
-  clone_fork release-tagged
-} &
-expect release-tagged \
-  'synced with up/release-tagged:v1.0.0 (rebase), pulled main in ~/repos/release-tagged' \
-  'github=u1 v1.0.0 f1; main=github; HEAD=main' \
-  'up to date'
-
-# ...where the fork was on the release already, but merged the default branch into it
-{
-  new_fork release-merged
-  release release-merged v1.0.0
-  fork_at release-merged v1.0.0
-  fork_commit release-merged f1 fork.txt f1
-  merge_upstream release-merged
-  clone_fork release-merged
-} &
-expect release-merged \
-  'failed, fatal: replaying merge commits is not supported yet!' \
-  'github=u1 v1.0.0 f1 merge; main=github; HEAD=main'
-
-# ...whose upstream tags its releases on commits off the default branch
-{
-  new_fork release-branched
-  git -C $root/work/up/release-branched switch -qc v1
-  zt_commit $root/work/up/release-branched v1.0.0 version.txt v1.0.0
-  git -C $root/work/up/release-branched push -q origin HEAD:refs/tags/v1.0.0
-  git -C $root/work/up/release-branched switch -q main
-  upstream_commit release-branched u2 upstream.txt u2
-  fork_at release-branched main
-  fork_commit release-branched f1 fork.txt f1
-  clone_fork release-branched
-} &
-expect release-branched \
-  'synced with up/release-branched:v1.0.0 (rebase), pulled main in ~/repos/release-branched' \
-  'github=u1 v1.0.0 f1; main=github; HEAD=main' \
-  'up to date'
-
-# ...whose upstream has never released
-{
-  current release-none
-} &
-expect release-none 'failed, up/release-none has no stable release' 'github=u1 f1; clone=none'
-
-wait
-for run in 1 2; do
-  for n in $gh_forks; do
-    want_line[joined-$run/$n]=$want_line[$run/$n]
-  done
-  run_sync joined-$run
-  # Up to the synced forks and the tally, which run 1 and 2 above cover
-  t_unordered "forks that join the list, run $run: a line per fork" \
-    "${"$(plain $root/joined-$run.out)"%%$'\n\n==>'*}" "$(report joined-$run)"
-  observe joined-$run
-done
-for n in $gh_forks; do
-  t_eq "$n: after run 1" "$(<$root/joined-1.state.$n)" "$want_state[1/$n]"
-  t_lines "$n: run 2 left it as run 1 did" "$(<$root/joined-2.snapshot.$n)" "$(<$root/joined-1.snapshot.$n)"
-done
-t_eq 'release-back: tagged' "$(tags release-back)" 'v1.0.0=u1 v1.0.0 f1 f2'
-t_eq 'release-reset: tagged' "$(tags release-reset)" 'v1.0.0=u1 v1.0.0'
-t_eq 'release-conflict: not tagged yet' "$(tags release-conflict)" ''
-t_eq 'release-tagged: the tag stays' "$(tags release-tagged)" 'v1.0.0=u1 v1.0.0'
-t_lines 'forks that join the list, run 1: network use' "$(network joined-1)" "\
-release-back: fetch upstream, push
-release-conflict: fetch upstream
-release-reset: fetch upstream, push
-release-ahead: fetch upstream, push
-release-tagged: fetch upstream, push
-release-merged: fetch upstream
-release-branched: fetch upstream, push"
-t_eq 'forks that join the list, run 2: no fetch, no push' "$(network joined-2)" ''
+  'synced with up/released:v2.0.0 (tag)' "github=$upto; $tagged; v2.0.0=$upto; main=github; HEAD=main"
+released 'after that' release-settled 0 'up to date' \
+  "github=$upto; $tagged; v2.0.0=$upto; main=github; HEAD=main"
 
 # The next release is off the default branch too, and the last one's commit isn't the fork's to keep
 gh_forks=(release-branched)
@@ -934,7 +929,8 @@ git -C $root/work/up/release-branched switch -qc v2
 zt_commit $root/work/up/release-branched v2.0.0 version.txt v2.0.0
 git -C $root/work/up/release-branched push -q origin HEAD:refs/tags/v2.0.0
 run_sync branched
-t_eq 'release-branched: the next release' "$(state release-branched)" 'github=u1 u2 v2.0.0 f1; main=github; HEAD=main'
+t_eq 'release-branched: the next release' "$(state release-branched)" \
+  'github=u1 u2 v2.0.0 f1; v1.0.0=u1 v1.0.0 f1; v2.0.0=u1 u2 v2.0.0 f1; main=github; HEAD=main'
 
 # --- Side by side
 

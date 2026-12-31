@@ -104,7 +104,7 @@ build() {
       [[ $1 != atuin ]] || features=$(cargo metadata --no-deps --format-version 1 | jq -r --args \
         '.packages[] | select(.name == "atuin").features.default - $ARGS.positional | join(",")' \
         ai daemon octavo pty-proxy wrapped-gfx)
-      # Cargo reruns a build script for a new commit but not for a new tag on an old one
+      # Cargo doesn't rerun a build script for a new tag alone
       (( ! $tagged[(Ie)$1] )) || touch build.rs
       cargo install --locked --path ${crates[$1]:-.} \
         ${features:+--no-default-features} ${features:+--features=$features} \

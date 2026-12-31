@@ -27,7 +27,7 @@ sync-forks() {
   )
   local -a opt_jobs=(-j 10) opt_help opt_no_local_rebase forks report extra rejected parts synced conflicted failed unpulled wanted theirs move summary
   local -A counts phrases
-  local jobs list name branch oid upstream release roid ubranch uoid target onto base here tag tip seen result state detail msg label dir ref tracking new how rebasing entry sep=$'\x1f'
+  local jobs list name branch oid upstream release roid ubranch uoid target onto base here tag result state detail msg label dir ref tracking new how rebasing entry sep=$'\x1f'
   for state msg label in "${states[@]}"; do
     phrases[$state]=$msg
   done
@@ -126,10 +126,13 @@ sync-forks() {
           # rest are the fork's own, and $base is the commit of upstream's they sit on
           theirs=($uoid $(git for-each-ref --format='%(objectname)' refs/upstream-releases))
           base=$(git merge-base --all $oid $theirs)
-          # A tag the fork has stays where it is
-          [[ -n $tag && -n $(git ls-remote origin $tag) ]] && tag=
-          if [[ $base == $onto ]]; then
-            new=$oid
+          # A tag the fork has stays where it is. Asked over HTTPS, which answers ~2s sooner than SSH
+          [[ -n $tag && -n $(git ls-remote https://github.com/$owner/$name.git $tag) ]] && tag=
+          if [[ $base == $onto && -z $tag ]]; then
+            report+=(none '')
+          # A rebase finished by hand gets pushed without its release's tag
+          elif [[ $base == $onto ]]; then
+            new=$oid how=tag
           # Prints "update <ref> <new> <old>" and moves nothing. Without own commits, or when every
           # one came out empty, <new> is $onto
           elif result=$(git replay --ref-action=print --onto=$onto --ref=$tracking $oid --not $theirs 2>&1); then
@@ -143,12 +146,8 @@ sync-forks() {
         fi
 
         if [[ -n $new ]]; then
-          # A rebase finished by hand gets pushed without its release's tag
-          [[ $new == $oid ]] && how=tag
-          if [[ $new == $oid && -z $tag ]]; then
-            report+=(none '')
           # The lease fails the push if the fork moved since it was listed
-          elif result=$(git push -q --atomic --force-with-lease=$ref:$oid origin $new:$ref ${tag:+$new:$tag} 2>&1); then
+          if result=$(git push -q --atomic --force-with-lease=$ref:$oid origin $new:$ref ${tag:+$new:$tag} 2>&1); then
             report+=(synced "$upstream:$target ($how)") base=$onto
           else
             # Past the "To <url>" line, to the " ! [rejected] ... (<reason>)" one
@@ -161,9 +160,6 @@ sync-forks() {
         if [[ $report[2] != failed ]] && git show-ref -q --verify $ref; then
           # head-name of a rebase in progress here, whichever backend runs it
           rebasing=$(cat $(git rev-parse --git-path rebase-merge/head-name --git-path rebase-apply/head-name) 2>/dev/null)
-          # The branch's head was on origin at some point if $seen is $tip: the tracking ref's reflog
-          # keeps the heads that this or an earlier run replaced
-          tip=$(git rev-parse $ref) seen=$(git merge-base --fork-point $tracking $ref)
           here=$(git merge-base --all $ref $theirs)
           # Most likely started by an earlier run, and the branch is the rebase's until it concludes
           if [[ $rebasing == $ref ]]; then
@@ -172,12 +168,13 @@ sync-forks() {
           # those are upstream's, it's the fork that went back, to a release
           elif [[ $here == $base ]] && git merge-base --is-ancestor $tracking $ref; then
             :
-          # An earlier run's rebase, concluded here on another commit of upstream's, which the
-          # conflict step below rebases again if it's not the latest
-          elif [[ $report[2] == conflict && $seen != $tip && $here != $base ]]; then
-            :
-          elif [[ $seen != $tip ]]; then
-            report+=(unpulled "diverged from origin/$branch")
+          # The branch's head was never on origin: the tracking ref's reflog keeps the heads that this
+          # or an earlier run replaced
+          elif [[ $(git merge-base --fork-point $tracking $ref) != $(git rev-parse $ref) ]]; then
+            # An earlier run's rebase, concluded here on another commit of upstream's, is no
+            # divergence: the conflict step below rebases it again if it's not the latest
+            [[ $report[2] == conflict && $here != $base ]] \
+              || report+=(unpulled "diverged from origin/$branch")
           # Not checked out here, so only the ref has to move: "+" as a rebase rewrites it,
           # and git still refuses a branch checked out or being rebased in another worktree
           elif [[ $(git symbolic-ref -q HEAD) != $ref ]]; then

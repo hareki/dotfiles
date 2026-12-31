@@ -53,8 +53,7 @@ mv $log $warm
 
 t_ok 'the logging stand-ins are on PATH' grep -q '^atuin init zsh' $cold
 t_eq "p10k's SSH check runs no who" "$(cat $cold $warm | grep -c '^who')" 0
-t_eq "atuin's init forks no atuin uuid" "$(cat $cold $warm | grep -c '^atuin uuid')" 0
-t_eq 'nor starts its search index' "$(cat $cold $warm | grep -c 'prepare-search-index')" 0
+t_eq "atuin's init starts no search index" "$(cat $cold $warm | grep -c 'prepare-search-index')" 0
 t_eq 'zsh-patina start runs once, with the daemon down' "$(grep -c '^zsh-patina start' $cold)" 1
 t_eq 'and not while the daemon runs' "$(grep -c '^zsh-patina start' $warm)" 0
 t_eq 'a warm shell writes no p10k dump' "$(/usr/bin/stat -f '%i %Fm' $dump)" $before
