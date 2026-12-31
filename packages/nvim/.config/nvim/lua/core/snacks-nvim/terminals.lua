@@ -60,8 +60,6 @@ function M.win_config(overrides, pane_title)
     -- Snacks sizes a 0 to the whole editor, measured again on every show and resize
     width = 0,
     height = 0,
-    row = 0,
-    col = 0,
     border = 'none',
     zindex = Conf.zindex.PANEL,
     b = { [PANE_TITLE_VAR] = pane_title },

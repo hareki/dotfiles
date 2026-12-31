@@ -21,11 +21,10 @@ aucmd({ 'FocusGained', 'TermClose', 'TermLeave' }, {
       vim.go.fsync = false
 
       for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
-        -- getbufvar, since vim.bo switches into the autocmd window (~10us per read, against ~0.2us)
         if
           vim.api.nvim_buf_is_loaded(bufnr)
-          and vim.fn.getbufvar(bufnr, '&buftype') == ''
-          and vim.fn.getbufvar(bufnr, '&modified') == 0
+          and vim.bo[bufnr].buftype == ''
+          and not vim.bo[bufnr].modified
           and vim.api.nvim_buf_get_name(bufnr) ~= ''
         then
           -- `silent!`: a file that no longer exists (branch switch, agent deletion) reports E211

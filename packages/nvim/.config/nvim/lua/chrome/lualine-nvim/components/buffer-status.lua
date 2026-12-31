@@ -5,10 +5,6 @@ local UNMERGED_ICON = Conf.icons.git.UNMERGED .. ' '
 --- @class chrome.lualine-nvim.components.buffer-status : lualine.component
 local M = component:extend()
 
--- getbufvar rather than vim.bo for other buffers: vim.bo reads a hidden buffer's option by
--- switching into the autocmd window (~10us per read, against ~0.2us). Booleans come back as 0/1
-local getbufvar = vim.fn.getbufvar
-
 local IGNORED_FILETYPES = {
   NvimTree = true,
   lazy = true,
@@ -125,10 +121,11 @@ end
 --- @param bufnr integer
 --- @return boolean
 local function is_unsaved(bufnr)
-  return getbufvar(bufnr, '&modified') == 1
-    and getbufvar(bufnr, '&buftype') == ''
-    and getbufvar(bufnr, '&readonly') == 0
-    and getbufvar(bufnr, '&modifiable') == 1
+  local bo = vim.bo[bufnr]
+  return bo.modified
+    and bo.buftype == ''
+    and not bo.readonly
+    and bo.modifiable
     and vim.api.nvim_buf_get_name(bufnr) ~= ''
 end
 

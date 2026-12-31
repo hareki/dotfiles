@@ -45,13 +45,12 @@ end
 --- Put the list cursor on the item of `tab`
 --- @param picker snacks.Picker
 --- @param tab integer
---- @return snacks.picker.Item
 local function select_tab(picker, tab)
   for idx, item in ipairs(picker:items()) do
     if item.tab == tab then
       picker.list:move(idx, true)
       t.eq(picker:current().tab, tab, 'the cursor is on the tab')
-      return item
+      return
     end
   end
   error(string.format('no item lists tab %d', tab))

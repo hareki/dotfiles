@@ -101,6 +101,8 @@ t.test('retitles the global defaults, leaving the rest of each map as Neovim set
       actual.callback = map.callback ~= nil
       actual.lhs, actual.lhsraw, actual.lhsrawalt = nil, nil, nil
       actual.desc, expected.desc = nil, nil
+      -- A script's id counts the scripts sourced before it, more here than in a clean boot
+      actual.sid, expected.sid = nil, nil
       t.eq(actual, expected, name)
     end
   end

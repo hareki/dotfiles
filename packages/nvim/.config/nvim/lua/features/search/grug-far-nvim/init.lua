@@ -1,10 +1,8 @@
 -- [[ Search and replace across files, in a side panel ]]
 return {
-  UI.catppuccin.integration('grug_far'),
   UI.catppuccin(function(palette)
     return {
       GrugFarResultsMatch = { link = 'Search' },
-      GrugFarPreview = { link = 'Search' },
 
       GrugFarResultsAddIndicator = { fg = palette.green },
       GrugFarResultsChangeIndicator = { fg = palette.yellow },

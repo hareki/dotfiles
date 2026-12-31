@@ -49,7 +49,7 @@ local override_stacks = {}
 --- order keeps the newest remaining one active, or restores the buffer's own mapping
 --- @param buf integer
 --- @param maps { [1]: string | string[], [2]: string, [3]: string | function, [4]: vim.keymap.set.Opts }[] Mode(s), lhs, rhs and opts of each override
---- @return fun() release Undoes every override of this call; later calls are no-ops
+--- @return fun() release Undoes every override of this call; call it once
 local function override_buf_keymaps(buf, maps)
   --- @type { key: string, mode: string, lhs: string, layer: utils.popup.KeymapLayer }[]
   local pushed = {}
@@ -71,13 +71,7 @@ local function override_buf_keymaps(buf, maps)
     end
   end
 
-  local released = false
   return function()
-    if released then
-      return
-    end
-    released = true
-
     for _, entry in ipairs(pushed) do
       local stack = override_stacks[entry.key]
       local was_active = stack.layers[#stack.layers] == entry.layer

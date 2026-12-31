@@ -72,16 +72,15 @@ function M.float(size)
   return { width = width, height = height, col = col, row = row }
 end
 
---- @class utils.ui.layout.WinConfigFn
+--- @class utils.ui.layout.SizeFn
 --- @field width  fun(): integer
 --- @field height fun(): integer
---- @field col    fun(): integer
---- @field row    fun(): integer
 
---- Like M.float, but function-valued, so consumers size and center floats at open time, after
---- any terminal resize (Snacks can't take callable max_width/max_height, so set no max fields)
+--- M.float's size for a Snacks window, which centers itself: function-valued, so it is resolved at
+--- open time, after any terminal resize (Snacks can't take callable max_width/max_height, so set no
+--- max fields)
 --- @param size config.size.FloatPreset
---- @return utils.ui.layout.WinConfigFn config Window config resolved per call
+--- @return utils.ui.layout.SizeFn config Size resolved per call
 function M.float_fn(size)
   return {
     width = function()
@@ -90,18 +89,12 @@ function M.float_fn(size)
     height = function()
       return M.float(size).height
     end,
-    col = function()
-      return M.float(size).col
-    end,
-    row = function()
-      return M.float(size).row
-    end,
   }
 end
 
 --- Like M.float_fn, for a snacks picker layout: 2 more cells, as its size counts inner borders
 --- @param size config.size.FloatPreset
---- @return utils.ui.layout.WinConfigFn config Window config resolved per call
+--- @return utils.ui.layout.SizeFn config Size resolved per call
 function M.picker_fn(size)
   local config = M.float_fn(size)
 
@@ -112,8 +105,6 @@ function M.picker_fn(size)
     height = function()
       return config.height() + 2
     end,
-    col = config.col,
-    row = config.row,
   }
 end
 

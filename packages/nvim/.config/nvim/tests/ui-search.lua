@@ -71,12 +71,9 @@ t.test('terminal windows hide search matches, every other window keeps them', fu
   t.buffer(nil, { 'needle in a haystack' })
   local file_win = vim.api.nvim_get_current_win()
 
-  vim.cmd('botright new')
+  vim.cmd('botright split')
   local term_win = vim.api.nvim_get_current_win()
-  local term_buf = vim.api.nvim_get_current_buf()
-  t.cleanup(function()
-    pcall(vim.api.nvim_buf_delete, term_buf, { force = true })
-  end)
+  local term_buf = t.buffer()
   vim.fn.jobstart({ 'printf', 'needle in a haystack' }, { term = true })
   t.wait_for(function()
     return vim.api.nvim_buf_get_lines(term_buf, 0, 1, false)[1] == 'needle in a haystack'

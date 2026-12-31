@@ -1,5 +1,5 @@
 --- 'winhighlight' redirects that come and go on a window, beside its own. Not nvim_win_set_hl_ns,
---- which turns 'winhighlight' off, nor Snacks.util.winhl or opt_local:append, which reorder them
+--- which turns 'winhighlight' off, nor Snacks.util.winhl, which reorders them
 --- @class utils.ui.winhighlight
 local M = {}
 
@@ -14,11 +14,14 @@ function M.set(win, redirects, enabled)
     return
   end
 
-  -- `+=` and `-=` keep the window's own redirects, like a Snacks float's (zen, a picker preview);
-  -- `:set` would also write the global value, which a float opened from the window copies
-  vim.api.nvim_win_call(win, function()
-    vim.cmd.setlocal(string.format('winhighlight%s=%s', enabled and '+' or '-', redirects))
-  end)
+  -- Appending and removing keep the window's own redirects, like a Snacks float's (zen, a picker
+  -- preview); without `scope` the global value would change too, which a float opened from the
+  -- window copies
+  vim.api.nvim_set_option_value('winhighlight', redirects, {
+    win = win,
+    scope = 'local',
+    operation = enabled and 'append' or 'remove',
+  })
 end
 
 return M

@@ -66,14 +66,17 @@ function M.follow_focus()
     group = group,
     callback = function()
       -- Neovim has just restored the mode window's values (a float's `style = 'minimal'`, the full
-      -- line on a terminal focus has left since), and skipped any window entered during the mode
-      local current = vim.api.nvim_get_current_win()
-      for _, win in ipairs(vim.api.nvim_list_wins()) do
-        if win ~= current and vim.bo[vim.api.nvim_win_get_buf(win)].buftype == 'terminal' then
-          M.set_cursorline(false, win)
+      -- line on a terminal focus has left since), and skipped any window entered during the mode.
+      -- Scheduled: the event's current window is the terminal's own, wherever focus has gone
+      vim.schedule(function()
+        local current = vim.api.nvim_get_current_win()
+        for _, win in ipairs(vim.api.nvim_list_wins()) do
+          if win ~= current and vim.bo[vim.api.nvim_win_get_buf(win)].buftype == 'terminal' then
+            M.set_cursorline(false, win)
+          end
         end
-      end
-      M.focus()
+        M.focus()
+      end)
     end,
   })
 

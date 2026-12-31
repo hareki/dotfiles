@@ -90,9 +90,6 @@ t.test("a miss formats the line's other uncached diagnostics of its source at on
   local cli = fake_cli()
   local buf = t.buffer('typescript', { 'const a: string = 1', 'const b: number = ""' })
   local ns = vim.api.nvim_create_namespace('tests.pretty-ts-errors')
-  t.cleanup(function()
-    vim.diagnostic.reset(ns, buf)
-  end)
   local stored = {}
   for _, entry in ipairs({
     { 'batch one', 'ts', 0 },

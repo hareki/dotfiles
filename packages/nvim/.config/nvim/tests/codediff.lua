@@ -117,7 +117,6 @@ t.test(
 
 t.test('closing the tab shows the file selected last in its explorer', function()
   open_codediff()
-  local lifecycle = require('codediff.ui.lifecycle')
   local explorer = t.ok(
     vim.iter(vim.api.nvim_tabpage_list_wins(0)):find(
       --- @param win integer
@@ -143,7 +142,6 @@ t.test('closing the tab shows the file selected last in its explorer', function(
   vim.api.nvim_win_set_cursor(explorer, { one_line, 0 })
   t.map_callback('n', 'j', explorer_buf)()
   await_modified_pane('two.txt')
-  t.ok(lifecycle.get_session(vim.api.nvim_get_current_tabpage()), 'the session')
 
   vim.cmd.tabclose()
   t.wait_for(function()

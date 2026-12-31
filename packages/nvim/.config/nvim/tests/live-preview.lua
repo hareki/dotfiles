@@ -156,26 +156,18 @@ t.test('a previewable file starts the preview of its path', function()
   )
 end)
 
-t.test('a file it cannot preview warns instead', function()
-  local starts, warnings = preview('plain.txt')
+for _, case in ipairs({
+  { name = 'a file it cannot preview warns instead', node = 'plain.txt' },
+  { name = 'a folder warns instead, whatever its name ends in', node = 'docs.md' },
+  { name = 'a link to a folder warns too', node = 'linked.md' },
+}) do
+  t.test(case.name, function()
+    local starts, warnings = preview(case.node)
 
-  t.eq(#starts, 0, 'no start')
-  t.eq(#warnings, 1, 'one warning')
-end)
-
-t.test('a folder warns instead, whatever its name ends in', function()
-  local starts, warnings = preview('docs.md')
-
-  t.eq(#starts, 0, 'no start')
-  t.eq(#warnings, 1, 'one warning')
-end)
-
-t.test('a link to a folder warns too', function()
-  local starts, warnings = preview('linked.md')
-
-  t.eq(#starts, 0, 'no start')
-  t.eq(#warnings, 1, 'one warning')
-end)
+    t.eq(#starts, 0, 'no start')
+    t.eq(#warnings, 1, 'one warning')
+  end)
+end
 
 t.test('a row of a files list in Trouble starts the preview of its file', function()
   local open = from_picker(function()
@@ -206,9 +198,6 @@ end)
 
 t.test('a directory row of a diagnostics list in Trouble warns instead', function()
   local ns = vim.api.nvim_create_namespace('tests.live-preview')
-  t.cleanup(function()
-    vim.diagnostic.reset(ns)
-  end)
   for _, name in ipairs({ 'guides/one.md', 'guides/two.md' }) do
     local buf = t.file(name, { '# Guide' })
     vim.diagnostic.set(ns, buf, { { lnum = 0, col = 0, message = 'checked' } })

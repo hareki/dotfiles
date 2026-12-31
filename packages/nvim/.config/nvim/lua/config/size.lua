@@ -4,7 +4,7 @@
 --- @field HEIGHT number
 --- @field WIDTH number
 
---- @alias config.size.FloatPreset 'lg' | 'vertical_md' | 'vertical_sm' | 'sm' | 'input'
+--- @alias config.size.FloatPreset 'lg' | 'vertical_md' | 'vertical_sm' | 'sm'
 
 --- @class config.size
 local M = {}
@@ -36,13 +36,6 @@ M.float = {
     HEIGHT = 0.35,
     MIN_WIDTH = 60,
     MIN_HEIGHT = 10,
-  },
-
-  input = { -- Fixed size: no screen share, only the minimums
-    WIDTH = 0,
-    HEIGHT = 0,
-    MIN_WIDTH = 60,
-    MIN_HEIGHT = 1,
   },
 }
 

@@ -17,7 +17,7 @@ local function start()
   local calls = t.spy(vim.api, 'nvim_ui_send', function() end)
   rex_resume.setup()
   t.cleanup(function()
-    pcall(vim.api.nvim_del_augroup_by_name, GROUP)
+    vim.api.nvim_del_augroup_by_name(GROUP)
   end)
   return calls
 end

@@ -6,7 +6,6 @@ local t = require('tests.lib.helpers')
 --- Grep the boot's cwd for `search` and send the results to Trouble with the picker's <C-t>
 --- @param search string
 --- @param count integer The matches to wait for
---- @return integer win The Trouble list
 local function grep_to_trouble(search, count)
   local picker = t.open_picker(
     function()
@@ -20,7 +19,6 @@ local function grep_to_trouble(search, count)
   )
 
   t.map_callback('i', '<C-t>', picker.input.win.buf)()
-  return t.await_trouble()
 end
 
 --- The highlights the screen draws two texts of a row with, nil until `win` shows the row
@@ -63,7 +61,9 @@ t.test('rows of every language keep their treesitter highlights', function()
   t.write('notes.lua', { 'local needle = 42' })
   t.write('notes.md', { 'a needle in `code`' })
 
-  local win = grep_to_trouble('needle', 2)
+  grep_to_trouble('needle', 2)
+
+  local win = t.await_trouble()
 
   await_distinct(win, 'local needle = 42', 'local', 'needle')
   await_distinct(win, 'a needle in `code`', 'code', 'a needle')
@@ -74,17 +74,23 @@ t.test('a second list sent to the open Trouble list is highlighted too', functio
   -- More rows than the first list: with as many, the rows draw from the first list's trees
   t.write('second.lua', { 'local second = 2', 'local second_too = 3' })
 
-  local win = grep_to_trouble('first', 1)
+  grep_to_trouble('first', 1)
+
+  local win = t.await_trouble()
   await_distinct(win, 'local first = 1', 'local', 'first')
 
-  win = grep_to_trouble('second', 2)
+  grep_to_trouble('second', 2)
+
+  win = t.await_trouble()
   await_distinct(win, 'local second = 2', 'local', 'second')
 end)
 
 t.test('e on a grep row jumps to its match, as <CR> does', function()
   t.write('jump.lua', { 'local before = 1', 'local target = 2' })
 
-  local win = grep_to_trouble('target', 1)
+  grep_to_trouble('target', 1)
+
+  local win = t.await_trouble()
   t.focus_trouble_row(win, 'local target = 2')
   t.press('e')
 
@@ -98,9 +104,6 @@ end)
 t.test('<CR> in the preview jumps from the list it previews, with another list open', function()
   t.tab()
   local ns = vim.api.nvim_create_namespace('tests.diagnostics-trouble')
-  t.cleanup(function()
-    vim.diagnostic.reset(ns)
-  end)
   local buf = t.file('flagged.lua', { 'local flagged = 1' })
   vim.diagnostic.set(ns, buf, { { lnum = 0, col = 0, message = 'flagged' } })
 
@@ -114,17 +117,7 @@ t.test('<CR> in the preview jumps from the list it previews, with another list o
   vim.cmd.vsplit()
   local grep_main = vim.api.nvim_get_current_win()
   t.write('jump.lua', { 'local before = 1', 'local target = 2' })
-  local picker = t.open_picker(
-    function()
-      Snacks.picker.grep({ search = 'target' })
-    end,
-    'grep',
-    function(grep)
-      return #grep:items() == 1
-    end,
-    'grep to list the target'
-  )
-  t.map_callback('i', '<C-t>', picker.input.win.buf)()
+  grep_to_trouble('target', 1)
   local grep_win = t.await(function()
     for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
       local filetype = vim.bo[vim.api.nvim_win_get_buf(win)].filetype

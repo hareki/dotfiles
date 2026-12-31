@@ -139,15 +139,10 @@ function M.float_geometry()
 end
 
 --- Give the float tree its geometry, after the preview choice or the screen size changed
+--- @param tree_win integer
 --- @return nil
-local function reshape()
+local function reshape(tree_win)
   if state.position ~= 'float' then
-    return
-  end
-
-  local tree_win = api.tree.winid()
-
-  if tree_win == nil then
     return
   end
 
@@ -159,12 +154,13 @@ end
 --- Re-apply the tree geometry to the screen size, tracking resizes like the Snacks floats do
 --- @return nil
 function M.resize()
-  if not api.tree.is_visible() then
+  local tree_win = api.tree.winid()
+  if not tree_win then
     return
   end
 
   if state.position == 'float' then
-    reshape()
+    reshape(tree_win)
   else
     api.tree.resize()
   end
@@ -187,7 +183,8 @@ end
 --- @param force_state boolean | nil Force specific state (true=open, false=close, nil=toggle)
 --- @return nil
 function M.toggle_preview(force_state)
-  if not api.tree.winid() then
+  local tree_win = api.tree.winid()
+  if not tree_win then
     return
   end
 
@@ -198,7 +195,7 @@ function M.toggle_preview(force_state)
   end
 
   -- Before the preview opens: it is placed below the tree
-  reshape()
+  reshape(tree_win)
   sync_preview()
 end
 
@@ -228,7 +225,7 @@ function M.toggle()
     return
   end
 
-  if state.position ~= 'float' and not api.tree.is_visible() then
+  if not api.tree.is_visible() then
     switch_position('float')
   end
 

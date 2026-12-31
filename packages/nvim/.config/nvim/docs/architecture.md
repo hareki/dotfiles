@@ -86,7 +86,7 @@ Tools elsewhere in the dotfiles reach into nvim through an **entry point**, in f
 
 Rex also starts a bare `nvim` again after a server restart, but only while the command `core/auto-session/rex-resume.lua` reports is the one the Rex config's `features/resume-rules.lua` trusts.
 
-Renaming or moving one of these modules or keys breaks a tool outside nvim. `tests/entry-points.lua` names each one and checks it the way its caller does, so it fails first.
+Renaming or moving one of these modules or keys breaks a tool outside nvim. `tests/entry-points.lua` names each one, except the modules lazygit's diff renderer reads, and checks it the way its caller does, so it fails first.
 
 ## Cross-cutting pieces
 

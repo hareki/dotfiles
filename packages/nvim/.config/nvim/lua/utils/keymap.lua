@@ -11,13 +11,7 @@ function M.buf_mapper(buf, opts)
   base.prefix = nil
 
   return function(mode, lhs, rhs, desc)
-    if type(lhs) == 'string' then
-      lhs = { lhs }
-    end
-    local keymap_opts = vim.tbl_extend('force', base, { desc = prefix .. desc })
-    for _, key in ipairs(lhs) do
-      vim.keymap.set(mode, key, rhs, keymap_opts)
-    end
+    vim.keymap.set(mode, lhs, rhs, vim.tbl_extend('force', base, { desc = prefix .. desc }))
   end
 end
 

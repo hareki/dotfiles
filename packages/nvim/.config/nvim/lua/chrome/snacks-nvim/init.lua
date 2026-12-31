@@ -35,7 +35,8 @@ return {
     },
 
     styles = {
-      input = UI.layout.float_fn('input'),
+      -- `false` has Snacks center it, where the style's own row pins it near the top
+      input = { row = false },
       zen = vim.tbl_extend('force', UI.layout.float_fn('vertical_md'), {
         -- transparent = false drops winblend, so the backdrop is opaque and hides the window behind
         -- the float outright instead of dimming it; zen.lua anchors its geometry to that window

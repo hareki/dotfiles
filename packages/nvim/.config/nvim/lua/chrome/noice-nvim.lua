@@ -3,8 +3,11 @@
 -- APIs nightly deprecates, still called by plugins that support 0.12, which lacks the replacements
 -- TODO: drop an entry once no plugin in ~/.local/share/nvim/lazy calls it
 local MUTED_DEPRECATIONS = {
+  'vim.F.if_nil',
   'vim.uri_from_bufnr',
   'vim.uri_from_fname',
+  'vim.uri_to_bufnr',
+  'vim.uri_to_fname',
   'vim.treesitter.get_captures_at_pos()',
 }
 

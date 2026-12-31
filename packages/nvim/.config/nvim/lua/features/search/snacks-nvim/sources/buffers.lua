@@ -18,7 +18,7 @@ function M.format(item, picker)
     })
   end
 
-  -- Runs per visible row on every render: vim.bo would switch into the autocmd window (~10us)
+  -- getbufvar, since vim.bo raises on a buffer wiped while the picker still lists it
   if item.buf and vim.fn.getbufvar(item.buf, '&modified') == 1 then
     ret[#ret + 1] = { Conf.icons.file_status.MODIFIED, 'ModifiedIndicator' }
   end

@@ -65,6 +65,13 @@ M.DESC_OVERRIDES = {
   ['gc'] = { desc = 'Comment Block', mode = { 'o' } },
   ['<Tab>'] = { desc = 'Next Snippet Placeholder', mode = { 'i', 's' } },
   ['<S-Tab>'] = { desc = 'Previous Snippet Placeholder', mode = { 'i', 's' } },
+
+  -- $VIMRUNTIME/plugin/matchit.lua
+  ['%'] = { desc = 'Cycle Within Matching Group', mode = { 'n', 'x', 'o' } },
+  ['g%'] = { desc = 'Cycle Backwards Within Matching Group', mode = { 'n', 'x', 'o' } },
+  ['[%'] = { desc = 'Previous Unmatched Group', mode = { 'n', 'x', 'o' } },
+  [']%'] = { desc = 'Next Unmatched Group', mode = { 'n', 'x', 'o' } },
+  ['a%'] = { desc = 'Around Matching Group', mode = { 'x' } },
 }
 
 --- Descs for Neovim's buffer-local maps (normal mode unless `mode` lists others), keyed by its own

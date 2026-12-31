@@ -80,15 +80,4 @@ function M.skip_conceal_passes()
   end
 end
 
---- Hiding or showing a line (a code fence) moves no topline, so no WinScrolled refreshes the bar
---- satellite.nvim measured, and a float that now fits keeps it; never loads the plugin
---- @param ctx render.md.on.render.Context render-markdown's `on.render` and `on.clear` argument
---- @return nil
-function M.refresh_scrollbar(ctx)
-  local visible = package.loaded['satellite.visible']
-  if visible then
-    visible.refresh_if_changed(ctx.win)
-  end
-end
-
 return M

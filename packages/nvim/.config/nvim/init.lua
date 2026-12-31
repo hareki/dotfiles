@@ -1,5 +1,8 @@
 -- Startup code runs once, so tracing it costs more than it saves
 jit.off()
+-- Past its default of 1000 traces LuaJIT flushes every compiled one and starts over, which takes
+-- only a second or two of editing
+jit.opt.start('maxtrace=8000')
 vim.api.nvim_create_autocmd('VimEnter', {
   group = vim.api.nvim_create_augroup('config.autocmds.boot-jit', { clear = true }),
   once = true,
@@ -33,8 +36,6 @@ vim.api.nvim_create_autocmd('User', {
     -- Before config.keymaps: the retitle matches Neovim's global maps by key alone
     builtin_keymaps.setup()
     require('config.keymaps')
-    -- Kept off the startup path, see disabled_plugins in config/lazy/init.lua
-    vim.cmd.packadd('matchit')
   end,
 })
 

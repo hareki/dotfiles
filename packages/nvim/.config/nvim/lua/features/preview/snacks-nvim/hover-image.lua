@@ -25,14 +25,7 @@ end
 --- @return string?
 local function hover_src_from_text(text)
   local out = hover_path(text, 'mmd')
-  if vim.fn.filereadable(out) == 1 then
-    return out
-  end
-
-  local fd = io.open(out, 'wb')
-  if fd then
-    fd:write(text)
-    fd:close()
+  if vim.fn.filereadable(out) == 1 or vim.fn.writefile(text, out, 'S') == 0 then
     return out
   end
 end

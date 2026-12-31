@@ -14,7 +14,7 @@ local FILTERED_DESCRIPTIONS = {
 --- Query spec descriptions from which-key mappings
 --- @param lhs string
 --- @param mode string
---- @param buf? number
+--- @param buf integer 0 for a global map
 --- @return string? desc
 local function query_spec_desc(lhs, mode, buf)
   local wk_config = require('which-key.config')
@@ -26,7 +26,7 @@ local function query_spec_desc(lhs, mode, buf)
   for _, mapping in ipairs(wk_config.mappings) do
     if
       mapping.mode == mode
-      and (buf == nil or buf == 0 or mapping.buffer == buf)
+      and (buf == 0 or mapping.buffer == buf)
       and normkey(mapping.lhs) == lhs
     then
       return mapping.desc

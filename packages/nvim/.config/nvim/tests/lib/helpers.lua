@@ -243,7 +243,6 @@ end
 --- Open a small float on a scratch buffer over the editor, gone with its buffer when the test ends
 --- @param enter? boolean Focus it; by default the current window stays current
 --- @return integer win
---- @return integer buf
 function M.float(enter)
   local buf = vim.api.nvim_create_buf(false, true)
   wipe_after(buf)
@@ -254,7 +253,7 @@ function M.float(enter)
     width = 10,
     height = 1,
   })
-  return win, buf
+  return win
 end
 
 --- The map on lhs: `buf`'s own when given, else the global one

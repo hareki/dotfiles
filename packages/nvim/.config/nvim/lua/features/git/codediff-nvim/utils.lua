@@ -57,7 +57,7 @@ local function take_focus_target(tabpage)
     return
   end
 
-  -- modified_path is not reliably absolute, so resolve it against the session's git_root
+  -- CodeDiffFileSelect gives the path relative to the session's git_root
   local lifecycle = require('codediff.ui.lifecycle')
   local ctx = lifecycle.get_git_context(tabpage)
   local git_root = ctx and ctx.git_root

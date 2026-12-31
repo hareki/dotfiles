@@ -32,9 +32,9 @@ local function fake_ffprobe()
 end
 
 --- @param probe table ffprobe's JSON report
---- @return vim.SystemCompleted
+--- @return { stdout: string } result
 local function reported(probe)
-  return { code = 0, signal = 0, stdout = vim.json.encode(probe), stderr = '' }
+  return { stdout = vim.json.encode(probe) }
 end
 
 --- Edit an audio file under the boot's cwd, its bytes not audio at all

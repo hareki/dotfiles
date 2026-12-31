@@ -200,12 +200,11 @@ t.test('the conflict highlights follow the cursor in and out of the region', fun
 
   -- A buffer swap in the window takes them off; coming back, nvim restores the cursor after
   -- BufEnter, and the CursorMoved it then fires puts them on
-  local other = t.buffer()
+  t.buffer()
   t.eq(vim.wo[win].winhighlight, '', 'with another buffer in the window')
   vim.api.nvim_set_current_buf(buf)
   vim.api.nvim_exec_autocmds('CursorMoved', { buf = buf })
   t.eq(vim.wo[win].winhighlight, CONFLICT_WINHL, 'back on the conflicted buffer')
-  vim.api.nvim_buf_delete(other, { force = true })
 
   -- Leaving the window takes them off too, and refocusing it puts them back on the next tick
   local split = split_other()
@@ -270,7 +269,6 @@ t.test('the conflict highlights stay on across its ||||||| and ======= lines', f
         string.format('%s line %d, %s', name, line, text)
       )
     end
-    resolve(buf)
   end
 end)
 
@@ -288,7 +286,6 @@ t.test('a buffer Detected while another is current gets its highlights on entry'
   t.wait_for(function()
     return vim.wo[win].winhighlight == CONFLICT_WINHL
   end, 'the highlights after entering it')
-  resolve(buf)
 end)
 
 t.test('Resolved deletes only the conflict maps, whatever state the buffer is in', function()
@@ -321,7 +318,6 @@ t.test('Resolved deletes only the conflict maps, whatever state the buffer is in
   end)
   t.eq(buf_rhs(buf, '<leader>co'), nil, 'the handed-back map after a second Resolved')
   t.eq(diagnostics_on(buf), false, 'diagnostics paused by someone else, after a second Resolved')
-  vim.diagnostic.enable(true, { bufnr = buf })
 end)
 
 t.test(
@@ -345,7 +341,6 @@ t.test(
       'the maps after the second Detected'
     )
     t.eq(diagnostics_on(buf), false, 'diagnostics after the second Detected')
-    resolve(buf)
   end
 )
 
@@ -386,10 +381,9 @@ t.test('the statusline flags the current conflicted buffer, then counts it from 
   detected(buf)
   await_statusline(UNMERGED_ICON, true, 'the icon for the current buffer')
 
-  local other = t.file('status-other.txt', { 'clean' })
+  t.file('status-other.txt', { 'clean' })
   await_statusline(UNMERGED_ICON .. ' 1', true, 'the count of other conflicted buffers')
 
   resolve(buf)
   await_statusline(UNMERGED_ICON, false, 'the icon to go after Resolved')
-  vim.api.nvim_buf_delete(other, { force = true })
 end)

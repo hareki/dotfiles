@@ -1,5 +1,3 @@
-local icons = require('config.icons')
-local layout = require('utils.ui.layout')
 local popup = require('utils.popup')
 
 --- @class features.diagnostics.hl-at-cursor.utils
@@ -49,7 +47,7 @@ local function open_popup(lines, row0, col0)
     row = 1,
     col = 1,
     width = math.max(28, maxw + 2),
-    height = math.min(#lines, layout.inline_max_height()),
+    height = math.min(#lines, UI.layout.inline_max_height()),
     style = 'minimal',
     border = 'rounded',
     title = string.format(' Highlights (%d, %d) ', row0 + 1, col0 + 1),
@@ -86,7 +84,7 @@ function M.show()
         return string.format(
           '- `@%s` %s `%s`',
           capture.capture,
-          icons.misc.ARROW,
+          Conf.icons.misc.ARROW,
           capture.hl_group_link
         )
       end, items.treesitter),
