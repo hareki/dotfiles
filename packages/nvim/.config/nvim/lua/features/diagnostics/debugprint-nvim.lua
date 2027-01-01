@@ -70,16 +70,9 @@ return {
     },
 
     opts = function()
-      local js_like = {
-        left = 'console.log("',
-        right = '")',
-        mid_var = '", ',
-        right_var = ')',
-      }
-
       local filetypes = {}
       for _, ft in ipairs(Conf.filetypes.JS_ALL) do
-        filetypes[ft] = js_like
+        filetypes[ft] = { left = 'console.log("' } -- The plugin's is console.warn
       end
 
       return {

@@ -80,16 +80,12 @@ end
 --- @return nil
 local function open_float(notif)
   local opened = open_buffer(notif)
-  local width = math.min(opened.width, UI.layout.inline_max_width())
-  local height = math.min(opened.height, UI.layout.inline_max_height())
-  local col, row = UI.layout.center(width, height)
-
   local win = vim.api.nvim_open_win(opened.buffer, true, {
     relative = 'editor',
-    width = width,
-    height = height,
-    col = col,
-    row = row,
+    width = opened.width,
+    height = opened.height,
+    col = 0,
+    row = 0,
     border = 'rounded',
     style = 'minimal',
   })
@@ -100,7 +96,8 @@ local function open_float(notif)
 
   -- The paint wraps long lines into rows the float lacks, and it can't scroll to the rest of them
   M.fit(win)
-  col, row = UI.layout.center(width, vim.api.nvim_win_get_height(win))
+  local col, row =
+    UI.layout.center(vim.api.nvim_win_get_width(win), vim.api.nvim_win_get_height(win))
   vim.api.nvim_win_set_config(win, { relative = 'editor', col = col, row = row })
 end
 

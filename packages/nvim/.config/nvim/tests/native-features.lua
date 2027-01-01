@@ -1,5 +1,5 @@
--- The features built on Neovim alone (lazy.nvim `virtual` specs and after/ftplugin files): each
--- loads the way its spec says and brings its own options, keys and autocmds
+-- The features built on Neovim alone (lazy.nvim `virtual` specs, after/ftplugin files and
+-- config/autocmds.lua): each loads the way its spec says and brings its own options, keys and autocmds
 
 local t = require('tests.lib.helpers')
 local lazy_config = require('lazy.core.config')
@@ -194,6 +194,26 @@ t.test('the cursor line number takes the color of the mode', function()
   vim.api.nvim_exec_autocmds('ModeChanged', { modeline = false })
   t.eq(vim.api.nvim_get_hl(0, { name = 'CursorLineNr' }).link, UI.mode.group())
   t.ok(vim.api.nvim_get_hl(0, { name = UI.mode.group() }).fg, 'the mode group has no color')
+end)
+
+t.test('the cmdline window keeps its height while a resize equalizes the splits', function()
+  t.tab()
+  local columns, lines = vim.o.columns, vim.o.lines
+  t.cleanup(function()
+    vim.o.columns, vim.o.lines = columns, lines
+  end)
+  vim.cmd.vsplit()
+  local right = vim.api.nvim_get_current_win()
+  local left = vim.fn.win_getid(vim.fn.winnr('h'))
+
+  t.press('q:')
+  t.eq(vim.fn.win_gettype(), 'command', 'the window q: opens')
+  local cmdwin = vim.api.nvim_get_current_win()
+
+  vim.o.columns, vim.o.lines = columns + 40, lines + 20
+  t.eq(vim.api.nvim_win_get_height(cmdwin), vim.o.cmdwinheight, 'its height on a larger screen')
+  local gap = vim.api.nvim_win_get_width(left) - vim.api.nvim_win_get_width(right)
+  t.ok(math.abs(gap) <= 1, 'the splits above it share the new columns')
 end)
 
 t.test('a man page stays out of the buffer list', function()

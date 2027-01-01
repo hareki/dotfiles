@@ -56,11 +56,6 @@ aucmd({ 'VimResized' }, {
       end
     end
 
-    -- Equalizing would stretch an open cmdline window past its 'cmdwinheight'
-    if vim.fn.win_gettype() == 'command' then
-      return
-    end
-
     vim.cmd.wincmd('=')
   end,
 })
@@ -173,10 +168,13 @@ aucmd('FileType', {
   end,
 })
 
--- Switch back to the cmdline with the key that opened the cmdline window ('cedit')
+-- Hold the cmdline window at its 'cmdwinheight' while splits equalize or the screen grows, and
+-- switch back to the cmdline with the key that opened it ('cedit')
 aucmd('CmdwinEnter', {
-  group = augroup('cmdwin-keymaps'),
+  group = augroup('cmdwin'),
   callback = function(event)
+    vim.wo[0][0].winfixheight = true
+
     local map = keymap.buf_mapper(event.buf)
     map({ 'i', 'x', 'n', 's' }, '<C-f>', '<C-c>', 'Exit Command-Line Window Mode')
     map('n', 'q', '<cmd>q!<cr>', 'Quit Command-Line Window')

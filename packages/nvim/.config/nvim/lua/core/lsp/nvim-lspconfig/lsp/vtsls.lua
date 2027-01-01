@@ -82,10 +82,9 @@ return {
             end,
           }, function(f)
             if f and f:find('^Enter new path') then
-              local dir = vim.fs.dirname(fname)
               vim.ui.input({
                 prompt = 'Enter Move Destination:',
-                default = dir:sub(-1) == '/' and dir or dir .. '/',
+                default = vim.fs.dirname(fname) .. '/',
                 completion = 'file',
               }, function(newf)
                 if newf then

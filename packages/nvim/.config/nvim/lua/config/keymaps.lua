@@ -83,11 +83,11 @@ map('x', '>', '>gv', { desc = 'Indent Right' })
 -- the returned keys). They run unmapped, since 'j'/'k' might be remapped for other purposes
 map({ 'n', 'x' }, '<Down>', function()
   return vim.v.count1 == 1 and 'gj' or 'j'
-end, { expr = true, desc = 'Down', silent = true })
+end, { expr = true, desc = 'Down' })
 
 map({ 'n', 'x' }, '<Up>', function()
   return vim.v.count1 == 1 and 'gk' or 'k'
-end, { expr = true, desc = 'Up', silent = true })
+end, { expr = true, desc = 'Up' })
 
 map('n', 'yow', '<cmd>setlocal wrap!<cr>', { desc = 'Toggle Line Wrap' })
 
@@ -100,9 +100,4 @@ map('n', '<C-o>', jumplist('<C-o>'), { expr = true, desc = 'Jumplist Back' })
 map('n', '<C-i>', jumplist('<C-i>'), { expr = true, desc = 'Jumplist Forward' })
 
 -- Buffer (Neovim's own ]b/[b/]B/[B take counts; config/builtin-keymaps.lua titles them)
-map(
-  { 'i', 'x', 'n', 's' },
-  '<A-r>',
-  '<cmd>edit!<cr>',
-  { desc = 'Reload Current Buffer', silent = true }
-)
+map({ 'i', 'x', 'n', 's' }, '<A-r>', '<cmd>edit!<cr>', { desc = 'Reload Current Buffer' })

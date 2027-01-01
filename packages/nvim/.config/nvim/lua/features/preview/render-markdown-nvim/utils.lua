@@ -66,8 +66,8 @@ function M.marks(buf)
   end)
 end
 
---- Neovim finds what each row conceals by re-running the queries on that row, so one height lookup
---- over a long buffer (satellite's) freezes it for seconds. The plugin disables markdown's
+--- Neovim finds what each row conceals by re-running the queries on that row, so each height lookup
+--- over a long buffer (satellite's) stalls it, ~0.2 s at 2000 lines. The plugin disables markdown's
 --- `conceal_lines` patterns, but the query still reports them. A json fence re-arms the pass
 --- @return nil
 function M.skip_conceal_passes()

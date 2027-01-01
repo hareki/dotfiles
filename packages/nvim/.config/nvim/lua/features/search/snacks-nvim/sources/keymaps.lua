@@ -91,7 +91,7 @@ local function format(item)
     desc = k.desc,
   })
   ret[#ret + 1] = { align(icon or '', col_width.icon), hl }
-  ret[#ret + 1] = { align(k.desc or '', desc_width, { align = 'left', truncate = true }) }
+  ret[#ret + 1] = { align(k.desc or '', desc_width, { truncate = true }) }
   ret[#ret + 1] = { ' ' }
 
   local lhs = Snacks.util.normkey(k.lhs)

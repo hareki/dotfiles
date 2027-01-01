@@ -1,11 +1,11 @@
 -- features.preview.render-markdown-nvim on a long file: measuring a rendered buffer's height, as
 -- satellite.nvim does on the first scroll, stays fast. Neovim's own per-row conceal pass is what
--- freezes it, so a new nightly can bring the freeze back with no change here
+-- stalls it, so a new nightly can bring the stall back with no change here
 
 local t = require('tests.lib.helpers')
 
--- Far from both sides: the lookup takes a few ms, and seconds once the per-row pass runs
-local LIMIT_MS = 500
+-- Between the two: the lookup takes 2 to 10 ms, and over 200 once the per-row pass runs
+local LIMIT_MS = 100
 
 --- A markdown file of `count` list items, a json fence on its first screen
 --- @param count integer
@@ -18,7 +18,7 @@ local function long_markdown(count)
   return lines
 end
 
-t.test('a long rendered file is measured without a freeze', function()
+t.test('a long rendered file is measured without a stall', function()
   local buf = t.file('long.md', long_markdown(2000))
   t.wait_for(function()
     return vim.wo.conceallevel > 0

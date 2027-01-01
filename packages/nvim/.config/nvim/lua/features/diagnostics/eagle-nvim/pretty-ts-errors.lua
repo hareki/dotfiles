@@ -6,14 +6,12 @@ local MAX_CACHE_ENTRIES = 512
 
 --- @class features.diagnostics.eagle-nvim.pretty-ts-errors.State
 --- @field cli_unavailable boolean Set on spawn failure so we never re-pay a failed spawn
---- @field cache table<string, string> Markdown by diagnostic key
---- @field cache_size integer Entries in `cache`, wiped with it at MAX_CACHE_ENTRIES
+--- @field cache table<string, string> Markdown by diagnostic key, wiped at MAX_CACHE_ENTRIES
 
 --- @type features.diagnostics.eagle-nvim.pretty-ts-errors.State
 local state = {
   cli_unavailable = false,
   cache = {},
-  cache_size = 0,
 }
 
 --- Read a field of the raw LSP diagnostic that Neovim keeps under user_data.lsp
@@ -47,12 +45,11 @@ local function compute_cache_key(diagnostic)
 end
 
 local function cache_set(key, markdown)
-  if state.cache_size >= MAX_CACHE_ENTRIES then
-    state.cache, state.cache_size = {}, 0
+  if vim.tbl_count(state.cache) >= MAX_CACHE_ENTRIES then
+    state.cache = {}
   end
 
   state.cache[key] = markdown
-  state.cache_size = state.cache_size + 1
 end
 
 -- Strip the first line (the header with links) + a single blank line after it.

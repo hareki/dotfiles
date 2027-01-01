@@ -11,9 +11,7 @@ local t = require('tests.lib.helpers')
 --- @field follow boolean
 --- @field color string? The group MCursor links to
 
--- Waits first, so the CmdAtom autocmds the keys queued have run
 local STATE = [[
-  vim.wait(20)
   local ns = vim.api.nvim_create_namespace('nvim.multicursor')
   local function pos(row, col)
     return string.format('%d:%d', row, col)

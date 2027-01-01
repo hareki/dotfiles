@@ -385,14 +385,7 @@ t.test("the Rex config's resume rule trusts the command nvim reports", function(
     REX_RESUME .. ' sets no resume.trust.nvim'
   )
 
-  t.set(vim.env, 'OSC7577_TOKEN', 'test-token')
-  -- auto-session saves nothing in a headless nvim, unless its own tests' switch is on
-  t.set(vim.env, 'AUTOSESSION_UNIT_TESTING', '1')
-  local reports = t.spy(vim.api, 'nvim_ui_send', function() end)
-  rex_resume.setup()
-  t.cleanup(function()
-    vim.api.nvim_del_augroup_by_name('core.auto-session.rex-resume')
-  end)
+  local reports = t.rex_resume('test-token')
   rex_resume.report()
 
   local encoded =

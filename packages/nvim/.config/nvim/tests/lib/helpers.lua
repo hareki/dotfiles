@@ -493,6 +493,21 @@ function M.open_picker(open, source, ready, msg)
   return M.await_picker(source, ready, msg)
 end
 
+--- Run auto-session's Rex reporter as a boot under a Rex pane would, recording what it sends the UI
+--- @param token string
+--- @return table[] calls Each nvim_ui_send call's arguments
+function M.rex_resume(token)
+  M.set(vim.env, 'OSC7577_TOKEN', token)
+  -- auto-session saves nothing in a headless nvim, unless its own tests' switch is on
+  M.set(vim.env, 'AUTOSESSION_UNIT_TESTING', '1')
+  local calls = M.spy(vim.api, 'nvim_ui_send', function() end)
+  require('core.auto-session.rex-resume').setup()
+  M.cleanup(function()
+    vim.api.nvim_del_augroup_by_name('core.auto-session.rex-resume')
+  end)
+  return calls
+end
+
 --- @return integer? win The open Trouble list
 local function trouble_win()
   for _, win in ipairs(vim.api.nvim_list_wins()) do

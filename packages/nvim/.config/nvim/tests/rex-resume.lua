@@ -8,20 +8,6 @@ local rex_resume = require('core.auto-session.rex-resume')
 local TOKEN = 'test-token-0123456789abcdef'
 local GROUP = 'core.auto-session.rex-resume'
 
---- Run setup as a boot under a Rex pane would, recording what it sends the UI
---- @return table[] calls Each nvim_ui_send call's arguments
-local function start()
-  t.set(vim.env, 'OSC7577_TOKEN', TOKEN)
-  -- auto-session saves nothing in a headless nvim, unless its own tests' switch is on
-  t.set(vim.env, 'AUTOSESSION_UNIT_TESTING', '1')
-  local calls = t.spy(vim.api, 'nvim_ui_send', function() end)
-  rex_resume.setup()
-  t.cleanup(function()
-    vim.api.nvim_del_augroup_by_name(GROUP)
-  end)
-  return calls
-end
-
 --- @param event string
 local function fire(event)
   vim.api.nvim_exec_autocmds(event, { group = GROUP })
@@ -52,7 +38,7 @@ local function is_clear(sequence, msg)
 end
 
 t.test('a bare launch reports `nvim` in its cwd and hides the token', function()
-  local calls = start()
+  local calls = t.rex_resume(TOKEN)
   t.eq(vim.env.OSC7577_TOKEN, nil, 'what nvim starts gets no token')
 
   fire('UIEnter')
@@ -65,7 +51,7 @@ t.test('a bare launch reports `nvim` in its cwd and hides the token', function()
 end)
 
 t.test('a :cd reports the new cwd', function()
-  local calls = start()
+  local calls = t.rex_resume(TOKEN)
   local cwd = vim.fn.getcwd(-1, -1)
   local dir = vim.fs.joinpath(cwd, 'rex-resume-cd')
   vim.fn.mkdir(dir, 'p')
@@ -79,7 +65,7 @@ t.test('a :cd reports the new cwd', function()
 end)
 
 t.test('a :cd into a directory auto-session suppresses clears the record', function()
-  local calls = start()
+  local calls = t.rex_resume(TOKEN)
   local cwd = vim.fn.getcwd(-1, -1)
   t.cleanup(function()
     vim.api.nvim_set_current_dir(cwd)
@@ -91,7 +77,7 @@ t.test('a :cd into a directory auto-session suppresses clears the record', funct
 end)
 
 t.test('a launch reading stdin clears the record', function()
-  local calls = start()
+  local calls = t.rex_resume(TOKEN)
   t.cleanup(function()
     vim.g.in_pager_mode = false
   end)
@@ -103,7 +89,7 @@ t.test('a launch reading stdin clears the record', function()
 end)
 
 t.test('a restored session reports', function()
-  local calls = start()
+  local calls = t.rex_resume(TOKEN)
 
   auto_session.run_cmds('post_restore', 'a session')
   t.eq(#calls, 1, 'the spec hooks the report to post_restore_cmds')
@@ -113,7 +99,7 @@ end)
 t.test(
   'a resume from suspend reports again, taking the pane back from what ran meanwhile',
   function()
-    local calls = start()
+    local calls = t.rex_resume(TOKEN)
 
     fire('VimResume')
     t.eq(#calls, 1, 'one report on the way back')

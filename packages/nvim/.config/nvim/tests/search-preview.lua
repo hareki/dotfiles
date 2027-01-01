@@ -140,7 +140,7 @@ t.test('render-markdown paints the markdown preview of a picker', function()
   end, 'markdown_preview')
 
   local ns = vim.api.nvim_create_namespace('render-markdown.nvim')
-  t.await(function()
+  t.wait_for(function()
     local buf = vim.api.nvim_win_get_buf(picker.preview.win.win)
     return vim.bo[buf].filetype == 'markdown.snacks_picker_preview'
       and #vim.api.nvim_buf_get_extmarks(buf, ns, 0, -1, {}) > 0
