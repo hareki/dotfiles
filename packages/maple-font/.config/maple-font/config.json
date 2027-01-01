@@ -1,0 +1,5 @@
+{
+  "use_hinted": false,
+  "nerd_font": { "enable": true },
+  "feature_freeze": { "cv01": "enable" }
+}
