@@ -187,8 +187,9 @@ rebased_locally() {
 
 typeset -A want_line want_state
 # expect <n> <line in run 1> <state after it> [<line in run 2> [<state after it>]]: puts the fork in
-# the listing, with its report line past "<n>: ", and its state (see state). Without a line for run 2, it reports what
-# run 1 did, and without a state after it, it must leave the fork's repos exactly as run 1 did
+# the listing, with its report line past "<n>: ", and its state (see state). Without a line for run
+# 2, it reports what run 1 did, and without a state after it, it must leave the fork's repos exactly
+# as run 1 did
 expect() {
   gh_forks+=($1)
   want_line[1/$1]=$2 want_state[1/$1]=$3 want_line[2/$1]=${4-$2}
@@ -217,6 +218,16 @@ report() {
   print -rl -- '' '======== Syncing forks of hareki ========'
   for n in $gh_forks; do
     print -r -- "$n: $want_line[$1/$n]"
+  done
+}
+
+# outcomes <run> <phrase>: the forks whose line in <run> starts with <phrase>, as the run's end
+# lists them: their URL, with the rest of that line
+outcomes() {
+  local n
+  for n in $gh_forks; do
+    [[ $want_line[$1/$n] != $2* ]] \
+      || print -r -- "  https://github.com/hareki/$n: ${want_line[$1/$n]#*, }"
   done
 }
 
@@ -698,26 +709,6 @@ expect release-none 'failed, up/release-none has no stable release' 'github=u1 f
 
 # --- Run 1, side by side as a real run goes
 
-# The same in both runs
-conflicts='
-==> Rebase conflicts, finish them in the clone and force-push, or add the fork to the ignore list:
-  https://github.com/hareki/conflict: rebasing in ~/repos/conflict
-  https://github.com/hareki/conflict-other: not rebased, main not checked out
-  https://github.com/hareki/conflict-dirty: not rebased, local changes
-  https://github.com/hareki/conflict-rebasing: rebasing in ~/repos/conflict-rebasing
-  https://github.com/hareki/conflict-unpushed: unpushed rebase in ~/repos/conflict-unpushed
-  https://github.com/hareki/conflict-moved: unpushed rebase in ~/repos/conflict-moved
-  https://github.com/hareki/conflict-skipped: unpushed rebase in ~/repos/conflict-skipped
-  https://github.com/hareki/conflict-merged: unpushed rebase in ~/repos/conflict-merged
-  https://github.com/hareki/conflict-diverged: not pulled, diverged from origin/main'
-# These two are pulled in run 1 only
-for n in behind stale; do
-  pulled+="
-  https://github.com/hareki/conflict-$n: pulled main in ~/repos/conflict-$n, rebasing in ~/repos/conflict-$n"
-  settled+="
-  https://github.com/hareki/conflict-$n: rebasing in ~/repos/conflict-$n"
-done
-
 wait
 run_sync 1
 t_eq 'run 1: exit status' $rc 1
@@ -725,24 +716,12 @@ t_eq 'run 1: Ctrl-C reaches a sync' "$(<$root/ignored)" ''
 t_unordered 'run 1: stdout, a line per fork, the synced forks and the tally' "$(plain $root/1.out)" "$(report 1)
 
 ==> Synced with upstream:
-  https://github.com/hareki/rebase: pulled main in ~/repos/rebase
-  https://github.com/hareki/rebase-other: pulled main in ~/repos/rebase-other
-  https://github.com/hareki/rebase-dirty: not pulled, local changes
-  https://github.com/hareki/rebase-cleaned: not pulled, local changes
-  https://github.com/hareki/rebase-ahead: not pulled, diverged from origin/main
-  https://github.com/hareki/ff: pulled main in ~/repos/ff
-  https://github.com/hareki/absorbed: pulled main in ~/repos/absorbed
-  https://github.com/hareki/orphan: pulled main in ~/repos/orphan
-  https://github.com/hareki/uncloned: cloned to ~/repos/uncloned, pulled main in ~/repos/uncloned
-  https://github.com/hareki/release-back: pulled main in ~/repos/release-back
-  https://github.com/hareki/release-reset: pulled main in ~/repos/release-reset
-  https://github.com/hareki/release-ahead: not pulled, diverged from origin/main
-  https://github.com/hareki/release-tagged: pulled main in ~/repos/release-tagged
-  https://github.com/hareki/release-branched: pulled main in ~/repos/release-branched
+$(outcomes 1 synced)
 
 ==> 14 synced, 3 up to date, 1 ignored, 12 conflicting, 7 failed, 1 cloned, 12 pulled, 5 not pulled, 5 rebasing, 4 unpushed, 2 not rebased"
-t_unordered 'run 1: stderr, the conflicts, failures and clones not pulled' "$(plain $root/1.err)" "$conflicts$pulled
-  https://github.com/hareki/release-conflict: rebasing in ~/repos/release-conflict
+t_unordered 'run 1: stderr, the conflicts, failures and clones not pulled' "$(plain $root/1.err)" "
+==> Rebase conflicts, finish them in the clone and force-push, or add the fork to the ignore list:
+$(outcomes 1 'rebase conflict')
 
 ==> Failed to sync:
   upstream-gone: fatal: '$root/remote/up/upstream-gone.git' does not appear to be a git repository
@@ -798,22 +777,22 @@ t_eq 'uncloned: cloned with an SSH origin and an HTTPS upstream' \
   "$(in_clone uncloned config remote.origin.url) $(in_clone uncloned config remote.upstream.url)" \
   'git@gh-personal:hareki/uncloned.git https://github.com/up/uncloned.git'
 
-# --- Run 2, on what run 1 left, but for rebase-cleaned's changes and the lease fork's listing. One
-# fork at a time, so its reports come in listing order
+# --- Run 2, on what run 1 left, but for rebase-cleaned's changes and the lease fork's listing
 
 in_clone rebase-cleaned checkout -q -- shared.txt
 unset 'gh_pinned[lease]'
 
-run_sync 2 -j 1
+run_sync 2 -j 12
 t_eq 'run 2: exit status' $rc 1
-t_lines 'run 2: stdout, a line per fork, the synced forks and the tally' "$(plain $root/2.out)" "$(report 2)
+t_unordered 'run 2: stdout, a line per fork, the synced forks and the tally' "$(plain $root/2.out)" "$(report 2)
 
 ==> Synced with upstream:
-  https://github.com/hareki/lease: pulled main in ~/repos/lease
+$(outcomes 2 synced)
 
 ==> 1 synced, 17 up to date, 1 ignored, 12 conflicting, 6 failed, 2 pulled, 4 not pulled, 5 rebasing, 4 unpushed, 2 not rebased"
-t_lines 'run 2: stderr, the conflicts, failures and clones not pulled' "$(plain $root/2.err)" "$conflicts$settled
-  https://github.com/hareki/release-conflict: rebasing in ~/repos/release-conflict
+t_unordered 'run 2: stderr, the conflicts, failures and clones not pulled' "$(plain $root/2.err)" "
+==> Rebase conflicts, finish them in the clone and force-push, or add the fork to the ignore list:
+$(outcomes 2 'rebase conflict')
 
 ==> Failed to sync:
   upstream-gone: fatal: '$root/remote/up/upstream-gone.git' does not appear to be a git repository

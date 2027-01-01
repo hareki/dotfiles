@@ -258,14 +258,6 @@ t_lines 'build <target>: builds it again' "$rc $(<$calls)" "0 $(recipe atuin)"
 cd $top
 build_all 'build <target>: up to date for build all' 0
 
-# atuin builds with every default feature when its manifest can't tell which there are
-unreadable=1
-cd $REPOS_DIR/atuin
-run 1 atuin
-t_lines 'build atuin: all features without a readable manifest' "$rc $(<$calls)" "0 $(recipe atuin)"
-unreadable=
-cd $top
-
 # ...unless it built uncommitted changes, or failed
 print local >>$REPOS_DIR/atuin/src.txt
 cd $REPOS_DIR/atuin
@@ -279,6 +271,14 @@ t_lines 'build <target>: a failed build' "$rc $(<$calls)"$'\n'"$(<$top/err)" \
 broken=()
 cd $top
 build_all 'build <target>: uncommitted changes and a failure leave it due' 0 atuin=built eza=built
+
+# atuin builds with every default feature when its manifest can't tell which there are
+unreadable=1
+cd $REPOS_DIR/atuin
+run 1 atuin
+t_lines 'build atuin: all features without a readable manifest' "$rc $(<$calls)" "0 $(recipe atuin)"
+unreadable=
+cd $top
 
 # --- lazygit's version
 
@@ -322,6 +322,10 @@ build_all 'tinycast: a release tagged on both sides' 0 tinycast=built
 t_eq "tinycast: the release tag is upstream's" \
   "$(git -C $REPOS_DIR/tinycast rev-parse v1.0.0)" "$(git -C $top/work/tinycast rev-parse v1.0.0)"
 build_all 'tinycast: the same release again' 0
+
+# A prerelease of the same commit, which git sorts above the release, isn't its version
+git -C $top/work/tinycast tag v1.0.0-beta.1 v1.0.0
+build_all "tinycast: the release's prerelease" 0
 
 # --- The rest of the interface
 

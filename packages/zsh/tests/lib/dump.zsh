@@ -53,7 +53,8 @@ _zt_dump() {
     for name in ${(ok)parameters[(R)*export*]}; do
       case $name in
         (_|ZDOTDIR|ZT_*) ;;
-        (*KEY*|*TOKEN*|*SECRET*|*PASSWORD*) print -r -- "$name=<redacted>" ;;
+        # By name only, bar a scratch boot's dummy: a real value never leaves the shell
+        (*KEY*|*TOKEN*|*SECRET*|*PASSWORD*) print -r -- "$name=${${(M)${(P)name}:#dummy}:-<redacted>}" ;;
         (ATUIN_SESSION|REX_BLOCK|SSH_AUTH_SOCK) print -r -- "$name=<random>" ;;
         (*) print -r -- "$name=${(P)name}" ;;
       esac

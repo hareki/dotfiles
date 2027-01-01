@@ -53,7 +53,8 @@ functions load on their first call.
 
 - **macOS** with **[Homebrew](https://brew.sh/)** at `/opt/homebrew/`
 - **[Antidote](https://github.com/mattmc3/antidote)** and **[zsh-patina](https://github.com/michel-kraemer/zsh-patina)** from Homebrew
-- **[fzf](https://github.com/junegunn/fzf)**, **[zoxide](https://github.com/ajeetdsouza/zoxide)**, **[atuin](https://github.com/atuinsh/atuin)**, **[eza](https://github.com/eza-community/eza)** and **[worktrunk](https://worktrunk.dev)** (`wt`)
+- **[My fzf fork](https://github.com/hareki/fzf)**, for the `--max-width` in fzf-tab's flags, which a stock fzf rejects
+- **[zoxide](https://github.com/ajeetdsouza/zoxide)**, **[atuin](https://github.com/atuinsh/atuin)**, **[eza](https://github.com/eza-community/eza)** and **[worktrunk](https://worktrunk.dev)** (`wt`)
 - **[mise](https://mise.jdx.dev/)** for the language toolchains
 - **[Nerd Font](https://www.nerdfonts.com/)** for the prompt and eza icons
 
@@ -64,14 +65,15 @@ The config lives in my [dotfiles](https://github.com/hareki/dotfiles), which
 
 <details><summary>Install with Stow</summary>
 
-- Back up your current `~/.zshenv` and `~/.zshrc`
+- Back up your current `~/.zshenv`, `~/.zshrc` and `~/.p10k.zsh`
 - Clone the dotfiles and link the `stow` package, whose ignore list keeps the
-  docs and tests out of `$HOME`, then the `zsh` package:
+  docs and tests out of `$HOME`, then the `zsh` package with `p10k`, the prompt config its
+  `.zshrc` sources:
 
   ```sh
   git clone https://github.com/hareki/dotfiles ~/dotfiles
   stow -d ~/dotfiles/packages -t ~ stow
-  stow -d ~/dotfiles/packages -t ~ zsh
+  stow -d ~/dotfiles/packages -t ~ zsh p10k
   ```
 
 - Open a new shell. The first one builds the Antidote bundle and the eval cache.
@@ -91,7 +93,8 @@ The config lives in my [dotfiles](https://github.com/hareki/dotfiles), which
 - **`sync-dots`**: stow one package, several, or `all`
 - **`sync-forks`**: rebase every `hareki/*` fork onto its upstream's default branch, or onto its
   latest stable release for the forks in the function's `released` list
-- **`build`**: build atuin, eza, television, worktrunk, lazygit, fzf and tinycast from source
+- **`build`**: build one tool from its checkout's source, or `all` side by side (a bare `build`
+  lists them)
 - **`yay`**: update Homebrew, Antidote, mise and the agent skills in one go
 - **`cts`**: toggle whether git tracks Claude Code's `settings.json`
 

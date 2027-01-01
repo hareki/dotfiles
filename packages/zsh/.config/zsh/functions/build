@@ -72,12 +72,13 @@ build() {
   # A stamp names what the installed binary came from: the checkout's tree. Uncommitted changes
   # are in no tree, so their build leaves no stamp
   stamp=$root/.stamps/$1
-  # A tagged target's also names its version: the highest release tag in HEAD's history. The tags are
-  # upstream's, and a pull brings only the fork's own. Forced, as those are named like upstream's
+  # A tagged target's also names its version: the highest release tag in HEAD's history, leaving out
+  # prereleases, which git sorts above their release. The tags are upstream's, and a pull brings only
+  # the fork's own. Forced, as those are named like upstream's
   if (( $tagged[(Ie)$1] )); then
     git fetch -q upstream '+refs/tags/v*:refs/tags/v*' || return
     release=$(git for-each-ref --merged=HEAD --sort=-v:refname --count=1 \
-      --format='%(refname:lstrip=2)' 'refs/tags/v*')
+      --format='%(refname:lstrip=2)' --exclude='refs/tags/v*-*' 'refs/tags/v*')
   fi
   [[ -z $(git status --porcelain -uno) ]] \
     && source="$(git rev-parse 'HEAD^{tree}')${release:+ $release}"

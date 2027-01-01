@@ -77,11 +77,12 @@ Each package's own requirements are in its README: [nvim](./packages/nvim/README
   ```
 
 - Link `stow` first, in a call of its own, so its ignore list applies to the packages after it,
-  then `zsh`. Stow refuses to replace a real file, so move any conflicting config out of the way:
+  then `zsh` with `p10k`, the prompt config its `.zshrc` sources. Stow refuses to replace a real
+  file, so move any conflicting config out of the way:
 
   ```sh
   stow -d ~/Repositories/personal/dotfiles/packages -t ~ stow
-  stow -d ~/Repositories/personal/dotfiles/packages -t ~ zsh
+  stow -d ~/Repositories/personal/dotfiles/packages -t ~ zsh p10k
   ```
 
 - Open a new shell and link the rest:

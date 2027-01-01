@@ -27,7 +27,7 @@ omz's own loader isn't used, and `.zplugins` names only the lib files this confi
 - `lib/directories.zsh`: `options.zsh` keeps its `auto_cd` and `aliases.zsh` its `l`. The lib's unguarded `compdef` would need compinit ahead of the bundle.
 - `lib/theme-and-appearance.zsh`: `options.zsh` keeps its `LSCOLORS` and `aliases.zsh` its `ls -G`. p10k sets `prompt_subst` itself, and the `LS_COLORS` it exported would override eza's theme.
 - `lib/vcs_info.zsh`: its only job is quoting `%` in the branch and the other fields of p10k's `vcs_info` fallback, which runs only while gitstatusd is down.
-- `lib/grep.zsh`: `aliases.zsh` keeps its `grep` alias. The lib re-probes flags macOS's grep always has, daily, to write that same alias to a cache file, and its `egrep` and `fgrep` aliases had no use.
+- `lib/grep.zsh`: `aliases.zsh` keeps its `grep` alias. The lib re-probes flags macOS's grep always has, daily, to write an alias like it to a cache file, and its `egrep` and `fgrep` aliases had no use.
 
 ## Overrides
 

@@ -116,7 +116,7 @@ sync-forks() {
           report+=(failed "$result")
         # A release comes under its tag, or the next pull would bring the fork's by that name, and
         # under a ref that only holds upstream's
-        elif ! { git cat-file -e "$uoid^{commit}" 2>/dev/null \
+        elif ! { git cat-file -e $uoid \
           && [[ -z $tag || $(git rev-parse -q --verify "refs/upstream-releases/$release^{commit}") == $onto ]] } \
           && ! result=$(git fetch -q --no-tags https://github.com/$upstream.git $wanted 2>&1); then
           report+=(failed "$result")
