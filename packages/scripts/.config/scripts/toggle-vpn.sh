@@ -20,10 +20,9 @@ if [[ $(warp-cli settings) == *"Always On: true"* ]]; then
   # quit sent to a WARP that isn't running is a no-op.
   if ! error=$(osascript -e 'try' -e "tell application id \"$app_id\" to quit" \
     -e 'on error number -128' -e 'end try' 2>&1 >/dev/null); then
-    # The tunnel is already down, so the failure toast has to say so. Raycast
-    # titles it with the last line of the output, which puts stderr after
-    # stdout, so osascript's error goes into that line instead of stderr.
-    echo "VPN off, but WARP didn't quit: ${error#*execution error: }"
+    # The tunnel is already down, so the failure message has to say so. Raycast
+    # titles its toast with only the last line, so osascript's error shares it.
+    echo "VPN off, but WARP didn't quit: ${error#*execution error: }" >&2
     exit 1
   fi
   echo "VPN off"

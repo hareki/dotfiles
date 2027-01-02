@@ -24,19 +24,20 @@ request workspace '{}'
 # to whichever window shows it, so the window with the most tabs comes first,
 # and the last focused one wins a tie. A window's spaces follow the profile
 # order.
-read -r window tab <<<$(jq -r 'first(.windows
+slack=$(jq -r 'first(.windows
   | sort_by(-([.spaces[].tabs[]] | length), (.focused | not))[]
   | .id as $window | .spaces[].topApps[]
-  | select(.url | startswith("https://app.slack.com/")) | "\($window) \(.id)")' <<<$response)
+  | select(.url | startswith("https://app.slack.com/")) | "\($window) \(.id)")' <<<$response) || exit 1
+read -r window tab <<<$slack
 
 if [[ -z $tab ]]; then
-  echo "No Slack tab in Ardia's Top Apps"
+  echo "No Slack tab in Ardia's Top Apps" >&2
   exit 1
 fi
 
 fail_unless_ok() {
   if ! jq -e .ok >/dev/null <<<$response; then
-    jq -r .error.message <<<$response
+    jq -r .error.message <<<$response >&2
     exit 1
   fi
 }

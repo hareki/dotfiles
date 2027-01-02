@@ -18,7 +18,7 @@ outputs=(
   "KT USB Audio|Castor Pro"
 )
 
-current=$(SwitchAudioSource -c)
+current=$(SwitchAudioSource -c) || exit 1
 
 # Find the current device's position, then walk forward to the next
 # available device in the cycle. Skips anything not plugged in, which
@@ -38,5 +38,5 @@ for candidate in "${outputs[@]:start+1}" "${outputs[@]:0:start+1}"; do
   fi
 done
 
-echo "No available output device to switch to"
+echo "No available output device to switch to" >&2
 exit 1
