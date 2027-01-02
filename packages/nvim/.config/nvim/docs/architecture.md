@@ -42,7 +42,7 @@ lua/
 Outside `lua/`:
 
 - `after/ftplugin/`: buffer options one filetype needs
-- `after/queries/`, `indent/`: tree-sitter query and indent overrides
+- `queries/`, `after/queries/`, `indent/`: tree-sitter query and indent overrides
 - `tests/`: the test files and their scripts (see [testing.md](./testing.md))
 - `assets/`: screenshots for the README and preview fixtures
 
