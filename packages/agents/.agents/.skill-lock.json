@@ -21,14 +21,14 @@
   ],
   "skills": {
     "antislop": {
-      "commit": "52d3fb00f8a7b66d34e0fdafd381920914e59c41",
+      "commit": "91d822d241f0d55f146e0c739164d0cc6e60767d",
       "installedAt": "2026-10-24T03:51:15.760Z",
-      "skillFolderHash": "010d4ab5471d33025aabd3ca3e900422f401f51d",
+      "skillFolderHash": "aec3c9c10be5b5167cef63240ae298b7f842b474",
       "skillPath": "skills/antislop/SKILL.md",
       "source": "miqdadbadjuber/anti-slop",
       "sourceType": "github",
       "sourceUrl": "https://github.com/miqdadbadjuber/anti-slop.git",
-      "updatedAt": "2026-12-29T00:27:58.153Z"
+      "updatedAt": "2027-01-02T02:09:22.181Z"
     },
     "antislop-code": {
       "commit": "37bbd153a9b41714acf04772ed0b6cb20660a234",
